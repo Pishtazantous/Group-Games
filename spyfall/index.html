@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>جاسوس — بازی دورهمی</title>
+<meta name="description" content="جاسوس، بازی پرسش و پاسخ برای ۳ تا ۱۲ نفر روی یک گوشی. یک جاسوس میان شهروندها پنهان است.">
+<meta name="theme-color" content="#0A1214">
+<meta name="color-scheme" content="dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A1214'/%3E%3Ccircle cx='32' cy='32' r='19' fill='%23EFE7D3'/%3E%3Ccircle cx='32' cy='29' r='6' fill='%230A1214'/%3E%3Cpath d='M29.5 33.5h5l-1.2 7a1.3 1.3 0 0 1-2.6 0z' fill='%230A1214'/%3E%3C/svg%3E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="جاسوس">
+<style>
+/* ── tokens ────────────────────────────────────────────────────── */
+:root{
+  --ink:#0A1214;
+  --surface:#101C1F;
+  --surface-2:#16262A;
+  --surface-3:#1D3035;
+  --text:#EDF1EC;
+  --muted:#9FB2B1;
+  --paper:#EFE7D3;
+  --paper-ink:#14211F;
+  --paper-muted:#4E625E;
+  --stamp:#D2583D;
+  --teal:#79AFA6;
+  --line:rgba(121,175,166,.22);
+  --radius:16px;
+  --font:"Vazirmatn","IRANSansX","Shabnam","Noto Sans Arabic","Segoe UI",Tahoma,sans-serif;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100svh;background:var(--ink);color:var(--text);
+  font-family:var(--font);font-size:16px;line-height:1.85;
+  -webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom);
+}
+body::before{
+  content:"";position:fixed;inset:0 0 auto;height:48vh;pointer-events:none;z-index:0;
+  background:radial-gradient(70% 60% at 70% 0%,rgba(121,175,166,.1),transparent 65%);
+}
+h1,h2,h3,p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--teal)}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+:focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:6px}
+::selection{background:var(--teal);color:var(--ink)}
+.num{font-variant-numeric:tabular-nums;unicode-bidi:isolate}
+
+/* ── chrome ───────────────────────────────────────────────────── */
+.topbar{
+  position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px clamp(14px,4vw,28px);background:rgba(10,18,20,.96);
+  border-bottom:1px solid rgba(121,175,166,.16);
+}
+.brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:var(--text);min-height:44px}
+.brand svg{width:23px;height:23px;color:var(--paper);flex:none}
+.brand b{font-size:1.06rem;font-weight:800}
+.brand span{color:var(--muted);font-size:.78rem;border-inline-start:1px solid rgba(237,241,236,.18);padding-inline-start:9px;line-height:1.4}
+.top-actions{display:flex;align-items:center;gap:6px}
+.icon-btn{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:10px;background:transparent;border:1px solid transparent;color:var(--muted)}
+.icon-btn:hover{background:var(--surface);color:var(--text)}
+.icon-btn svg{width:21px;height:21px}
+.text-btn{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--muted);font-size:.9rem}
+.text-btn:hover{color:var(--text);background:var(--surface)}
+
+main{position:relative;z-index:2;width:min(100% - 32px,760px);margin-inline:auto;padding:clamp(20px,4vw,34px) 0 96px}
+.screen{animation:rise .36s var(--ease) both}
+.screen:focus{outline:none}
+@keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+
+/* ── type ─────────────────────────────────────────────────────── */
+.kicker{font-size:.8rem;color:var(--teal);font-weight:700;margin-bottom:10px}
+h1{font-size:clamp(2.15rem,7.6vw,3.1rem);line-height:1.28;font-weight:800;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,4.6vw,2rem);line-height:1.4;font-weight:800}
+h3{font-size:1.02rem;font-weight:700;line-height:1.5}
+.lede{color:var(--muted);font-size:1rem;line-height:1.9;margin-top:12px;max-width:46ch}
+.hint{color:var(--muted);font-size:.84rem;line-height:1.7}
+.tiny{font-size:.8rem;color:var(--muted);line-height:1.7}
+.hero-steps{display:none}
+
+/* ── surfaces ─────────────────────────────────────────────────── */
+.panel{background:var(--surface);border-radius:var(--radius);padding:18px}
+.panel + .panel{margin-top:12px}
+.panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:13px}
+.panel-head h2,.panel-head h3{margin:0}
+.panel-head h2{font-size:clamp(1.2rem,4.2vw,1.45rem)}
+.panel-head h3{font-size:1rem}
+.divider{height:1px;background:rgba(237,241,236,.09);margin:16px 0;border:0}
+
+/* ── controls ─────────────────────────────────────────────────── */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:12px 22px;
+  border-radius:10px;border:1px solid transparent;font-size:1rem;font-weight:700;line-height:1.3;text-align:center;
+  background:var(--surface-2);color:var(--text);
+  transition:background .18s var(--ease),color .18s var(--ease),border-color .18s var(--ease),transform .12s var(--ease);
+}
+.btn:hover{background:var(--surface-3)}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--paper);color:var(--paper-ink)}
+.btn-primary:hover{background:#FBF4E3}
+.btn-ghost{background:transparent;border-color:rgba(237,241,236,.2)}
+.btn-ghost:hover{background:rgba(237,241,236,.06)}
+.btn-stamp{background:var(--stamp);color:#FFF4EE}
+.btn-stamp:hover{background:#DE674D}
+.btn-block{width:100%}
+.btn-sm{min-height:44px;padding:8px 16px;font-size:.9rem}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn[disabled]:active{transform:none}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap}
+.btn-row .btn{flex:1 1 150px}
+
+.field{display:block}
+.field > span{display:block;font-size:.85rem;color:var(--muted);margin-bottom:7px}
+.input,textarea.input,select.input{
+  width:100%;min-height:50px;padding:11px 14px;border-radius:10px;background:var(--surface-2);
+  border:1px solid rgba(237,241,236,.12);color:var(--text);font-size:16px;
+  transition:border-color .16s var(--ease),background .16s var(--ease)
+}
+textarea.input{resize:vertical;min-height:72px;line-height:1.7}
+.input::placeholder{color:rgba(159,178,177,.6)}
+.input:focus{outline:none;border-color:var(--teal);background:var(--surface-3)}
+
+.stepper{display:flex;align-items:center;justify-content:center;gap:clamp(24px,9vw,44px);margin-top:6px}
+.stepper button{width:52px;height:52px;border-radius:12px;border:1px solid rgba(237,241,236,.16);background:transparent;color:var(--text);font-size:1.5rem;line-height:1;display:grid;place-items:center}
+.stepper button:hover{background:var(--surface-2);border-color:var(--line)}
+.stepper button[disabled]{opacity:.3;cursor:not-allowed}
+.stepper output{font-size:2rem;font-weight:800;display:flex;align-items:baseline;gap:6px}
+.stepper output small{font-size:.8rem;font-weight:500;color:var(--muted)}
+
+.segmented{display:flex;gap:6px;background:var(--surface-2);padding:5px;border-radius:12px;margin-top:4px}
+.segmented label{flex:1;position:relative;display:block}
+.segmented input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.segmented span{display:grid;place-items:center;min-height:44px;border-radius:8px;font-size:.9rem;color:var(--muted);transition:background .16s var(--ease),color .16s var(--ease)}
+.segmented input:checked + span{background:var(--paper);color:var(--paper-ink);font-weight:700}
+.segmented input:focus-visible + span{outline:2px solid var(--teal);outline-offset:2px}
+
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:14px}
+.name-row{position:relative}
+.name-row .index{position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);font-size:.72rem;color:var(--muted);pointer-events:none;font-variant-numeric:tabular-nums}
+.name-row .input{padding-inline-start:38px;min-height:52px}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;background:var(--surface-2);font-size:.83rem;line-height:1.5}
+.chip i{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.chip.agent{color:#CFE3DC;background:rgba(121,175,166,.13)}
+.chip.spy{color:#F0A28E;background:rgba(210,88,61,.13)}
+.chip.plain{color:var(--muted)}
+
+.avatar{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;flex:none;background:var(--surface-3);color:var(--teal);font-weight:800;font-size:1rem;line-height:1}
+.avatar.lg{width:64px;height:64px;font-size:1.5rem}
+.avatar.sm{width:32px;height:32px;font-size:.8rem}
+.player-line{display:flex;align-items:center;gap:11px;min-width:0}
+.player-line .who{min-width:0}
+.player-line .who b{display:block;font-weight:700;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.player-line .who span{display:block;font-size:.76rem;color:var(--muted);line-height:1.5}
+
+.targets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;margin-top:14px}
+.target{display:flex;align-items:center;gap:10px;min-height:62px;padding:9px 11px;border-radius:12px;background:var(--surface-2);border:1px solid transparent;text-align:start;color:var(--text);transition:border-color .16s var(--ease),background .16s var(--ease)}
+.target:hover{background:var(--surface-3);border-color:rgba(237,241,236,.14)}
+.target[aria-pressed="true"],.target.selected{border-color:var(--teal);background:rgba(121,175,166,.12)}
+.target .avatar{width:36px;height:36px;font-size:.9rem}
+.target b{font-weight:700;font-size:.94rem;line-height:1.4;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.status{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 0 14px;color:var(--muted);font-size:.83rem}
+.status .phase{display:inline-flex;align-items:center;gap:8px;color:var(--text);font-weight:700}
+.status .phase::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--teal)}
+.status .alive{display:inline-flex;align-items:center;gap:6px}
+
+/* ── pass screen ──────────────────────────────────────────────── */
+.pass{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:24px 18px;background:var(--surface);border-radius:var(--radius)}
+.pass .avatar{width:58px;height:58px;font-size:1.35rem;margin-bottom:6px}
+.pass h2{font-size:clamp(1.35rem,4.6vw,1.75rem)}
+.pass .hint{max-width:36ch}
+.pass .btn{margin-top:16px;width:min(100%,340px)}
+
+/* ── dossier card ─────────────────────────────────────────────── */
+.card-stage{margin:20px 0 16px}
+.dossier{
+  position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:10px;
+  width:100%;max-width:430px;min-height:clamp(258px,68vw,300px);margin-inline:auto;
+  padding:22px;border-radius:14px;background:var(--paper);color:var(--paper-ink);text-align:start;
+  box-shadow:0 28px 50px -28px rgba(0,0,0,.9);border:0;overflow:hidden;
+}
+.dossier::after{content:"";position:absolute;inset:9px;border:1px solid rgba(20,33,31,.16);border-radius:8px;pointer-events:none}
+.dossier .dtag{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.68rem;color:var(--paper-muted);letter-spacing:0}
+.dossier .dlabel{font-size:.72rem;color:var(--paper-muted);margin-bottom:2px}
+.dossier .dplace{font-size:clamp(1.85rem,8vw,2.5rem);font-weight:800;line-height:1.25}
+.dossier .drole{font-size:.95rem;color:#3E544F;line-height:1.6}
+.dossier .dfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.7rem;color:var(--paper-muted)}
+.dossier .dfoot svg{width:15px;height:15px;display:block}
+.dossier .stamp{
+  display:inline-block;padding:3px 10px;border:1.6px solid currentColor;border-radius:3px;
+  font-size:.72rem;font-weight:800;color:var(--stamp);transform:rotate(-5deg);line-height:1.7
+}
+.dossier.secret{background:#171E1D;color:#F1E9D8;box-shadow:0 28px 50px -28px rgba(0,0,0,.95)}
+.dossier.secret::after{border-color:rgba(241,233,216,.16)}
+.dossier.secret .dlabel,.dossier.secret .dfoot,.dossier.secret .dtag{color:rgba(241,233,216,.55)}
+.dossier.secret .dplace{color:#F1E9D8}
+.dossier.secret .drole{color:rgba(241,233,216,.72)}
+.dossier.secret .stamp{color:#F0A28E}
+.dossier.closed{background:var(--surface);color:var(--text);border:1px solid var(--line);box-shadow:none;align-items:center;text-align:center}
+.dossier.closed::after{border-color:rgba(237,241,236,.07)}
+.dossier.closed .dfoot{color:var(--muted);width:100%}
+.dossier.closed .keyhole{background:rgba(121,175,166,.1);color:var(--teal);margin-top:4px}
+.keyhole{width:46px;height:46px;border-radius:50%;background:rgba(241,233,216,.08);display:grid;place-items:center;color:var(--paper)}
+.keyhole svg{width:24px;height:24px}
+
+/* ── game bar ─────────────────────────────────────────────────── */
+.gamebar{
+  position:sticky;top:63px;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:9px 0 10px;background:var(--ink);border-bottom:1px solid rgba(121,175,166,.14);margin-bottom:14px;
+}
+.clockwrap{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}
+.clockline{display:flex;align-items:baseline;gap:10px}
+.clock{font-size:1.7rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;unicode-bidi:isolate}
+.clock.low{color:#F0A28E}
+.turnline{font-size:.78rem;color:var(--muted);line-height:1.5}
+.turnline b{color:var(--text);font-weight:700}
+.bar{width:100%;height:5px;border-radius:3px;background:var(--surface-3);overflow:hidden}
+.bar > i{display:block;height:100%;background:var(--teal);transition:width .3s linear}
+.bar.low > i{background:var(--stamp)}
+.gb-btn{width:46px;height:46px;border-radius:50%;border:1px solid rgba(237,241,236,.18);background:transparent;display:grid;place-items:center;flex:none;color:var(--text)}
+.gb-btn:hover{background:var(--surface-2)}
+.gb-btn svg{width:19px;height:19px}
+
+/* ── play sections ────────────────────────────────────────────── */
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 10px}
+.section-title h3{font-size:.95rem;color:var(--text)}
+.section-title .count{font-size:.76rem;color:var(--muted)}
+
+.places{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.place{
+  display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 10px;border-radius:8px;
+  background:var(--surface-2);border:1px solid transparent;font-size:.82rem;color:var(--text);text-align:start;line-height:1.5;
+  transition:background .15s var(--ease),color .15s var(--ease),border-color .15s var(--ease)
+}
+.place:hover{border-color:rgba(237,241,236,.12)}
+.place .tick{width:15px;height:15px;border-radius:4px;border:1.4px solid rgba(159,178,177,.5);display:grid;place-items:center;flex:none}
+.place .tick svg{width:10px;height:10px;opacity:0}
+.place[aria-pressed="true"]{color:rgba(159,178,177,.55);text-decoration:line-through;text-decoration-thickness:1px;background:transparent;border-color:rgba(121,175,166,.18)}
+.place[aria-pressed="true"] .tick{background:var(--teal);border-color:var(--teal);color:var(--ink)}
+.place[aria-pressed="true"] .tick svg{opacity:1}
+
+.log{display:flex;flex-direction:column;gap:0;margin-top:2px;max-height:216px;overflow:auto}
+.logrow{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid rgba(237,241,236,.07)}
+.logrow:last-child{border-bottom:0}
+.logrow .avatar{width:30px;height:30px;font-size:.76rem;margin-top:2px}
+.logrow .body{min-width:0;flex:1}
+.logrow .meta{font-size:.72rem;color:var(--muted);line-height:1.5}
+.logrow .meta b{color:var(--text);font-weight:600}
+.logrow p{font-size:.85rem;line-height:1.65;margin-top:1px;overflow-wrap:anywhere}
+.empty-log{padding:14px 0;color:var(--muted);font-size:.85rem}
+
+.logform{display:flex;gap:8px;margin-top:10px}
+.logform .input{min-height:46px}
+.logform .btn{flex:none;min-height:46px;padding:8px 16px}
+
+.action-row{display:flex;gap:9px;margin-top:18px;flex-wrap:wrap}
+.action-row .btn{flex:1 1 150px}
+
+/* ── accusation / tally ───────────────────────────────────────── */
+.votes{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.vote-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(237,241,236,.07);font-size:.88rem}
+.vote-row:last-child{border-bottom:0}
+.vote-row .mark{font-weight:800;font-size:.8rem;padding:2px 9px;border-radius:999px}
+.vote-row .mark.yes{background:rgba(210,88,61,.15);color:#F0A28E}
+.vote-row .mark.no{background:rgba(121,175,166,.13);color:var(--teal)}
+.result-line{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;font-size:.9rem}
+.result-line b{font-size:1.6rem;font-weight:800;font-variant-numeric:tabular-nums}
+.result-line b.yes{color:#F0A28E}
+.result-line b.no{color:var(--teal)}
+
+.notice{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:12px;background:var(--surface-2);margin-top:14px}
+.notice svg{width:20px;height:20px;flex:none;margin-top:3px;color:var(--teal)}
+.notice p{font-size:.88rem;line-height:1.75}
+.notice.warn{background:rgba(210,88,61,.11)}
+.notice.warn svg{color:#F0A28E}
+.notice.ok{background:rgba(121,175,166,.11)}
+
+/* ── pack cards ───────────────────────────────────────────────── */
+.packs{display:grid;gap:9px}
+.pack{position:relative;display:block;text-align:start;padding:13px 15px;border-radius:12px;background:var(--surface-2);border:1px solid transparent;color:var(--text);transition:border-color .16s var(--ease),background .16s var(--ease)}
+.pack:hover{border-color:rgba(237,241,236,.14)}
+.pack[aria-pressed="true"]{border-color:var(--teal);background:rgba(121,175,166,.1)}
+.pack b{display:block;font-size:.95rem;font-weight:700;line-height:1.5}
+.pack span{display:block;font-size:.78rem;color:var(--muted);line-height:1.6;margin-top:2px}
+.pack .tickbadge{position:absolute;inset-inline-end:14px;top:14px;width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(159,178,177,.5);display:grid;place-items:center;color:var(--ink)}
+.pack .tickbadge svg{width:11px;height:11px;opacity:0}
+.pack[aria-pressed="true"] .tickbadge{background:var(--teal);border-color:var(--teal)}
+.pack[aria-pressed="true"] .tickbadge svg{opacity:1}
+
+/* ── end ──────────────────────────────────────────────────────── */
+.end-hero{text-align:center;padding:22px 0 16px}
+.end-hero .mark{width:74px;height:74px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);color:var(--paper)}
+.end-hero .mark svg{width:34px;height:34px}
+.end-hero h1{font-size:clamp(1.9rem,7vw,2.6rem)}
+.end-hero p{color:var(--muted);margin-top:10px}
+.reveal-grid{display:grid;gap:10px}
+.reveal-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid rgba(237,241,236,.07)}
+.reveal-item:last-child{border-bottom:0}
+.reveal-item .tag{font-size:.78rem;color:var(--muted);flex:none}
+.reveal-item .tag.spy{color:#F0A28E}
+.keybox{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:12px;background:var(--surface-2);margin-top:14px}
+.keybox dt{font-size:.78rem;color:var(--muted)}
+.keybox dd{margin:0;font-weight:800;font-size:1.05rem}
+
+/* ── dialog / toast ───────────────────────────────────────────── */
+dialog{width:min(100% - 32px,540px);max-height:min(84svh,700px);padding:0;border:0;border-radius:18px;background:var(--surface);color:var(--text);box-shadow:0 40px 80px -30px rgba(0,0,0,.95);margin:auto}
+dialog::backdrop{background:rgba(4,9,10,.74)}
+.dialog-inner{padding:22px;overflow:auto;max-height:min(84svh,700px)}
+.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.dialog-head h2{font-size:1.22rem}
+.rules-list{display:flex;flex-direction:column;gap:15px;margin:0;padding:0;list-style:none}
+.rules-list h3{color:var(--teal);font-size:.9rem;margin-bottom:3px}
+.rules-list p{font-size:.88rem;color:var(--muted);line-height:1.8}
+#toast{position:fixed;inset-inline:0;bottom:calc(18px + env(safe-area-inset-bottom));z-index:60;display:flex;justify-content:center;pointer-events:none;padding:0 16px}
+#toast span{display:block;padding:10px 18px;border-radius:999px;background:var(--paper);color:var(--paper-ink);font-size:.85rem;font-weight:600;opacity:0;transform:translateY(8px);transition:opacity .2s var(--ease),transform .2s var(--ease);box-shadow:0 14px 30px -10px rgba(0,0,0,.7)}
+#toast.show span{opacity:1;transform:none}
+
+.mt-16{margin-top:16px}
+.mt-24{margin-top:24px}
+.center{text-align:center}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+.section-gap{margin-top:26px}
+.stack{display:flex;flex-direction:column;gap:10px}
+
+@media (max-width:480px){
+  .brand span{display:none}
+  .targets{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .target{min-height:58px;padding:8px 9px;gap:8px}
+  .dossier{padding:19px}
+}
+@media (min-width:720px){
+  .panel{padding:22px}
+  .setup-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:14px;align-items:start}
+  .setup-grid .panel + .panel{margin-top:0}
+  .hero{display:grid;grid-template-columns:1.2fr .8fr;gap:44px;align-items:end}
+  .hero-steps{display:flex;flex-direction:column;gap:15px;margin:0 0 4px;padding:0 20px 0 0;list-style:none;border-inline-start:1px solid rgba(121,175,166,.25)}
+  .hero-steps li{display:flex;flex-direction:column;gap:1px}
+  .hero-steps b{font-size:.9rem;font-weight:700;color:var(--text)}
+  .hero-steps span{font-size:.8rem;color:var(--muted);line-height:1.7}
+  .names{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .places{grid-template-columns:repeat(3,1fr)}
+  .packs{grid-template-columns:1fr 1fr}
+  .logform{flex-direction:row}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../" aria-label="بازگشت به فهرست بازی‌ها">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="9.2" fill="currentColor"/>
+      <circle cx="12" cy="10.4" r="3" fill="#0A1214"/>
+      <path d="M10.7 12.2h2.6l-.7 4.2a.6.6 0 0 1-1.2 0z" fill="#0A1214"/>
+    </svg>
+    <b>جاسوس</b>
+    <span>بازی مکان مخفی</span>
+  </a>
+  <div class="top-actions">
+    <button class="icon-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="صدای بازی">
+      <svg id="soundOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3l4 3V7L7 10H4z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path d="M18 7a7 7 0 0 1 0 10"/></svg>
+      <svg id="soundOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3l4 3V7L7 10H4z"/><path d="m16 10 4 4"/><path d="m20 10-4 4"/></svg>
+    </button>
+    <button class="text-btn" id="rulesBtn" type="button">قوانین</button>
+  </div>
+</header>
+
+<main id="view"></main>
+
+<dialog id="rulesDialog" aria-labelledby="rulesTitle">
+  <div class="dialog-inner">
+    <div class="dialog-head">
+      <h2 id="rulesTitle">قوانین جاسوس</h2>
+      <button class="icon-btn" id="rulesClose" type="button" aria-label="بستن قوانین">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <ul class="rules-list">
+      <li><h3>نقش‌ها</h3><p>همه در یک مکان مشخص هستید، جز یک نفر که جاسوس است. شهروندها مکان و نقش خودشان را می‌دانند؛ جاسوس هیچ‌کدام را نمی‌داند.</p></li>
+      <li><h3>پرسش و پاسخ</h3><p>به نوبت از هم سؤال بپرسید؛ سؤال‌ها باید درباره‌ی مکان باشد، نه آن‌قدر واضح که جاسوس بفهمد. جاسوس باید از پاسخ‌ها مکان را حدس بزند.</p></li>
+      <li><h3>اتهام</h3><p>هر زمان خواستید می‌توانید یک نفر را متهم کنید. همه مخفیانه رأی می‌دهند؛ با رأی اکثریت، متهم رو می‌شود. اگر جاسوس باشد شهروندها برنده‌اند، وگرنه ۶۰ ثانیه از زمان کم می‌شود.</p></li>
+      <li><h3>حدس جاسوس</h3><p>جاسوس می‌تواند در «اقدام محرمانه» مکان را حدس بزند. حدس درست یعنی برد جاسوس؛ حدس غلط یعنی برد شهروندها.</p></li>
+      <li><h3>پایان زمان</h3><p>اگر زمان تمام شود و جاسوس لو نرفته باشد، جاسوس برنده است.</p></li>
+    </ul>
+  </div>
+</dialog>
+
+<dialog id="confirmDialog" aria-labelledby="confirmTitle">
+  <div class="dialog-inner">
+    <h2 id="confirmTitle">مطمئنی؟</h2>
+    <p id="confirmText" class="hint"></p>
+    <div class="btn-row mt-24">
+      <button class="btn btn-ghost" type="button" data-confirm="no">نه، برگرد</button>
+      <button class="btn btn-stamp" type="button" data-confirm="yes">بله، ادامه</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"><span></span></div>
+<div id="announce" class="sr-only" role="status" aria-live="polite"></div>
+
+<noscript><p style="padding:24px;text-align:center">برای اجرای بازی باید جاوااسکریپت مرورگر فعال باشد.</p></noscript>
+
+<script>
+(() => {
+'use strict';
+
+/* ════════════════════════════════════════════════════════════════
+   Spyfall — one device, one spy, one secret location.
+   ════════════════════════════════════════════════════════════════ */
+
+const KEY = 'spyfall.state.v1';
+const SOUND_KEY = 'spyfall.sound';
+const MIN = 3, MAX = 12;
+const $ = (sel, root = document) => root.querySelector(sel);
+
+const PACKS = {
+  classic: {
+    name: 'کلاسیک',
+    desc: 'مکان‌های آشنای شهر؛ برای شروع و گروه‌های تازه.',
+    places: [
+      ['بیمارستان', ['پزشک', 'پرستار', 'بیمار', 'جراح', 'بهیار', 'مدیر بخش']],
+      ['فرودگاه', ['خلبان', 'مهمان‌دار', 'مسافر', 'مراقب پرواز', 'مأمور گذرنامه', 'باربر']],
+      ['هتل', ['مدیر', 'پیش‌خدمت', 'مسافر', 'آشپز', 'نظافت‌چی', 'نگهبان']],
+      ['رستوران', ['سرآشپز', 'گارسون', 'مشتری', 'صندوق‌دار', 'ظرف‌شور', 'مدیر']],
+      ['مدرسه', ['معلم', 'دانش‌آموز', 'مدیر', 'ناظم', 'خدمتکار', 'والد']],
+      ['دانشگاه', ['استاد', 'دانشجو', 'پژوهشگر', 'کتاب‌دار', 'نگهبان', 'رئیس دانشکده']],
+      ['سینما', ['فروشنده‌ی بلیت', 'تماشاگر', 'مسئول پروژکتور', 'نظافت‌چی', 'مدیر', 'فروشنده‌ی تنقلات']],
+      ['ورزشگاه', ['ورزشکار', 'مربی', 'تماشاگر', 'داور', 'خبرنگار', 'فروشنده']],
+      ['بانک', ['کارمند', 'مشتری', 'نگهبان', 'مدیر', 'صندوق‌دار', 'حساب‌دار']],
+      ['پاسگاه پلیس', ['افسر', 'بازپرس', 'مأمور گشت', 'متهم', 'وکیل', 'نگهبان']],
+      ['کشتی تفریحی', ['ناخدا', 'مسافر', 'ملوان', 'آشپز', 'نوازنده', 'خدمه']],
+      ['بازار', ['فروشنده', 'خریدار', 'باربر', 'نگهبان', 'دوره‌گرد', 'حساب‌دار']]
+    ]
+  },
+  travel: {
+    name: 'سفر و شب',
+    desc: 'ایستگاه‌ها، سفارت‌ها و جاهایی که هیچ‌وقت نباید لو بروی.',
+    places: [
+      ['ایستگاه قطار', ['مسافر', 'مسئول بلیت', 'نگهبان', 'باربر', 'راننده', 'مأمور ایستگاه']],
+      ['هواپیما', ['خلبان', 'مهمان‌دار', 'مسافر', 'مکانیک', 'مراقب پرواز', 'بازرس']],
+      ['هتل ساحلی', ['مدیر', 'مسافر', 'خدمه', 'آشپز', 'نجات‌غریق', 'نظافت‌چی']],
+      ['سفارت', ['سفیر', 'منشی', 'نگهبان', 'خبرنگار', 'مترجم', 'پناهنده']],
+      ['زندان', ['نگهبان', 'زندانی', 'وکیل', 'بازجو', 'پزشک', 'آشپز']],
+      ['آزمایشگاه', ['پژوهشگر', 'تکنسین', 'نگهبان', 'مدیر', 'کارآموز', 'سرپرست']],
+      ['موزه', ['راهنما', 'بازدیدکننده', 'نگهبان', 'مرمت‌گر', 'مدیر', 'دانش‌آموز']],
+      ['ایستگاه فضایی', ['فضانورد', 'مهندس', 'پژوهشگر', 'فرمانده', 'مکانیک', 'مراقب پرواز']],
+      ['کافه‌ی شبانه', ['باریستا', 'مشتری', 'نوازنده', 'نگهبان', 'شاعر', 'صندوق‌دار']],
+      ['بیمارستان صحرایی', ['پزشک', 'پرستار', 'سرباز', 'راننده', 'امدادگر', 'مدیر']],
+      ['مسابقه‌ی تلویزیونی', ['مجری', 'شرکت‌کننده', 'تماشاگر', 'نورپرداز', 'داور', 'نویسنده']],
+      ['سیرک', ['بندباز', 'دلقک', 'تماشاگر', 'مربی', 'مدیر', 'فروشنده']]
+    ]
+  }
+};
+
+const ICONS = {
+  keyhole: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.2a6.3 6.3 0 0 0-3.4 11.6l-1.1 5.2a1 1 0 0 0 1 1.2h7a1 1 0 0 0 1-1.2l-1.1-5.2A6.3 6.3 0 0 0 12 3.2zm0 3.1a3.2 3.2 0 1 1 0 6.4 3.2 3.2 0 0 1 0-6.4z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg>',
+  play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.4c0-.7.8-1.1 1.4-.8l9 6.2c.6.4.6 1.2 0 1.6l-9 6.2c-.6.4-1.4 0-1.4-.8z"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 11.2v5M12 8h.01"/></svg>',
+  warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.2 20 19H4z"/><path d="M12 9.5v4M12 16.4h.01"/></svg>',
+  eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.6 12S6 6.2 12 6.2 21.4 12 21.4 12 18 17.8 12 17.8 2.6 12 2.6 12z"/><circle cx="12" cy="12" r="2.7"/></svg>'
+};
+
+/* ── state ─────────────────────────────────────────────────────── */
+let S = null;
+let tickId = null;
+let lastScreen = null;
+let soundOn = localStorage.getItem(SOUND_KEY) !== '0';
+let focusAfter = null;
+
+function blankSetup() {
+  return {
+    v: 1, screen: 'setup', count: 6, names: [], minutes: 6, pack: 'classic',
+    players: [], spyId: null, place: null,
+    revealIndex: 0, revealOpen: false,
+    timer: null, turn: 0, log: [], crossed: [],
+    accuse: null, guess: null, result: null
+  };
+}
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {}
+}
+
+function restore() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return null;
+    const s = JSON.parse(raw);
+    if (!s || s.v !== 1 || !SCREENS_ORDER.includes(s.screen)) return null;
+    if (s.screen !== 'setup' && !Array.isArray(s.players)) return null;
+    return s;
+  } catch (_) { return null; }
+}
+
+/* ── helpers ──────────────────────────────────────────────────── */
+const fa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const initial = name => (String(name).trim().charAt(0) || '؟');
+const byId = id => S.players.find(p => p.id === id);
+const spy = () => byId(S.spyId);
+const current = () => S.players[S.turn % S.players.length];
+const nextPlayer = () => S.players[(S.turn + 1) % S.players.length];
+
+function fmtTime(ms) {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  return fa(String(Math.floor(total / 60)).padStart(2, '0')) + ':' + fa(String(total % 60).padStart(2, '0'));
+}
+
+function avatar(p, cls = '') {
+  return `<span class="avatar ${cls}" aria-hidden="true">${esc(initial(p.name))}</span>`;
+}
+
+function announce(text) { const el = $('#announce'); if (el) el.textContent = text; }
+
+let toastTimer = null;
+function toast(text) {
+  const wrap = $('#toast'); const span = wrap && wrap.firstElementChild;
+  if (!span) return;
+  span.textContent = text; wrap.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => wrap.classList.remove('show'), 2200);
+}
+
+/* ── audio ────────────────────────────────────────────────────── */
+let audio = null;
+function audioCtx() {
+  try {
+    if (!audio) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      audio = new Ctx();
+    }
+    if (audio.state === 'suspended') audio.resume();
+    return audio;
+  } catch (_) { return null; }
+}
+
+function tone(freq, dur, type, gain, delay) {
+  if (!soundOn) return;
+  const ctx = audioCtx(); if (!ctx) return;
+  try {
+    const t = ctx.currentTime + (delay || 0);
+    const osc = ctx.createOscillator(); const vol = ctx.createGain();
+    osc.type = type || 'sine'; osc.frequency.setValueAtTime(freq, t);
+    vol.gain.setValueAtTime(0.0001, t);
+    vol.gain.linearRampToValueAtTime(gain == null ? 0.04 : gain, t + 0.012);
+    vol.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(vol).connect(ctx.destination); osc.start(t); osc.stop(t + dur + 0.03);
+  } catch (_) {}
+}
+
+const sfx = {
+  flip: () => { tone(500, 0.1, 'triangle', 0.03); tone(720, 0.13, 'sine', 0.026, 0.05); },
+  select: () => tone(560, 0.05, 'square', 0.016),
+  vote: () => { tone(380, 0.06, 'square', 0.02); tone(500, 0.08, 'triangle', 0.022, 0.05); },
+  caught: () => { [523, 659, 784].forEach((f, i) => tone(f, 0.3, 'triangle', 0.03, i * 0.1)); },
+  escaped: () => { [330, 262, 196].forEach((f, i) => tone(f, 0.4, 'sine', 0.04, i * 0.13)); },
+  tick: () => tone(820, 0.03, 'sine', 0.01)
+};
+
+/* ── confirm ──────────────────────────────────────────────────── */
+function confirmAction(text) {
+  return new Promise(resolve => {
+    const dlg = $('#confirmDialog');
+    $('#confirmText').textContent = text;
+    let settled = false;
+    const done = v => { if (settled) return; settled = true; dlg.removeEventListener('click', onClick); if (dlg.open) dlg.close(); resolve(v); };
+    const onClick = e => { const b = e.target.closest('[data-confirm]'); if (b) done(b.dataset.confirm === 'yes'); };
+    dlg.addEventListener('click', onClick);
+    dlg.addEventListener('cancel', e => { e.preventDefault(); done(false); }, { once: true });
+    dlg.showModal();
+  });
+}
+
+/* ════════════════════════════════════════════════════════════════
+   Screens
+   ════════════════════════════════════════════════════════════════ */
+const SCREENS_ORDER = ['setup', 'reveal', 'play', 'accuse', 'guess', 'end'];
+const view = $('#view');
+
+function statusStrip(phase, right) {
+  return `<div class="status">
+    <span class="phase">${phase}</span>
+    <span class="alive">${right || ''}</span>
+    <button class="text-btn" type="button" data-act="abort" style="min-height:36px;padding:0 8px;font-size:.76rem;color:var(--muted)">پایان بازی</button>
+  </div>`;
+}
+
+/* ── setup ────────────────────────────────────────────────────── */
+function viewSetup() {
+  const pack = PACKS[S.pack] || PACKS.classic;
+  const names = Array.from({ length: S.count }, (_, i) => `
+    <label class="name-row">
+      <span class="index" aria-hidden="true">${fa(i + 1)}</span>
+      <span class="sr-only">نام بازیکن ${fa(i + 1)}</span>
+      <input class="input" type="text" data-name="${i}" value="${esc(S.names[i] || '')}" maxlength="18" placeholder="نام یا لقب" autocomplete="off" enterkeyhint="next">
+    </label>`).join('');
+
+  return `
+  <div class="hero">
+    <div class="hero-copy">
+      <p class="kicker">۳ تا ۱۲ نفر · یک گوشی</p>
+      <h1>کجای دنیا هستیم؟</h1>
+      <p class="lede">همه در یک مکان مخفی‌اند، جز یک نفر که هیچ نمی‌داند کجاست. با پرسش‌های دقیق جاسوس را پیدا کنید؛ جاسوس با دقت به جواب‌ها گوش می‌دهد.</p>
+    </div>
+    <ol class="hero-steps" aria-label="قواعد کوتاه">
+      <li><b>یک جاسوس</b><span>بقیه مکان و نقششان را می‌دانند.</span></li>
+      <li><b>پرسش و پاسخ</b><span>سؤال مبهم بپرسید تا جاسوس لو نرود.</span></li>
+      <li><b>اتهام</b><span>با رأی اکثریت یک نفر را رو کنید.</span></li>
+    </ol>
+  </div>
+
+  <div class="setup-grid section-gap">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>بازیکنان</h2>
+        <span class="hint"><span class="num">${fa(S.count)}</span> نفر</span>
+      </div>
+      <div class="stepper">
+        <button type="button" data-act="count-minus" aria-label="یک بازیکن کمتر" ${S.count <= MIN ? 'disabled' : ''}>−</button>
+        <output aria-live="polite"><span class="num">${fa(S.count)}</span><small>نفر</small></output>
+        <button type="button" data-act="count-plus" aria-label="یک بازیکن بیشتر" ${S.count >= MAX ? 'disabled' : ''}>+</button>
+      </div>
+      <div class="names">${names}</div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <div class="panel-head"><h3>بسته‌ی مکان‌ها</h3><span class="hint"><span class="num">${fa(pack.places.length)}</span> مکان</span></div>
+        <div class="packs">
+          ${Object.entries(PACKS).map(([id, p]) => `
+            <button type="button" class="pack" data-act="pack" data-id="${id}" aria-pressed="${S.pack === id}">
+              <b>${p.name}</b><span>${p.desc}</span>
+              <span class="tickbadge">${ICONS.check}</span>
+            </button>`).join('')}
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>زمان بازی</h3>
+        <div class="segmented" role="radiogroup" aria-label="زمان بازی">
+          ${[4, 6, 8, 10].map(min => `<label><input type="radio" name="minutes" value="${min}" data-min="${min}" ${S.minutes === min ? 'checked' : ''}><span>${fa(min)} دقیقه</span></label>`).join('')}
+        </div>
+        <p class="hint mt-16">زمان از لحظه‌ی شروع دور و بعد از دیدن نقش‌ها حساب می‌شود. اگر تمام شود، جاسوس برنده است.</p>
+      </div>
+
+      <button class="btn btn-primary btn-block mt-16" type="button" data-act="start">پخش نقش‌ها و شروع</button>
+      <p class="tiny center mt-16">نقش‌ها تصادفی‌اند. جاسوس فقط یک نفر است و شهروندها مکان را می‌دانند.</p>
+    </div>
+  </div>`;
+}
+
+/* ── reveal ───────────────────────────────────────────────────── */
+function viewReveal() {
+  const p = S.players[S.revealIndex];
+  if (!p) return '';
+  const isSpy = p.role === 'spy';
+  const isLast = S.revealIndex + 1 >= S.count;
+  const card = isSpy
+    ? `<span class="dtag"><span>پرونده‌ی شماره‌ی ${fa(p.id + 1)}</span><span class="stamp">محرمانه</span></span>
+       <span class="keyhole">${ICONS.keyhole}</span>
+       <span>
+         <span class="dlabel">نقش تو</span>
+         <span class="dplace">جاسوس</span>
+         <span class="drole">هیچ مکانی را نمی‌دانی. با پرسش‌ها و جواب‌ها حدس بزن کجایی. اگر لو بروی، شهروندها برنده‌اند.</span>
+       </span>
+       <span class="dfoot"><span>کنار بمان و زیاد حرف نزن</span><span>فقط تو ببین</span></span>`
+    : `<span class="dtag"><span>پرونده‌ی شماره‌ی ${fa(p.id + 1)}</span><span class="stamp">محرمانه</span></span>
+       <span>
+         <span class="dlabel">مکان</span>
+         <span class="dplace">${esc(S.place.name)}</span>
+       </span>
+       <span>
+         <span class="dlabel">نقش تو</span>
+         <span class="drole">${esc(p.placeRole)} — جاسوس میان شماست. سؤال‌ها را طوری بپرس که مکان لو نرود.</span>
+       </span>
+       <span class="dfoot"><span>${ICONS.eye}</span><span>فقط تو ببین</span></span>`;
+
+  return `
+  <div class="status">
+    <span class="phase">پخش نقش‌ها</span>
+    <span class="alive">نفر <span class="num">${fa(S.revealIndex + 1)}</span> از <span class="num">${fa(S.count)}</span></span>
+  </div>
+  <div class="pass">
+    <span class="avatar" aria-hidden="true">${esc(initial(p.name))}</span>
+    <h2>گوشی را به ${esc(p.name)} بده</h2>
+    <p class="hint">کارت را فقط خودت باز کن. بعد پنهانش کن و گوشی را به نفر بعد بده.</p>
+    <div class="card-stage">
+      <button type="button" class="dossier ${S.revealOpen && isSpy ? 'secret' : ''} ${S.revealOpen ? '' : 'closed'}" data-act="flip" aria-expanded="${S.revealOpen}">
+        ${S.revealOpen ? card : `
+          <span class="keyhole">${ICONS.keyhole}</span>
+          <span style="text-align:center">
+            <b style="display:block;font-size:1.05rem">کارت نقش</b>
+            <span class="hint">برای دیدن نقش، ضربه بزن</span>
+          </span>
+          <span class="dfoot"><span>محرمانه</span><span>دور ۱</span></span>`}
+      </button>
+    </div>
+    ${S.revealOpen
+      ? `<button class="btn btn-primary btn-block" type="button" data-act="reveal-next" style="max-width:430px">${isLast ? 'پنهان کن و بازی را شروع کن' : 'پنهان کن، نفر بعد'}</button>`
+      : `<button class="btn btn-ghost btn-block" type="button" data-act="flip" style="max-width:430px">نمایش نقش من</button>`}
+  </div>`;
+}
+
+/* ── play ─────────────────────────────────────────────────────── */
+function viewPlay() {
+  const t = S.timer;
+  const left = t.running ? Math.max(0, t.endsAt - Date.now()) : t.left;
+  const low = left <= 60000;
+  const asker = current(), answerer = nextPlayer();
+
+  const logRows = S.log.slice(-12).map(entry => `
+    <div class="logrow">
+      ${avatar(byId(entry.by), 'sm')}
+      <div class="body">
+        <div class="meta"><b>${esc(byId(entry.by).name)}</b> از <b>${esc(byId(entry.to).name)}</b> پرسید</div>
+        <p>${esc(entry.text)}</p>
+      </div>
+    </div>`).join('');
+
+  const placeButtons = S.place ? PACKS[S.pack].places : [];
+
+  return `
+  <div class="gamebar">
+    <div class="clockwrap">
+      <div class="clockline"><span class="clock ${low ? 'low' : ''}" id="clock">${fmtTime(left)}</span></div>
+      <div class="turnline">نوبت پرسش: <b>${esc(asker.name)}</b> · پاسخ: <b>${esc(answerer.name)}</b></div>
+      <div class="bar ${low ? 'low' : ''}" id="bar"><i style="width:${Math.max(0, Math.min(100, left / t.total * 100))}%"></i></div>
+    </div>
+    <button class="gb-btn" type="button" data-act="timer-toggle" aria-label="${t.running ? 'توقف زمان' : 'ادامه‌ی زمان'}">
+      ${t.running ? ICONS.pause : ICONS.play}
+    </button>
+  </div>
+
+  <div class="action-row">
+    <button class="btn btn-stamp" type="button" data-act="to-accuse">اتهام</button>
+    <button class="btn btn-ghost" type="button" data-act="to-guess">اقدام محرمانه</button>
+  </div>
+
+  <div class="section-title"><h3>گفت‌وگو</h3><span class="count">${fa(S.log.length)} پرسش</span></div>
+  <div class="panel">
+    <div class="log" id="log">${logRows || `<p class="empty-log">هنوز پرسشی ثبت نشده است. از یک سؤال مبهم شروع کنید.</p>`}</div>
+    <form class="logform" data-act="log-form" novalidate>
+      <label class="sr-only" for="qInput">پرسش و پاسخ</label>
+      <input class="input" id="qInput" type="text" maxlength="120" placeholder="پرسش و پاسخ را کوتاه بنویسید…" autocomplete="off" enterkeyhint="send">
+      <button class="btn btn-ghost btn-sm" type="submit">ثبت</button>
+    </form>
+    <div class="btn-row mt-16">
+      <button class="btn btn-ghost btn-sm" type="button" data-act="next-turn">نوبت بعد بدون ثبت</button>
+    </div>
+  </div>
+
+  <div class="section-title"><h3>مکان‌های محتمل</h3><span class="count">برای حذف ضربه بزنید</span></div>
+  <div class="places" role="group" aria-label="فهرست مکان‌ها">
+    ${placeButtons.map((p, i) => `
+      <button type="button" class="place" data-act="cross" data-id="${i}" aria-pressed="${S.crossed.includes(i)}">
+        <span class="tick">${ICONS.check}</span>
+        <span>${esc(p[0])}</span>
+      </button>`).join('')}
+  </div>
+
+  <p class="tiny center mt-16">اتهام رأی اکثریت می‌خواهد. اقدام محرمانه فقط برای جاسوس است.</p>
+  <p class="center mt-16"><button class="text-btn" type="button" data-act="abort" style="font-size:.78rem">پایان بازی</button></p>`;
+}
+
+/* ── accuse ───────────────────────────────────────────────────── */
+function viewAccuse() {
+  const A = S.accuse;
+  const head = statusStrip('اتهام', `<span class="num">${fa(S.players.length)}</span> رأی‌دهنده`);
+
+  if (A.phase === 'pick') {
+    const suspects = S.players.filter(p => p.alive !== false);
+    return head + `
+    <h2>چه کسی را متهم می‌کنید؟</h2>
+    <p class="lede">اگر تشخیص شما درست باشد، شهروندها برنده می‌شوند. اگر نه، ۶۰ ثانیه از زمان کم می‌شود.</p>
+    <div class="targets" role="group" aria-label="انتخاب متهم">
+      ${suspects.map(p => `
+        <button type="button" class="target ${A.pick === p.id ? 'selected' : ''}" data-act="accuse-pick" data-id="${p.id}" aria-pressed="${A.pick === p.id}">
+          ${avatar(p)}<b>${esc(p.name)}</b>
+        </button>`).join('')}
+    </div>
+    <div class="btn-row mt-24">
+      <button class="btn btn-ghost" type="button" data-act="back-play">انصراف</button>
+      <button class="btn btn-stamp" type="button" data-act="accuse-begin" ${A.pick == null ? 'disabled' : ''}>شروع رأی‌گیری</button>
+    </div>`;
+  }
+
+  if (A.phase === 'handoff') {
+    const voter = S.players[A.voter];
+    return head + `
+    <div class="pass">
+      <span class="avatar">${esc(initial(voter.name))}</span>
+      <h2>رأی ${esc(voter.name)}</h2>
+      <p class="hint">درباره‌ی <b>${esc(byId(A.suspect).name)}</b> رأی می‌دهی. رأی تو تا پایان شمارش مخفی می‌ماند.</p>
+      <p class="tiny">رأی <span class="num">${fa(A.voter + 1)}</span> از <span class="num">${fa(S.players.length)}</span></p>
+      <button class="btn btn-primary" type="button" data-act="accuse-vote-ready">رأی می‌دهم</button>
+    </div>`;
+  }
+
+  if (A.phase === 'ballot') {
+    const voter = S.players[A.voter];
+    return head + `
+    <p class="tiny">رأی ${esc(voter.name)} · <span class="num">${fa(A.voter + 1)}</span> از <span class="num">${fa(S.players.length)}</span></p>
+    <h2 class="mt-16">آیا ${esc(byId(A.suspect).name)} جاسوس است؟</h2>
+    <p class="lede">فقط خودت رأی بده. بعد از ثبت، گوشی را به نفر بعد بده.</p>
+    <div class="btn-row mt-24">
+      <button class="btn btn-stamp" type="button" data-act="accuse-vote" data-id="yes">بله، جاسوس است</button>
+      <button class="btn btn-ghost" type="button" data-act="accuse-vote" data-id="no">نه، جاسوس نیست</button>
+    </div>`;
+  }
+
+  /* result */
+  const yes = A.votes.filter(v => v.yes).length;
+  const total = A.votes.length;
+  const majority = Math.floor(total / 2) + 1;
+  const passed = yes >= majority;
+  const wasSpy = A.suspect === S.spyId;
+  const rows = A.votes.map(v => {
+    const p = byId(v.voter);
+    return `<div class="vote-row">${avatar(p, 'sm')}<span style="flex:1">${esc(p.name)}</span><span class="mark ${v.yes ? 'yes' : 'no'}">${v.yes ? 'بله' : 'خیر'}</span></div>`;
+  }).join('');
+
+  const verdict = passed
+    ? (wasSpy
+      ? `<div class="notice ok">${ICONS.check}<p><b>درست بود.</b> ${esc(byId(A.suspect).name)} جاسوس است. شهروندها برنده شدند.</p></div>`
+      : `<div class="notice warn">${ICONS.warn}<p><b>اشتباه بود.</b> ${esc(byId(A.suspect).name)} جاسوس نبود. ۶۰ ثانیه از زمان کم شد.</p></div>`)
+    : `<div class="notice">${ICONS.info}<p><b>رأی کافی نبود.</b> اتهام رد شد و بازی ادامه دارد. جاسوس نفس راحت می‌کشد.</p></div>`;
+
+  return head + `
+  <h2>شمارش رأی‌ها</h2>
+  <p class="lede">برای برکناری ${esc(byId(A.suspect).name)} به <b><span class="num">${fa(majority)}</span> رأی موافق</b> نیاز بود.</p>
+  <div class="panel mt-16">
+    <div class="votes">${rows}</div>
+    <hr class="divider">
+    <div class="result-line"><span>آرای موافق</span><b class="${passed ? 'yes' : 'no'}"><span class="num">${fa(yes)}</span> از <span class="num">${fa(total)}</span></b></div>
+    ${verdict}
+  </div>
+  <button class="btn btn-primary btn-block mt-24" type="button" data-act="accuse-done">${passed && wasSpy ? 'دیدن نتیجه' : 'ادامه‌ی بازی'}</button>`;
+}
+
+/* ── spy guess ────────────────────────────────────────────────── */
+function viewGuess() {
+  const G = S.guess;
+  const head = statusStrip('اقدام محرمانه', '');
+
+  if (G.phase === 'handoff') {
+    return head + `
+    <div class="pass">
+      <span class="avatar">${ICONS.keyhole}</span>
+      <h2>اقدام محرمانه</h2>
+      <p class="hint">گوشی را به بازیکنی بده که می‌خواهد اقدام محرمانه کند. بقیه به صفحه نگاه نکنند.</p>
+      <p class="tiny">فقط جاسوس اجازه‌ی حدس زدن مکان را دارد.</p>
+      <button class="btn btn-primary" type="button" data-act="guess-ready">من آماده‌ام</button>
+      <button class="btn btn-ghost btn-sm" type="button" data-act="back-play">انصراف</button>
+    </div>`;
+  }
+
+  if (G.phase === 'pick') {
+    return head + `
+    <h2>مکان را حدس بزن</h2>
+    <div class="notice warn" style="margin-top:0">${ICONS.warn}<p>اگر جاسوس نیستی، همین حالا برگرد. حدس غلط یعنی برد شهروندها.</p></div>
+    <div class="places mt-16" role="group" aria-label="انتخاب مکان">
+      ${PACKS[S.pack].places.map((p, i) => `
+        <button type="button" class="place" data-act="guess-pick" data-id="${i}" aria-pressed="${G.pick === i}">
+          <span class="tick">${ICONS.check}</span><span>${esc(p[0])}</span>
+        </button>`).join('')}
+    </div>
+    <div class="btn-row mt-24">
+      <button class="btn btn-ghost" type="button" data-act="back-play">انصراف</button>
+      <button class="btn btn-stamp" type="button" data-act="guess-confirm" ${G.pick == null ? 'disabled' : ''}>تأیید حدس</button>
+    </div>`;
+  }
+
+  /* reveal result of guess happens in end screen; this is a safety net */
+  return head;
+}
+
+/* ── end ──────────────────────────────────────────────────────── */
+function viewEnd() {
+  const r = S.result;
+  const spyWon = r.winner === 'spy';
+  const reasons = {
+    caught: 'شهروندها جاسوس را با رأی اکثریت برکنار کردند.',
+    timeout: 'زمان تمام شد و جاسوس لو نرفت.',
+    guessed: 'جاسوس مکان را درست حدس زد.',
+    'wrong-guess': 'جاسوس مکان را اشتباه حدس زد و لو رفت.'
+  };
+  const rows = S.players.map(p => `
+    <div class="reveal-item">
+      <span class="player-line">${avatar(p, 'sm')}<span class="who"><b>${esc(p.name)}</b><span>${p.role === 'spy' ? 'جاسوس' : esc(p.placeRole)}</span></span></span>
+      <span class="tag ${p.role === 'spy' ? 'spy' : ''}">${p.role === 'spy' ? 'جاسوس' : 'شهروند'}</span>
+    </div>`).join('');
+
+  return `
+  <div class="end-hero">
+    <span class="mark">${spyWon ? ICONS.keyhole : ICONS.eye}</span>
+    <h1>${spyWon ? 'جاسوس برنده شد' : 'شهروندها برنده شدند'}</h1>
+    <p>${reasons[r.reason] || ''}</p>
+  </div>
+  <dl class="keybox">
+    <div><dt>مکان</dt><dd>${esc(S.place.name)}</dd></div>
+    <div><dt>جاسوس</dt><dd>${esc(spy().name)}</dd></div>
+  </dl>
+  <div class="panel mt-16">
+    <div class="panel-head"><h2>نقش‌ها</h2><span class="hint"><span class="num">${fa(S.players.length)}</span> نفر</span></div>
+    <div class="reveal-grid">${rows}</div>
+  </div>
+  <div class="btn-row mt-24">
+    <button class="btn btn-primary" type="button" data-act="again">بازی دوباره با همین بازیکنان</button>
+    <button class="btn btn-ghost" type="button" data-act="new-setup">بازیکنان جدید</button>
+  </div>
+  <p class="tiny center mt-16">برای دور بعد، مکان و جاسوس تازه انتخاب می‌شوند.</p>`;
+}
+
+const VIEWS = { setup: viewSetup, reveal: viewReveal, play: viewPlay, accuse: viewAccuse, guess: viewGuess, end: viewEnd };
+
+/* ════════════════════════════════════════════════════════════════
+   Render + clock
+   ════════════════════════════════════════════════════════════════ */
+function render(focusScreen = false) {
+  stopClock();
+  const active = document.activeElement;
+  let restoreSel = null;
+  if (active && view.contains(active) && active.dataset) {
+    if (active.dataset.id != null) restoreSel = `[data-act="${active.dataset.act}"][data-id="${active.dataset.id}"]`;
+    else if (active.dataset.act) restoreSel = `[data-act="${active.dataset.act}"]`;
+  }
+
+  const html = VIEWS[S.screen] ? VIEWS[S.screen]() : viewSetup();
+  view.innerHTML = `<section class="screen" id="screen" tabindex="-1">${html}</section>`;
+
+  if (focusScreen || S.screen !== lastScreen) {
+    lastScreen = S.screen;
+    window.scrollTo(0, 0);
+    const sc = $('#screen');
+    setTimeout(() => { try { sc.focus({ preventScroll: true }); } catch (_) { sc.focus(); } }, 0);
+  } else if (focusAfter) {
+    const el = $('#' + focusAfter);
+    if (el) { try { el.focus({ preventScroll: true }); } catch (_) {} }
+  } else if (restoreSel) {
+    const el = view.querySelector(restoreSel);
+    if (el) el.focus({ preventScroll: true });
+  }
+  focusAfter = null;
+
+  if (S.screen === 'play' && S.timer) {
+    if (S.timer.running) tickId = setInterval(tickClock, 250);
+    const log = $('#log'); if (log) log.scrollTop = log.scrollHeight;
+  }
+  save();
+}
+
+function stopClock() { if (tickId) { clearInterval(tickId); tickId = null; } }
+
+function clockLeft() {
+  const t = S.timer;
+  return t.running ? Math.max(0, t.endsAt - Date.now()) : t.left;
+}
+
+function paintClock() {
+  if (S.screen !== 'play' || !S.timer) return;
+  const left = clockLeft();
+  const clock = $('#clock'), bar = $('#bar');
+  if (clock) {
+    clock.textContent = fmtTime(left);
+    clock.classList.toggle('low', left <= 60000);
+  }
+  if (bar) {
+    bar.firstElementChild.style.width = Math.max(0, Math.min(100, left / S.timer.total * 100)) + '%';
+    bar.classList.toggle('low', left <= 60000);
+  }
+}
+
+function tickClock() {
+  if (S.screen !== 'play' || !S.timer) { stopClock(); return; }
+  if (!S.timer.running) return;
+  const left = clockLeft();
+  paintClock();
+  if (left <= 0) {
+    stopClock();
+    S.timer.left = 0;
+    S.timer.running = false;
+    endGame('spy', 'timeout');
+  }
+}
+
+function pauseClock() {
+  if (!S.timer || !S.timer.running) return;
+  S.timer.left = Math.max(0, S.timer.endsAt - Date.now());
+  S.timer.running = false;
+  S.timer.endsAt = null;
+}
+
+function resumeClock() {
+  if (!S.timer || S.timer.running || S.timer.left <= 0) return;
+  S.timer.running = true;
+  S.timer.endsAt = Date.now() + S.timer.left;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   Transitions
+   ════════════════════════════════════════════════════════════════ */
+function go(screen, focus = true) { S.screen = screen; render(focus); }
+
+function startGame() {
+  const pack = PACKS[S.pack];
+  const names = S.names.map((n, i) => (n || '').trim() || `بازیکن ${fa(i + 1)}`);
+  const seen = new Set();
+  const unique = names.map(name => {
+    let out = name, n = 2;
+    while (seen.has(out)) out = `${name} ${fa(n++)}`;
+    seen.add(out); return out;
+  });
+  const place = pack.places[Math.floor(Math.random() * pack.places.length)];
+  const roles = place[1].slice();
+  for (let i = roles.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [roles[i], roles[j]] = [roles[j], roles[i]]; }
+  const spyIdx = Math.floor(Math.random() * unique.length);
+
+  S.place = { name: place[0], roles: place[1] };
+  S.spyId = spyIdx;
+  S.players = unique.map((name, i) => ({
+    id: i, name,
+    role: i === spyIdx ? 'spy' : 'agent',
+    placeRole: i === spyIdx ? null : roles[i % roles.length]
+  }));
+  S.count = unique.length;
+  S.revealIndex = 0;
+  S.revealOpen = false;
+  S.log = [];
+  S.crossed = [];
+  S.accuse = null;
+  S.guess = null;
+  S.result = null;
+  S.turn = Math.floor(Math.random() * unique.length);
+  S.timer = { total: S.minutes * 60000, left: S.minutes * 60000, running: false, endsAt: null };
+  go('reveal');
+  announce('نقش‌ها پخش شد. گوشی را به بازیکن اول بدهید.');
+}
+
+function beginPlay() {
+  S.timer.running = true;
+  S.timer.endsAt = Date.now() + S.timer.left;
+  go('play');
+  announce('بازی شروع شد. نوبت پرسش است.');
+}
+
+function endGame(winner, reason) {
+  pauseClock();
+  stopClock();
+  S.result = { winner, reason };
+  S.accuse = null;
+  S.guess = null;
+  go('end');
+  if (winner === 'spy') sfx.escaped(); else sfx.caught();
+  announce(winner === 'spy' ? 'جاسوس برنده شد.' : 'شهروندها برنده شدند.');
+}
+
+function backToPlay() {
+  S.accuse = null;
+  S.guess = null;
+  if (S.timer && S.timer.left <= 0) { endGame('spy', 'timeout'); return; }
+  resumeClock();
+  go('play');
+}
+
+function addLog(text) {
+  const by = current(), to = nextPlayer();
+  S.log.push({ by: by.id, to: to.id, text: text.slice(0, 120), at: Date.now() });
+  S.turn = (S.turn + 1) % S.players.length;
+  sfx.select();
+  focusAfter = 'qInput';
+  render(false);
+}
+
+function openAccuse() {
+  pauseClock();
+  S.accuse = { phase: 'pick', pick: null, suspect: null, voter: 0, votes: [] };
+  go('accuse');
+}
+
+function openGuess() {
+  pauseClock();
+  S.guess = { phase: 'handoff', pick: null };
+  go('guess');
+}
+
+function finishAccusation() {
+  const A = S.accuse;
+  const yes = A.votes.filter(v => v.yes).length;
+  const majority = Math.floor(A.votes.length / 2) + 1;
+  A.phase = 'result';
+  if (yes >= majority) {
+    if (A.suspect === S.spyId) { endGame('agents', 'caught'); return; }
+    S.timer.left = Math.max(0, S.timer.left - 60000);
+    toast('اتهام اشتباه: ۶۰ ثانیه کم شد');
+  }
+  render(true);
+}
+
+function commitGuess() {
+  const G = S.guess;
+  const picked = PACKS[S.pack].places[G.pick];
+  if (!picked) return;
+  if (picked[0] === S.place.name) endGame('spy', 'guessed');
+  else endGame('agents', 'wrong-guess');
+}
+
+function playAgain() {
+  const names = S.players.map(p => p.name);
+  S.names = names;
+  S.count = names.length;
+  S.timer = null;
+  S.result = null;
+  startGame();
+}
+
+function resetToSetup(keepSettings) {
+  const count = S.count, names = S.names, minutes = S.minutes, pack = S.pack;
+  S = blankSetup();
+  if (keepSettings) { S.count = count; S.names = names; S.minutes = minutes; S.pack = pack; }
+  S.names = Array.from({ length: S.count }, (_, i) => S.names[i] || '');
+  lastScreen = null;
+  go('setup');
+  announce('بازی جدید آماده است.');
+}
+
+function syncNames() {
+  S.names = Array.from({ length: S.count }, (_, i) => {
+    const el = view.querySelector(`[data-name="${i}"]`);
+    return el ? el.value : (S.names[i] || '');
+  });
+}
+
+/* ════════════════════════════════════════════════════════════════
+   Actions
+   ════════════════════════════════════════════════════════════════ */
+const ACTIONS = {
+  'count-minus'() { if (S.count <= MIN) return; syncNames(); S.count -= 1; S.names = S.names.slice(0, S.count); render(false); },
+  'count-plus'() { if (S.count >= MAX) return; syncNames(); S.count += 1; render(false); },
+  pack(el) { S.pack = el.dataset.id; sfx.select(); render(false); },
+  start() { syncNames(); startGame(); },
+  flip() {
+    if (S.screen !== 'reveal') return;
+    S.revealOpen = !S.revealOpen;
+    sfx.flip(); render(false);
+  },
+  'reveal-next'() {
+    S.revealOpen = false;
+    S.revealIndex += 1;
+    if (S.revealIndex >= S.count) { beginPlay(); return; }
+    sfx.select(); render(true);
+  },
+  'timer-toggle'() {
+    if (!S.timer) return;
+    if (S.timer.running) { pauseClock(); } else { resumeClock(); }
+    sfx.select(); render(false);
+  },
+  'next-turn'() {
+    S.turn = (S.turn + 1) % S.players.length;
+    sfx.select(); render(false);
+  },
+  cross(el) {
+    const id = Number(el.dataset.id);
+    const at = S.crossed.indexOf(id);
+    if (at >= 0) S.crossed.splice(at, 1); else S.crossed.push(id);
+    sfx.select(); render(false);
+  },
+  'to-accuse'() { openAccuse(); },
+  'to-guess'() { openGuess(); },
+  'back-play'() { backToPlay(); },
+  'accuse-pick'(el) { S.accuse.pick = Number(el.dataset.id); sfx.select(); render(false); },
+  'accuse-begin'() {
+    if (S.accuse.pick == null) return;
+    S.accuse.suspect = S.accuse.pick;
+    S.accuse.phase = 'handoff';
+    S.accuse.voter = 0;
+    S.accuse.votes = [];
+    sfx.vote(); render(true);
+  },
+  'accuse-vote-ready'() { S.accuse.phase = 'ballot'; render(true); },
+  'accuse-vote'(el) {
+    const yes = el.dataset.id === 'yes';
+    S.accuse.votes.push({ voter: S.accuse.voter, yes });
+    S.accuse.voter += 1;
+    sfx.vote();
+    if (S.accuse.voter >= S.players.length) { finishAccusation(); return; }
+    S.accuse.phase = 'handoff';
+    render(true);
+  },
+  'accuse-done'() {
+    const A = S.accuse;
+    const yes = A.votes.filter(v => v.yes).length;
+    const passed = yes >= Math.floor(A.votes.length / 2) + 1;
+    if (passed && A.suspect === S.spyId) { go('end'); return; }
+    backToPlay();
+  },
+  'guess-ready'() { S.guess.phase = 'pick'; render(true); },
+  'guess-pick'(el) { S.guess.pick = Number(el.dataset.id); sfx.select(); render(false); },
+  async 'guess-confirm'() {
+    if (S.guess.pick == null) return;
+    const name = PACKS[S.pack].places[S.guess.pick][0];
+    const ok = await confirmAction(`حدس نهایی: «${name}»؟ اگر اشتباه باشد، شهروندها برنده می‌شوند.`);
+    if (ok) commitGuess();
+  },
+  again() { playAgain(); },
+  'new-setup'() { resetToSetup(false); },
+  async abort() {
+    const ok = await confirmAction('بازی فعلی پاک می‌شود و به صفحه‌ی شروع برمی‌گردید. مطمئنید؟');
+    if (ok) resetToSetup(true);
+  }
+};
+
+view.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el || el.disabled) return;
+  const fn = ACTIONS[el.dataset.act];
+  if (fn) fn(el, e);
+});
+
+view.addEventListener('submit', e => {
+  const form = e.target.closest('[data-act="log-form"]');
+  if (!form) return;
+  e.preventDefault();
+  const input = $('#qInput');
+  const text = input ? input.value.trim() : '';
+  if (!text) { toast('اول پرسش را بنویس'); if (input) input.focus(); return; }
+  addLog(text);
+});
+
+view.addEventListener('input', e => {
+  const input = e.target.closest('[data-name]');
+  if (!input) return;
+  S.names[Number(input.dataset.name)] = input.value;
+  clearTimeout(ACTIONS._saveT);
+  ACTIONS._saveT = setTimeout(save, 250);
+});
+
+view.addEventListener('change', e => {
+  const radio = e.target.closest('[data-min]');
+  if (!radio) return;
+  S.minutes = Number(radio.dataset.min);
+  sfx.select(); save();
+});
+
+/* ── chrome ───────────────────────────────────────────────────── */
+const soundBtn = $('#soundBtn'), soundOnIcon = $('#soundOn'), soundOffIcon = $('#soundOff');
+function paintSound() {
+  soundBtn.setAttribute('aria-pressed', String(soundOn));
+  soundBtn.setAttribute('aria-label', soundOn ? 'صدای بازی روشن است' : 'صدای بازی خاموش است');
+  soundOnIcon.style.display = soundOn ? '' : 'none';
+  soundOffIcon.style.display = soundOn ? 'none' : '';
+}
+soundBtn.addEventListener('click', () => {
+  soundOn = !soundOn;
+  localStorage.setItem(SOUND_KEY, soundOn ? '1' : '0');
+  paintSound();
+  if (soundOn) sfx.select();
+});
+
+const rulesDialog = $('#rulesDialog');
+$('#rulesBtn').addEventListener('click', () => rulesDialog.showModal());
+$('#rulesClose').addEventListener('click', () => rulesDialog.close());
+rulesDialog.addEventListener('click', e => { if (e.target === rulesDialog) rulesDialog.close(); });
+
+document.addEventListener('pointerdown', () => audioCtx(), { once: true });
+window.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+
+/* ════════════════════════════════════════════════════════════════
+   Boot
+   ════════════════════════════════════════════════════════════════ */
+(function boot() {
+  S = restore() || blankSetup();
+  if (!Array.isArray(S.names)) S.names = [];
+  if (S.count < MIN || S.count > MAX) S.count = 6;
+  S.names = Array.from({ length: S.count }, (_, i) => S.names[i] || '');
+  if (![4, 6, 8, 10].includes(S.minutes)) S.minutes = 6;
+  if (!PACKS[S.pack]) S.pack = 'classic';
+  if (!Array.isArray(S.log)) S.log = [];
+  if (!Array.isArray(S.crossed)) S.crossed = [];
+  paintSound();
+
+  if (!SCREENS_ORDER.includes(S.screen)) S.screen = 'setup';
+  if (S.screen !== 'setup' && (!S.place || !S.players.length || S.spyId == null)) S.screen = 'setup';
+  if (S.screen === 'end' && !S.result) S.screen = 'setup';
+  if (S.screen === 'play' && S.timer && S.timer.running) {
+    S.timer.left = Math.max(0, S.timer.endsAt - Date.now());
+    if (S.timer.left <= 0) {
+      S.timer.running = false;
+      S.result = { winner: 'spy', reason: 'timeout' };
+      S.screen = 'end';
+    }
+  }
+  lastScreen = null;
+  render(true);
+})();
+
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(function () {});
+  });
+}
+</script>
+</body>
+</html>

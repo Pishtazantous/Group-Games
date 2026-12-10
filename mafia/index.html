@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مافیا — بازی دورهمی</title>
+<meta name="description" content="مافیا، بازی نقش مخفی برای ۶ تا ۱۲ نفر روی یک گوشی. بدون اینترنت، بدون حساب کاربری.">
+<meta name="theme-color" content="#0F0C0A">
+<meta name="color-scheme" content="dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F0C0A'/%3E%3Cellipse cx='32' cy='40' rx='20' ry='4.5' fill='%23E9A33C'/%3E%3Cpath d='M19 40c0-13 2.2-21 13-21s13 8 13 21z' fill='%23E9A33C'/%3E%3Cpath d='M19.2 35c4 2 21.6 2 25.6 0v3.6c-4.4 2-21.2 2-25.6 0z' fill='%230F0C0A'/%3E%3C/svg%3E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مافیا">
+<style>
+/* ── design tokens ─────────────────────────────────────────────── */
+:root{
+  --ink:#0F0C0A;
+  --surface:#191310;
+  --surface-2:#221A15;
+  --surface-3:#2B211A;
+  --text:#F4E9D6;
+  --muted:#B8A68D;
+  --amber:#E9A33C;
+  --amber-soft:rgba(233,163,60,.14);
+  --amber-line:rgba(233,163,60,.22);
+  --danger:#C4503A;
+  --sage:#93AB7C;
+  --steel:#86A6C2;
+  --paper:#EFE5D2;
+  --paper-ink:#1C1310;
+  --radius:16px;
+  --font:"Vazirmatn","IRANSansX","Shabnam","Noto Sans Arabic","Segoe UI",Tahoma,sans-serif;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100svh;background:var(--ink);color:var(--text);
+  font-family:var(--font);font-size:16px;line-height:1.85;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+body::before{
+  content:"";position:fixed;inset:-20% 0 auto;height:70vh;pointer-events:none;z-index:0;
+  background:radial-gradient(60% 50% at 50% 0%,rgba(233,163,60,.11),rgba(233,163,60,.03) 45%,transparent 70%);
+}
+.grain{
+  position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.045;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+h1,h2,h3,p{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--amber)}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:6px}
+::selection{background:var(--amber);color:var(--ink)}
+
+/* ── chrome ────────────────────────────────────────────────────── */
+.topbar{
+  position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;padding:10px clamp(14px,4vw,28px);
+  background:rgba(15,12,10,.94);border-bottom:1px solid rgba(233,163,60,.14);
+  backdrop-filter:none;
+}
+.brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:var(--text);min-height:44px}
+.brand svg{width:24px;height:24px;color:var(--amber);flex:none}
+.brand b{font-size:1.06rem;font-weight:800;letter-spacing:0}
+.brand span{color:var(--muted);font-size:.78rem;border-inline-start:1px solid rgba(244,233,214,.2);padding-inline-start:9px;line-height:1.4}
+.top-actions{display:flex;align-items:center;gap:6px}
+.icon-btn{
+  display:inline-grid;place-items:center;width:44px;height:44px;border-radius:10px;
+  background:transparent;border:1px solid transparent;color:var(--muted);
+}
+.icon-btn:hover{background:var(--surface);color:var(--text)}
+.icon-btn svg{width:21px;height:21px}
+.text-btn{
+  min-height:44px;padding:0 12px;border-radius:10px;border:1px solid transparent;background:transparent;
+  color:var(--muted);font-size:.9rem
+}
+.text-btn:hover{color:var(--text);background:var(--surface)}
+
+main{position:relative;z-index:2;width:min(100% - 32px,760px);margin-inline:auto;padding:clamp(20px,4vw,36px) 0 96px}
+.screen{animation:rise .38s var(--ease) both}
+.screen:focus{outline:none}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
+}
+
+/* ── type ──────────────────────────────────────────────────────── */
+.kicker{font-size:.8rem;color:var(--amber);font-weight:700;margin-bottom:10px}
+h1{font-size:clamp(2.15rem,7.6vw,3.1rem);line-height:1.28;font-weight:800;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,4.6vw,2rem);line-height:1.4;font-weight:800}
+h3{font-size:1.02rem;font-weight:700;line-height:1.5}
+.lede{color:var(--muted);font-size:1rem;line-height:1.9;margin-top:12px;max-width:46ch}
+.hero-steps{display:none}
+.tiny{font-size:.8rem;color:var(--muted);line-height:1.7}
+.num{font-variant-numeric:tabular-nums;unicode-bidi:isolate}
+
+/* ── surfaces ──────────────────────────────────────────────────── */
+.panel{background:var(--surface);border-radius:var(--radius);padding:18px}
+.panel + .panel{margin-top:12px}
+.panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
+.panel-head h2,.panel-head h3{margin:0}
+.panel-head h2{font-size:clamp(1.2rem,4.2vw,1.45rem)}
+.panel-head h3{font-size:1rem}
+.hint{color:var(--muted);font-size:.84rem;line-height:1.6}
+.divider{height:1px;background:rgba(244,233,214,.1);margin:18px 0;border:0}
+
+/* ── controls ──────────────────────────────────────────────────── */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:52px;padding:12px 22px;border-radius:10px;border:1px solid transparent;
+  font-size:1rem;font-weight:700;line-height:1.3;text-align:center;
+  background:var(--surface-2);color:var(--text);
+  transition:background .18s var(--ease),color .18s var(--ease),transform .12s var(--ease),border-color .18s var(--ease);
+}
+.btn:hover{background:var(--surface-3)}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--amber);color:#1A120A}
+.btn-primary:hover{background:#F2B155}
+.btn-ghost{background:transparent;border-color:rgba(244,233,214,.22);color:var(--text)}
+.btn-ghost:hover{background:rgba(244,233,214,.06)}
+.btn-danger{background:var(--danger);color:#FFF5EE}
+.btn-danger:hover{background:#D45C45}
+.btn-block{width:100%}
+.btn-sm{min-height:44px;padding:8px 16px;font-size:.9rem}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn[disabled]:active{transform:none}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap}
+.btn-row .btn{flex:1 1 160px}
+
+.field{display:block}
+.field > span{display:block;font-size:.85rem;color:var(--muted);margin-bottom:7px}
+.input{
+  width:100%;min-height:50px;padding:11px 14px;border-radius:10px;
+  background:var(--surface-2);border:1px solid rgba(244,233,214,.12);color:var(--text);
+  transition:border-color .16s var(--ease),background .16s var(--ease);
+  font-size:16px;
+}
+.input::placeholder{color:rgba(184,166,141,.6)}
+.input:focus{outline:none;border-color:var(--amber);background:var(--surface-3)}
+
+/* stepper */
+.stepper{display:flex;align-items:center;justify-content:center;gap:clamp(24px,9vw,44px);margin-top:6px}
+.stepper button{
+  width:52px;height:52px;border-radius:12px;border:1px solid rgba(244,233,214,.16);
+  background:transparent;color:var(--text);font-size:1.5rem;line-height:1;display:grid;place-items:center
+}
+.stepper button:hover{background:var(--surface-2);border-color:var(--amber-line)}
+.stepper button[disabled]{opacity:.3;cursor:not-allowed}
+.stepper output{font-size:2rem;font-weight:800;display:flex;align-items:baseline;gap:6px}
+.stepper output small{font-size:.8rem;font-weight:500;color:var(--muted)}
+
+/* segmented */
+.segmented{display:flex;gap:6px;background:var(--surface-2);padding:5px;border-radius:12px;margin-top:4px}
+.segmented label{flex:1;position:relative;display:block}
+.segmented input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.segmented span{
+  display:grid;place-items:center;min-height:44px;border-radius:8px;font-size:.92rem;color:var(--muted);
+  transition:background .16s var(--ease),color .16s var(--ease)
+}
+.segmented input:checked + span{background:var(--amber);color:#1A120A;font-weight:700}
+.segmented input:focus-visible + span{outline:2px solid var(--amber);outline-offset:2px}
+
+/* names grid */
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
+.name-row{position:relative}
+.name-row .index{
+  position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);
+  font-size:.72rem;color:var(--muted);pointer-events:none;font-variant-numeric:tabular-nums
+}
+.name-row .input{padding-inline-start:38px;min-height:52px}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{
+  display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;
+  background:var(--surface-2);font-size:.83rem;color:var(--text);line-height:1.5
+}
+.chip i{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.chip.mafia{color:#E88A72;background:rgba(196,80,58,.13)}
+.chip.doctor{color:#B4C79E;background:rgba(147,171,124,.12)}
+.chip.detective{color:#A9C3D8;background:rgba(134,166,194,.12)}
+.chip.villager{color:#D8C6A8;background:rgba(216,198,168,.1)}
+.chip.plain{color:var(--muted);background:var(--surface-2)}
+.chips.dist{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chips.dist .chip{justify-content:center}
+
+/* player avatar + grid */
+.avatar{
+  display:grid;place-items:center;width:42px;height:42px;border-radius:50%;flex:none;
+  background:var(--surface-3);color:var(--amber);font-weight:800;font-size:1rem;line-height:1
+}
+.avatar.lg{width:64px;height:64px;font-size:1.5rem}
+.avatar.sm{width:32px;height:32px;font-size:.8rem}
+.player-line{display:flex;align-items:center;gap:11px;min-width:0}
+.player-line .who{min-width:0}
+.player-line .who b{display:block;font-weight:700;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.player-line .who span{display:block;font-size:.76rem;color:var(--muted);line-height:1.5}
+
+.targets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;margin-top:14px}
+.target{
+  display:flex;align-items:center;gap:10px;min-height:62px;padding:9px 11px;border-radius:12px;
+  background:var(--surface-2);border:1px solid transparent;text-align:start;color:var(--text);
+  transition:border-color .16s var(--ease),background .16s var(--ease)
+}
+.target:hover{background:var(--surface-3);border-color:rgba(244,233,214,.14)}
+.target[aria-pressed="true"],.target.selected{border-color:var(--amber);background:var(--amber-soft)}
+.target .avatar{width:36px;height:36px;font-size:.9rem}
+.target b{font-weight:700;font-size:.94rem;line-height:1.4;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* status strip */
+.status{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:10px 0 16px;color:var(--muted);font-size:.83rem
+}
+.status .phase{display:inline-flex;align-items:center;gap:8px;color:var(--text);font-weight:700}
+.status .phase::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--amber)}
+.status .alive{display:inline-flex;align-items:center;gap:6px}
+.dot-sep{opacity:.4;margin-inline:3px}
+
+/* role card */
+.card-stage{margin:22px 0 18px}
+.rolecard{
+  display:block;width:100%;max-width:420px;margin-inline:auto;
+  border:0;background:transparent;padding:0;border-radius:18px;text-align:start;
+  -webkit-tap-highlight-color:transparent;
+}
+.rolecard .face{
+  display:flex;flex-direction:column;justify-content:space-between;gap:8px;
+  min-height:clamp(248px,66vw,282px);border-radius:18px;padding:18px 20px;overflow:hidden;
+}
+.rolecard.open .front{animation:card-in .34s var(--ease) both}
+@keyframes card-in{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+.rolecard .back{
+  background:var(--surface);border:1px solid var(--amber-line);
+  align-items:center;justify-content:center;text-align:center;gap:10px
+}
+.rolecard .back .seal{
+  width:64px;height:64px;border-radius:50%;display:grid;place-items:center;
+  border:1px dashed rgba(233,163,60,.5);color:var(--amber)
+}
+.rolecard .back .seal svg{width:30px;height:30px}
+.rolecard .back b{font-size:1rem;font-weight:700}
+.rolecard .back span{font-size:.8rem;color:var(--muted)}
+.rolecard .front{
+  background:var(--paper);color:var(--paper-ink);
+  box-shadow:0 26px 50px -26px rgba(0,0,0,.85)
+}
+.rolecard .front::after{
+  content:"";position:absolute;inset:9px;border:1px solid rgba(28,19,16,.18);border-radius:12px;pointer-events:none
+}
+.rc-top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.7rem;color:rgba(28,19,16,.62);line-height:1.5}
+.rc-top .file-no{font-variant-numeric:tabular-nums}
+.rc-mid{display:flex;align-items:center;gap:14px;margin:6px 0 2px}
+.rc-icon{width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:12px;background:rgba(28,19,16,.08)}
+.rc-icon svg{width:26px;height:26px}
+.rc-role{font-size:clamp(1.6rem,7vw,2.15rem);font-weight:800;line-height:1.3}
+.rc-desc{font-size:.84rem;line-height:1.7;color:rgba(28,19,16,.78);max-width:34ch}
+.rc-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.7rem;color:rgba(28,19,16,.6);line-height:1.5}
+.rc-stamp{
+  justify-self:end;padding:3px 9px;border:1.5px solid currentColor;border-radius:3px;
+  font-size:.68rem;font-weight:800;transform:rotate(-4deg);letter-spacing:0;line-height:1.6
+}
+.rc-stamp.mafia{color:#A83A26}
+.rc-stamp.doctor{color:#4E6B3C}
+.rc-stamp.detective{color:#3E607D}
+.rc-stamp.villager{color:#6B5A44}
+
+/* pass card */
+.pass{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:26px 18px;background:var(--surface);border-radius:var(--radius)}
+.pass .avatar{width:58px;height:58px;font-size:1.35rem;margin-bottom:6px}
+.pass h2{font-size:clamp(1.35rem,4.6vw,1.75rem)}
+.pass .hint{max-width:34ch}
+.pass .btn{margin-top:16px;width:min(100%,320px)}
+
+/* player strip */
+.strip{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin-top:16px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.strip-item{display:inline-flex;align-items:center;gap:7px;flex:none;padding:4px 10px 4px 5px;border-radius:999px;background:var(--surface);font-size:.78rem;color:var(--muted);line-height:1.6}
+.strip-item .avatar{width:26px;height:26px;font-size:.72rem}
+.strip-item.dead{opacity:.38;text-decoration:line-through;text-decoration-thickness:1px}
+
+/* timer */
+.timer-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px 0 4px}
+.timer{
+  font-size:clamp(3rem,13vw,4.4rem);font-weight:800;line-height:1.1;
+  font-variant-numeric:tabular-nums;unicode-bidi:isolate;letter-spacing:.01em
+}
+.timer.done{color:var(--danger)}
+.bar{width:100%;height:6px;border-radius:3px;background:var(--surface-3);overflow:hidden}
+.bar > i{display:block;height:100%;background:var(--amber);transition:width .3s linear}
+.bar.done > i{background:var(--danger)}
+
+/* vote tally */
+.tally{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.tally-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 0}
+.tally-row .name{display:flex;align-items:center;gap:9px;min-width:0}
+.tally-row .name b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tally-row .count{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.88rem}
+.tally-row .bar{grid-column:1 / -1;height:5px}
+.tally-row.top .count{color:var(--amber)}
+.tally-row.top .bar > i{background:var(--amber)}
+.tally-row.out .name b{color:var(--danger);text-decoration:line-through;text-decoration-thickness:1px}
+.tally-row.out .bar > i{background:var(--danger)}
+
+/* roster */
+.roster{display:flex;flex-direction:column;margin-top:6px}
+.roster-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid rgba(244,233,214,.07)}
+.roster-row:last-child{border-bottom:0}
+.roster-row .player-line{flex:1;min-width:0}
+.roster-row .role-tag{font-size:.8rem;color:var(--muted);display:inline-flex;align-items:center;gap:6px;flex:none}
+.roster-row .role-tag i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.roster-row.dead{opacity:.52}
+.roster-row.dead .who b{text-decoration:line-through;text-decoration-thickness:1px}
+.role-tag.mafia{color:#E88A72}
+.role-tag.doctor{color:#B4C79E}
+.role-tag.detective{color:#A9C3D8}
+.role-tag.villager{color:#D8C6A8}
+
+/* result cards */
+.notice{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:12px;background:var(--surface-2);margin-top:14px}
+.notice svg{width:20px;height:20px;flex:none;margin-top:3px;color:var(--amber)}
+.notice p{font-size:.88rem;line-height:1.75;color:var(--text)}
+.notice.danger{background:rgba(196,80,58,.13)}
+.notice.danger svg{color:#E88A72}
+.notice.ok{background:rgba(147,171,124,.12)}
+.notice.ok svg{color:#B4C79E}
+.stamp-big{
+  display:inline-block;padding:5px 14px;border:2px solid currentColor;border-radius:4px;
+  font-weight:800;font-size:.95rem;transform:rotate(-3deg);margin-top:10px
+}
+.stamp-big.mafia{color:#E88A72}
+.stamp-big.innocent{color:#B4C79E}
+.verdict{text-align:center;padding:10px 0 4px}
+.verdict h2{font-size:clamp(1.6rem,6vw,2.2rem)}
+.verdict p{color:var(--muted);margin-top:8px;font-size:.92rem}
+.verdict .avatar{margin:0 auto 12px;width:66px;height:66px;font-size:1.5rem}
+
+/* end screen */
+.end-hero{padding:26px 0 18px;text-align:center}
+.end-hero .mark{width:74px;height:74px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);color:var(--amber)}
+.end-hero .mark svg{width:34px;height:34px}
+.end-hero h1{font-size:clamp(1.9rem,7vw,2.7rem)}
+.end-hero p{color:var(--muted);margin-top:10px}
+
+/* dialog */
+dialog{
+  width:min(100% - 32px,560px);max-height:min(84svh,720px);padding:0;border:0;border-radius:18px;
+  background:var(--surface);color:var(--text);box-shadow:0 40px 80px -30px rgba(0,0,0,.95);
+  margin:auto;
+}
+dialog::backdrop{background:rgba(6,4,3,.72);backdrop-filter:none}
+.dialog-inner{padding:22px 22px 24px;overflow:auto;max-height:min(84svh,720px)}
+.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.dialog-head h2{font-size:1.25rem}
+.rules-list{display:flex;flex-direction:column;gap:16px;margin:0;padding:0;list-style:none}
+.rules-list h3{color:var(--amber);font-size:.9rem;margin-bottom:3px}
+.rules-list p{font-size:.88rem;color:var(--muted);line-height:1.8}
+
+/* toast */
+#toast{
+  position:fixed;inset-inline:0;bottom:calc(18px + env(safe-area-inset-bottom));z-index:60;
+  display:flex;justify-content:center;pointer-events:none;padding:0 16px
+}
+#toast span{
+  display:block;padding:10px 18px;border-radius:999px;background:var(--paper);color:var(--paper-ink);
+  font-size:.85rem;font-weight:600;opacity:0;transform:translateY(8px);
+  transition:opacity .2s var(--ease),transform .2s var(--ease);box-shadow:0 14px 30px -10px rgba(0,0,0,.7)
+}
+#toast.show span{opacity:1;transform:none}
+
+/* misc */
+.section-gap{margin-top:26px}
+.mt-16{margin-top:16px}
+.mt-24{margin-top:24px}
+.center{text-align:center}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+.stack{display:flex;flex-direction:column;gap:10px}
+.inline-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.badge{display:inline-flex;align-items:center;gap:7px;padding:4px 10px;border-radius:999px;background:var(--surface-2);font-size:.78rem;color:var(--muted)}
+.badge.amber{background:var(--amber-soft);color:var(--amber)}
+.sr-status{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+@media (max-width:480px){
+  .brand span{display:none}
+  .rolecard .face{padding:18px}
+  .rolecard .back .seal{width:54px;height:54px}
+  .rc-desc{font-size:.8rem}
+  .targets{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .target{min-height:58px;padding:8px 9px;gap:8px}
+}
+@media (min-width:720px){
+  .panel{padding:22px}
+  .setup-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;align-items:start}
+  .setup-grid .panel + .panel{margin-top:0}
+  .hero{display:grid;grid-template-columns:1.2fr .8fr;gap:44px;align-items:end}
+  .hero-steps{display:flex;flex-direction:column;gap:15px;margin:0 0 4px;padding:0 20px 0 0;list-style:none;border-inline-start:1px solid rgba(233,163,60,.22)}
+  .hero-steps li{display:flex;flex-direction:column;gap:1px}
+  .hero-steps b{font-size:.9rem;font-weight:700;color:var(--text)}
+  .hero-steps span{font-size:.8rem;color:var(--muted);line-height:1.7}
+  .names{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="brand" href="../" aria-label="بازگشت به فهرست بازی‌ها">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <ellipse cx="12" cy="16.4" rx="9.2" ry="2" fill="currentColor"/>
+      <path d="M5.8 16.4c0-6.1 1.1-9.9 6.2-9.9s6.2 3.8 6.2 9.9z" fill="currentColor"/>
+      <path d="M5.9 13.5c1.6.9 10.6.9 12.2 0v1.5c-1.7.9-10.5.9-12.2 0z" fill="#0F0C0A"/>
+    </svg>
+    <b>مافیا</b>
+    <span>بازی نقش مخفی</span>
+  </a>
+  <div class="top-actions">
+    <button class="icon-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="صدای بازی">
+      <svg id="soundOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 10v4h3l4 3V7L7 10H4z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path d="M18 7a7 7 0 0 1 0 10"/>
+      </svg>
+      <svg id="soundOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+        <path d="M4 10v4h3l4 3V7L7 10H4z"/><path d="m16 10 4 4"/><path d="m20 10-4 4"/>
+      </svg>
+    </button>
+    <button class="text-btn" id="rulesBtn" type="button">قوانین</button>
+  </div>
+</header>
+
+<main id="view"></main>
+
+<dialog id="rulesDialog" aria-labelledby="rulesTitle">
+  <div class="dialog-inner">
+    <div class="dialog-head">
+      <h2 id="rulesTitle">قوانین مافیا</h2>
+      <button class="icon-btn" id="rulesClose" type="button" aria-label="بستن قوانین">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <ul class="rules-list">
+      <li><h3>هدف بازی</h3><p>روستا باید همه‌ی مافیا را پیدا و حذف کند. مافیا باید آن‌قدر شهروند بکشد که تعدادشان با بقیه برابر شود.</p></li>
+      <li><h3>شب</h3><p>مافیا با هم یک نفر را انتخاب می‌کنند. پزشک یک نفر را نجات می‌دهد (حتی خودش). کارآگاه یک نفر را بازجویی می‌کند و می‌فهمد مافیاست یا نه.</p></li>
+      <li><h3>روز</h3><p>نتیجه‌ی شب اعلام می‌شود، همه گفت‌وگو می‌کنند و در پایان هر بازیکن مخفیانه رأی می‌دهد. بیشترین رأی از بازی خارج می‌شود؛ در صورت تساوی، کسی حذف نمی‌شود.</p></li>
+      <li><h3>برد</h3><p>اگر همه‌ی مافیا حذف شوند، روستا برنده است. اگر تعداد مافیا با تعداد بقیه برابر شود، مافیا برنده است.</p></li>
+      <li><h3>رد و بدل کردن گوشی</h3><p>همه‌ی نقش‌ها مخفی‌اند. در هر مرحله گوشی را به بازیکن بعدی بدهید و کارت را فقط خودتان ببینید. با دکمه‌ی «پنهان کن» کارت بسته می‌شود.</p></li>
+    </ul>
+  </div>
+</dialog>
+
+<dialog id="confirmDialog" aria-labelledby="confirmTitle">
+  <div class="dialog-inner">
+    <h2 id="confirmTitle">پایان بازی؟</h2>
+    <p id="confirmText" class="hint"></p>
+    <div class="btn-row mt-24">
+      <button class="btn btn-ghost" type="button" data-confirm="no">نه، برگرد</button>
+      <button class="btn btn-danger" type="button" data-confirm="yes">بله، پایان</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"><span></span></div>
+<div id="announce" class="sr-only" role="status" aria-live="polite"></div>
+
+<noscript>
+  <p style="padding:24px;text-align:center">برای اجرای بازی باید جاوااسکریپت مرورگر فعال باشد.</p>
+</noscript>
+
+<script>
+(() => {
+'use strict';
+
+/* ════════════════════════════════════════════════════════════════
+   Mafia — pass-and-play, client-side only.
+   State lives in one object, persisted to localStorage on every
+   commit, and rendered as one of eight screens.
+   ════════════════════════════════════════════════════════════════ */
+
+const KEY = 'mafia.state.v1';
+const SOUND_KEY = 'mafia.sound';
+const MIN = 6, MAX = 12;
+const $ = (sel, root = document) => root.querySelector(sel);
+
+const ROLES = {
+  mafia:     { label: 'مافیا',   icon: 'hat',     hint: 'هر شب یک قتل',      color: 'mafia',
+               desc: 'هر شب با همدستانت یک نفر را حذف می‌کنی. روزها خودت را شهروند نشان بده.' },
+  doctor:    { label: 'پزشک',   icon: 'cross',   hint: 'هر شب یک نجات',     color: 'doctor',
+               desc: 'هر شب یک نفر را نجات می‌دهی؛ حتی خودت را. اگر مافیا او را بزند، زنده می‌ماند.' },
+  detective: { label: 'کارآگاه', icon: 'glass',   hint: 'هر شب یک بازجویی',  color: 'detective',
+               desc: 'هر شب یک بازیکن را بازجویی می‌کنی و می‌فهمی مافیاست یا نه.' },
+  villager:  { label: 'شهروند',  icon: 'home',    hint: 'بدون قدرت ویژه',    color: 'villager',
+               desc: 'قدرت ویژه‌ای نداری. با دقت گوش کن و در رأی‌گیری درست انتخاب کن.' }
+};
+
+const ICONS = {
+  hat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="16.6" rx="8.6" ry="2.1"/><path d="M6.2 16.6c0-6 1.1-9.6 5.8-9.6s5.8 3.6 5.8 9.6"/><path d="M6.3 13.6c1.5.8 9.9.8 11.4 0"/></svg>',
+  cross: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 8v8M8 12h8"/></svg>',
+  glass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.6"/><path d="m14.8 14.8 4.2 4.2"/></svg>',
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 11 8-6.6L20 11v8.2a.8.8 0 0 1-.8.8H4.8a.8.8 0 0 1-.8-.8z"/><path d="M9.5 19.5V14h5v5.5"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.4 19 6v6c0 4.1-3 6.9-7 8.6-4-1.7-7-4.5-7-8.6V6z"/><path d="m8.8 12.1 2.2 2.2 4.2-4.3"/></svg>',
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 11.2v5M12 8h.01"/></svg>'
+};
+
+/* ── state ─────────────────────────────────────────────────────── */
+let S = null;
+let timerId = null;
+let lastScreen = null;
+let soundOn = localStorage.getItem(SOUND_KEY) !== '0';
+
+function blankSetup() {
+  return {
+    v: 1, screen: 'setup', count: 8, names: [], discussionSec: 120,
+    players: [], revealIndex: 0, revealOpen: false,
+    night: null, dawn: null, day: null, votes: [], voteIndex: 0,
+    voteSub: 'handoff', votePick: null, tally: null, winner: null
+  };
+}
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {}
+}
+
+function restore() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return null;
+    const s = JSON.parse(raw);
+    if (!s || s.v !== 1 || typeof s.screen !== 'string') return null;
+    if (!SCREENS_ORDER.includes(s.screen)) return null;
+    if (s.screen !== 'setup' && !Array.isArray(s.players)) return null;
+    return s;
+  } catch (_) { return null; }
+}
+
+/* ── small helpers ─────────────────────────────────────────────── */
+const fa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const initial = name => (String(name).trim().charAt(0) || '؟');
+const byId = id => S.players.find(p => p.id === id);
+const living = () => S.players.filter(p => p.alive);
+const mafiaLiving = () => living().filter(p => p.role === 'mafia');
+const byRole = role => S.players.find(p => p.role === role);
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function mafiaCount(n) { return n <= 8 ? 2 : n <= 11 ? 3 : 4; }
+
+function distribution(n) {
+  const m = mafiaCount(n);
+  return { mafia: m, doctor: 1, detective: 1, villager: n - m - 2 };
+}
+
+function roleDeck(n) {
+  const deck = Array(mafiaCount(n)).fill('mafia');
+  deck.push('doctor', 'detective');
+  while (deck.length < n) deck.push('villager');
+  return deck;
+}
+
+function fmtTime(ms) {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  const m = Math.floor(total / 60), s = total % 60;
+  return fa(String(m).padStart(2, '0')) + ':' + fa(String(s).padStart(2, '0'));
+}
+
+const ORDINALS = ['اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم', 'هفتم', 'هشتم', 'نهم', 'دهم'];
+const ordinal = n => ORDINALS[n - 1] || fa(n);
+
+const PROMPTS = [
+  'دیشب چه کسی بیش از حد ساکت بود؟',
+  'چه کسی اولین حرف را زد و چه چیزی را عمداً نگفت؟',
+  'چه کسی بیش از حد از یک نفر دفاع کرد؟',
+  'اگر جای مافیا بودی، امشب چه کسی را انتخاب می‌کردی؟',
+  'چه کسی از همه بیشتر عوض شد؟ رفتارش را با شب‌های قبل مقایسه کنید.'
+];
+
+function playerStrip() {
+  return `<div class="strip" aria-label="بازیکنان">
+    ${S.players.map(p => `<span class="strip-item ${p.alive ? '' : 'dead'}"><span class="avatar sm" aria-hidden="true">${esc(initial(p.name))}</span>${esc(p.name)}</span>`).join('')}
+  </div>`;
+}
+
+function avatar(p, cls = '') {
+  return `<span class="avatar ${cls}" aria-hidden="true">${esc(initial(p.name))}</span>`;
+}
+
+function announce(text) {
+  const el = $('#announce');
+  if (el) el.textContent = text;
+}
+
+let toastTimer = null;
+function toast(text) {
+  const wrap = $('#toast');
+  const span = wrap && wrap.firstElementChild;
+  if (!span) return;
+  span.textContent = text;
+  wrap.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => wrap.classList.remove('show'), 2200);
+}
+
+/* ── audio (Web Audio API, no assets) ──────────────────────────── */
+let audio = null;
+function audioCtx() {
+  try {
+    if (!audio) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      audio = new Ctx();
+    }
+    if (audio.state === 'suspended') audio.resume();
+    return audio;
+  } catch (_) { return null; }
+}
+
+function tone(freq, dur, type, gain, delay) {
+  if (!soundOn) return;
+  const ctx = audioCtx();
+  if (!ctx) return;
+  try {
+    const t = ctx.currentTime + (delay || 0);
+    const osc = ctx.createOscillator();
+    const vol = ctx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, t);
+    vol.gain.setValueAtTime(0.0001, t);
+    vol.gain.linearRampToValueAtTime(gain == null ? 0.04 : gain, t + 0.012);
+    vol.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(vol).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.03);
+  } catch (_) {}
+}
+
+const sfx = {
+  flip: () => { tone(430, 0.1, 'triangle', 0.035); tone(640, 0.14, 'sine', 0.028, 0.05); },
+  select: () => tone(520, 0.05, 'square', 0.018),
+  vote: () => { tone(350, 0.06, 'square', 0.02); tone(470, 0.08, 'triangle', 0.025, 0.05); },
+  death: () => { tone(130, 0.5, 'sawtooth', 0.035); tone(92, 0.7, 'sine', 0.045, 0.06); },
+  save: () => { tone(392, 0.16, 'sine', 0.035); tone(523, 0.22, 'sine', 0.03, 0.08); },
+  win: () => { [392, 494, 587, 784].forEach((f, i) => tone(f, 0.35, 'triangle', 0.03, i * 0.11)); },
+  lose: () => { [294, 247, 196].forEach((f, i) => tone(f, 0.4, 'sine', 0.04, i * 0.13)); },
+  tick: () => tone(760, 0.03, 'sine', 0.012)
+};
+
+/* ── confirmation dialog ──────────────────────────────────────── */
+function confirmAction(text) {
+  return new Promise(resolve => {
+    const dlg = $('#confirmDialog');
+    $('#confirmText').textContent = text;
+    let settled = false;
+    const done = value => {
+      if (settled) return;
+      settled = true;
+      dlg.removeEventListener('click', onClick);
+      if (dlg.open) dlg.close();
+      resolve(value);
+    };
+    const onClick = e => {
+      const b = e.target.closest('[data-confirm]');
+      if (b) done(b.dataset.confirm === 'yes');
+    };
+    dlg.addEventListener('click', onClick);
+    dlg.addEventListener('cancel', e => { e.preventDefault(); done(false); }, { once: true });
+    dlg.showModal();
+  });
+}
+
+/* ════════════════════════════════════════════════════════════════
+   Screens
+   ════════════════════════════════════════════════════════════════ */
+const SCREENS_ORDER = ['setup', 'reveal', 'night', 'dawn', 'day', 'vote', 'end'];
+
+function statusStrip(phase) {
+  return `<div class="status">
+    <span class="phase">${phase}</span>
+    <span class="alive"><span class="num">${fa(living().length)}</span> نفر زنده</span>
+    <button class="text-btn" type="button" data-act="abort" style="min-height:36px;padding:0 8px;font-size:.76rem;color:var(--muted)">پایان بازی</button>
+  </div>`;
+}
+
+function statusPill() {
+  const alive = living().length;
+  return `<div class="chips"><span class="chip plain">${fa(alive)} نفر زنده</span><span class="chip plain">${fa(mafiaLiving().length)} مافیا در بازی</span></div>`;
+}
+
+/* ── setup ────────────────────────────────────────────────────── */
+function viewSetup() {
+  const d = distribution(S.count);
+  const names = Array.from({ length: S.count }, (_, i) => `
+    <label class="name-row">
+      <span class="index" aria-hidden="true">${fa(i + 1)}</span>
+      <span class="sr-only">نام بازیکن ${fa(i + 1)}</span>
+      <input class="input" type="text" data-name="${i}" value="${esc(S.names[i] || '')}"
+        maxlength="18" placeholder="نام یا لقب" autocomplete="off" enterkeyhint="next">
+    </label>`).join('');
+
+  return `
+  <div class="hero">
+    <div class="hero-copy">
+      <p class="kicker">۶ تا ۱۲ نفر · یک گوشی</p>
+      <h1>شبی در روستا</h1>
+      <p class="lede">همه نقش مخفی دارند. مافیا در تاریکی می‌کشد و روستا در روز قضاوت می‌کند. گوشی را دست‌به‌دست بدهید و رازها را فقط خودتان ببینید.</p>
+    </div>
+    <ol class="hero-steps" aria-label="قواعد کوتاه">
+      <li><b>نقش مخفی</b><span>هر بازیکن فقط کارت خودش را می‌بیند.</span></li>
+      <li><b>شب، اقدام</b><span>مافیا می‌کشد، پزشک نجات می‌دهد، کارآگاه بازجویی می‌کند.</span></li>
+      <li><b>روز، قضاوت</b><span>بحث کنید و مخفیانه رأی بدهید؛ بیشترین رأی بیرون می‌رود.</span></li>
+    </ol>
+  </div>
+
+  <div class="setup-grid section-gap">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>بازیکنان</h2>
+        <span class="hint"><span class="num">${fa(S.count)}</span> نفر</span>
+      </div>
+      <div class="stepper">
+        <button type="button" data-act="count-minus" aria-label="یک بازیکن کمتر" ${S.count <= MIN ? 'disabled' : ''}>−</button>
+        <output aria-live="polite"><span class="num">${fa(S.count)}</span><small>نفر</small></output>
+        <button type="button" data-act="count-plus" aria-label="یک بازیکن بیشتر" ${S.count >= MAX ? 'disabled' : ''}>+</button>
+      </div>
+      <div class="names">${names}</div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <div class="panel-head"><h3>ترکیب نقش‌ها</h3><span class="hint">خودکار</span></div>
+        <div class="chips dist">
+          <span class="chip mafia"><i></i><span class="num">${fa(d.mafia)}</span> مافیا</span>
+          <span class="chip doctor"><i></i>پزشک</span>
+          <span class="chip detective"><i></i>کارآگاه</span>
+          <span class="chip villager"><i></i><span class="num">${fa(d.villager)}</span> شهروند</span>
+        </div>
+        <p class="hint mt-16">شش تا هشت نفر: دو مافیا. نه تا یازده نفر: سه مافیا. دوازده نفر: چهار مافیا. پزشک و کارآگاه همیشه در بازی‌اند.</p>
+      </div>
+
+      <div class="panel">
+        <h3>زمان گفت‌وگوی روز</h3>
+        <div class="segmented" role="radiogroup" aria-label="زمان گفت‌وگوی روز">
+          ${[60, 120, 180].map(sec => `
+            <label>
+              <input type="radio" name="discussion" value="${sec}" data-disc="${sec}" ${S.discussionSec === sec ? 'checked' : ''}>
+              <span>${fa(sec / 60)} دقیقه</span>
+            </label>`).join('')}
+        </div>
+        <p class="hint mt-16">با تمام‌شدن زمان، رأی‌گیری شروع می‌شود. می‌توانید زودتر هم بحث را ببندید.</p>
+      </div>
+
+      <button class="btn btn-primary btn-block mt-16" type="button" data-act="start">پخش نقش‌ها و شروع</button>
+      <p class="tiny center mt-16">نقش‌ها تصادفی‌اند و در هر دور تازه پخش می‌شوند. هیچ‌کس جز صاحب کارت نقشی را نمی‌بیند.</p>
+    </div>
+  </div>`;
+}
+
+/* ── role reveal ──────────────────────────────────────────────── */
+function viewReveal() {
+  const p = S.players[S.revealIndex];
+  if (!p) return '';
+  const role = ROLES[p.role];
+  const mates = p.role === 'mafia'
+    ? S.players.filter(x => x.role === 'mafia' && x.id !== p.id).map(x => x.name)
+    : [];
+  const isLast = S.revealIndex + 1 >= S.count;
+
+  const front = `
+    <span class="rc-top"><span>پرونده‌ی شماره‌ی ${fa(p.id + 1)}</span><span>فقط برای ${esc(p.name)}</span></span>
+    <span class="rc-mid"><span class="rc-icon">${ICONS[role.icon]}</span><span class="rc-role">${role.label}</span></span>
+    <span class="rc-desc">${role.desc}${mates.length ? `<br><b>همدستان: ${esc(mates.join('، '))}</b>` : ''}</span>
+    <span class="rc-foot"><span>${role.hint}</span><span class="rc-stamp ${p.role}">محرمانه</span></span>`;
+
+  return `
+  <div class="status">
+    <span class="phase">پخش نقش‌ها</span>
+    <span class="alive">نفر <span class="num">${fa(S.revealIndex + 1)}</span> از <span class="num">${fa(S.count)}</span></span>
+  </div>
+
+  <div class="pass">
+    <span class="avatar" aria-hidden="true">${esc(initial(p.name))}</span>
+    <h2>گوشی را به ${esc(p.name)} بده</h2>
+    <p class="hint">کارت را فقط خودت باز کن. بعد پنهانش کن و گوشی را به نفر بعد بده.</p>
+
+    <div class="card-stage">
+      <button type="button" class="rolecard ${S.revealOpen ? 'open' : ''}" data-act="flip" aria-expanded="${S.revealOpen}">
+        ${S.revealOpen
+          ? `<span class="face front" role="group" aria-label="نقش تو: ${role.label}">${front}</span>`
+          : `<span class="face back">
+               <span class="seal">${ICONS.hat}</span>
+               <b>کارت نقش</b>
+               <span>برای دیدن نقش، ضربه بزن</span>
+             </span>`}
+      </button>
+    </div>
+
+    ${S.revealOpen
+      ? `<button class="btn btn-primary btn-block" type="button" data-act="reveal-next" style="max-width:420px">${isLast ? 'پنهان کن و شب را شروع کن' : 'پنهان کن، نفر بعد'}</button>`
+      : `<button class="btn btn-ghost btn-block" type="button" data-act="flip" style="max-width:420px">نمایش نقش من</button>`}
+  </div>`;
+}
+
+/* ── night ────────────────────────────────────────────────────── */
+function viewNight() {
+  const N = S.night;
+  const role = N.queue[N.step];
+  const meta = ROLES[role];
+  const actor = role === 'mafia' ? null : byRole(role);
+  const head = statusStrip(`شب ${ordinal(N.n)}`);
+  if (!role) {
+    return head + `<div class="notice">${ICONS.info}<p>امشب هیچ نقشی بیدار نمی‌شود.</p></div>
+      <button class="btn btn-primary btn-block mt-16" type="button" data-act="night-end">ادامه</button>`;
+  }
+
+  if (N.sub === 'handoff') {
+    const who = role === 'mafia' ? 'مافیا' : meta.label;
+    const hint = role === 'mafia'
+      ? 'همه چشم‌ها بسته باشد. گوشی را به مافیاها بدهید؛ آن‌ها با هم تصمیم می‌گیرند.'
+      : `همه چشم‌ها بسته باشد. گوشی را به ${meta.label} بدهید.`;
+    return head + `
+    <div class="pass">
+      <span class="avatar">${ICONS[role === 'mafia' ? 'hat' : meta.icon]}</span>
+      <h2>گوشی را به ${who} بده</h2>
+      <p class="hint">${hint}</p>
+      <p class="tiny">هیچ‌کس نباید صفحه را ببیند.</p>
+      <button class="btn btn-primary" type="button" data-act="night-ready">آماده‌ام</button>
+    </div>`;
+  }
+
+  if (N.sub === 'result') {
+    const target = byId(N.targets.detective);
+    return head + `
+    <div class="verdict">
+      ${avatar(target, 'lg')}
+      <h2>${esc(target.name)}</h2>
+      <p>نتیجه‌ی بازجویی</p>
+      <span class="stamp-big ${N.detectiveFound ? 'mafia' : 'innocent'}">${N.detectiveFound ? 'مافیا' : 'بی‌گناه'}</span>
+    </div>
+    <div class="notice mt-16">${ICONS.info}<p>این نتیجه فقط برای تو بود. قبل از رد دادن گوشی، صفحه را ببند.</p></div>
+    <button class="btn btn-primary btn-block mt-16" type="button" data-act="night-end">پنهان کن و پایان شب</button>`;
+  }
+
+  const targets = living().filter(p => {
+    if (role === 'mafia') return p.role !== 'mafia';
+    if (role === 'detective') return p.id !== actor.id;
+    return true;
+  }).sort((a, b) => a.id - b.id);
+
+  const title = role === 'mafia' ? 'مافیا بیدار می‌شود' : `${meta.label} بیدار می‌شود`;
+  const ask = role === 'mafia' ? 'امشب چه کسی از میان می‌رود؟'
+    : role === 'doctor' ? 'امشب چه کسی را نجات می‌دهی؟' : 'هویت چه کسی را بررسی می‌کنی؟';
+  const note = role === 'mafia' ? 'با همدستانت مشورت کن. هدف باید شهروند باشد.'
+    : role === 'doctor' ? 'می‌توانی خودت را هم نجات بدهی، اما نمی‌توانی کسی را دو شب پشت‌سرهم نجات دهی.' : 'یک نفر را انتخاب کن؛ نتیجه فقط به تو نشان داده می‌شود.';
+
+  const team = role === 'mafia'
+    ? `<div class="chips">${S.players.filter(p => p.role === 'mafia' && p.alive).map(p => `<span class="chip mafia"><i></i>${esc(p.name)}</span>`).join('')}</div>`
+    : '';
+
+  return head + `
+  <h2>${title}</h2>
+  <p class="lede">${ask}</p>
+  ${team}
+  <div class="targets" role="group" aria-label="انتخاب هدف">
+    ${targets.map(p => `
+      <button type="button" class="target ${N.pick === p.id ? 'selected' : ''}" data-act="pick" data-id="${p.id}" aria-pressed="${N.pick === p.id}">
+        ${avatar(p)}<b>${esc(p.name)}</b>
+      </button>`).join('')}
+  </div>
+  <p class="hint mt-16">${note}</p>
+  <button class="btn btn-primary btn-block mt-16" type="button" data-act="night-confirm" ${N.pick == null ? 'disabled' : ''}>
+    ${role === 'mafia' ? 'تأیید هدف' : role === 'doctor' ? 'نجات این نفر' : 'بازجویی'}
+  </button>`;
+}
+
+/* ── dawn ─────────────────────────────────────────────────────── */
+function viewDawn() {
+  const d = S.dawn;
+  const killed = d.killedId != null ? byId(d.killedId) : null;
+  const body = killed
+    ? `<div class="verdict">
+         ${avatar(killed, 'lg')}
+         <h2>${esc(killed.name)}</h2>
+         <p>شب گذشته از بازی بیرون رفت</p>
+         <span class="role-tag ${killed.role}" style="margin-top:8px;display:inline-flex"><i></i>${ROLES[killed.role].label}</span>
+       </div>
+       <div class="notice danger mt-16">${ICONS.info}<p>نقش او برای همه رو شد. حالا درباره‌ی شب گذشته حرف بزنید.</p></div>`
+    : `<div class="notice ok mt-16" style="margin-top:0">${ICONS.shield}<p><b>امشب کسی از بازی بیرون نرفت.</b> پزشک به موقع رسید. کسی نمی‌داند هدف چه کسی بود.</p></div>`;
+
+  return statusStrip(`روز ${ordinal(d.n)}`) + `
+  <p class="kicker">شب ${ordinal(d.n)} تمام شد</p>
+  <h2>صبح شد</h2>
+  <p class="lede">${killed ? 'خبر بد: یکی از شما دیشب حذف شد. سرنخ‌ها را کنار هم بگذارید.' : 'روستا یک شب دیگر را زنده ماند. اما مافیا هنوز اینجاست.'}</p>
+  <div class="panel mt-16">${body}</div>
+  ${playerStrip()}
+  <div class="notice mt-16">${ICONS.info}<p><b>برای شروع بحث:</b> ${PROMPTS[(d.n - 1) % PROMPTS.length]}</p></div>
+  ${d.winner
+    ? `<div class="notice danger mt-16">${ICONS.info}<p>تعادل به هم خورد: تعداد مافیا با بقیه برابر شد. بازی همین‌جا تمام است.</p></div>
+       <button class="btn btn-primary btn-block mt-24" type="button" data-act="dawn-end">دیدن نتیجه</button>`
+    : `<button class="btn btn-primary btn-block mt-24" type="button" data-act="to-day">ادامه به گفت‌وگوی روز</button>`}`;
+}
+
+/* ── day ──────────────────────────────────────────────────────── */
+function viewDay() {
+  const total = S.day.total;
+  const left = S.day.running ? Math.max(0, S.day.endsAt - Date.now()) : S.day.left;
+  const dead = S.players.filter(p => !p.alive);
+  return statusStrip(`روز ${ordinal(S.night.n)}`) + `
+  <h2>گفت‌وگوی روز</h2>
+  <p class="lede">هرکس نظر و اتهامش را بگوید. وقت تمام شود، همه مخفیانه رأی می‌دهند.</p>
+  <div class="panel mt-16">
+    <div class="timer-wrap">
+      <div class="timer ${left <= 0 ? 'done' : ''}" id="clock">${fmtTime(left)}</div>
+      <div class="bar ${left <= 0 ? 'done' : ''}" id="bar"><i style="width:${Math.max(0, Math.min(100, left / total * 100))}%"></i></div>
+      <p class="hint">${dead.length ? `بیرون‌رفته‌ها: ${esc(dead.map(p => p.name).join('، '))}` : 'همه هنوز در بازی‌اند.'}</p>
+    </div>
+    <div class="btn-row mt-16">
+      <button class="btn btn-ghost" type="button" data-act="timer-toggle">${S.day.running ? 'توقف زمان' : 'ادامه‌ی زمان'}</button>
+      <button class="btn btn-primary" type="button" data-act="to-vote">پایان گفت‌وگو و رأی‌گیری</button>
+    </div>
+  </div>
+  ${playerStrip()}`;
+}
+
+/* ── vote ─────────────────────────────────────────────────────── */
+function viewVote() {
+  if (S.tally) return viewTally();
+  const voters = living();
+  const voter = voters[S.voteIndex];
+  const head = statusStrip('رأی‌گیری');
+  if (!voter) return head;
+
+  if (S.voteSub === 'handoff') {
+    return head + `
+    <div class="pass">
+      <span class="avatar">${esc(initial(voter.name))}</span>
+      <h2>نوبت رأی ${esc(voter.name)}</h2>
+      <p class="hint">رأی تو تا پایان شمارش مخفی می‌ماند. قبل از زدن دکمه، مطمئن شو کسی صفحه را نمی‌بیند.</p>
+      <p class="tiny">رأی <span class="num">${fa(S.voteIndex + 1)}</span> از <span class="num">${fa(voters.length)}</span></p>
+      <button class="btn btn-primary" type="button" data-act="vote-ready">رأی می‌دهم</button>
+    </div>`;
+  }
+
+  const suspects = voters.filter(p => p.id !== voter.id);
+  return head + `
+  <p class="tiny">رأی <span class="num">${fa(S.voteIndex + 1)}</span> از <span class="num">${fa(voters.length)}</span> · ${esc(voter.name)}</p>
+  <h2 class="mt-16">چه کسی مافیاست؟</h2>
+  <p class="lede">یک نفر را انتخاب کن. رأی تو به کسی نشان داده نمی‌شود.</p>
+  <div class="targets" role="group" aria-label="انتخاب مظنون">
+    ${suspects.map(p => `
+      <button type="button" class="target ${S.votePick === p.id ? 'selected' : ''}" data-act="vote-pick" data-id="${p.id}" aria-pressed="${S.votePick === p.id}">
+        ${avatar(p)}<b>${esc(p.name)}</b>
+      </button>`).join('')}
+  </div>
+  <button class="btn btn-primary btn-block mt-16" type="button" data-act="vote-confirm" ${S.votePick == null ? 'disabled' : ''}>ثبت رأی</button>`;
+}
+
+function tallyData() {
+  const counts = {};
+  for (const v of S.votes) counts[v.target] = (counts[v.target] || 0) + 1;
+  const max = Math.max(0, ...Object.values(counts));
+  const leaders = Object.keys(counts).filter(k => counts[k] === max).map(Number);
+  const outId = leaders.length === 1 ? leaders[0] : null;
+  return { counts, max, outId };
+}
+
+function viewTally() {
+  const { counts, max, outId } = S.tally;
+  const rows = Object.keys(counts).map(Number)
+    .sort((a, b) => counts[b] - counts[a] || a - b)
+    .map(id => {
+      const p = byId(id);
+      const n = counts[id];
+      return `<div class="tally-row ${n === max ? 'top' : ''} ${id === outId ? 'out' : ''}">
+        <span class="name">${avatar(p, 'sm')}<b>${esc(p.name)}</b></span>
+        <span class="count">${fa(n)} رأی</span>
+        <span class="bar"><i style="width:${n / max * 100}%"></i></span>
+      </div>`;
+    }).join('');
+
+  const out = outId != null ? byId(outId) : null;
+  const body = out
+    ? `<div class="verdict" style="padding-top:0">
+         ${avatar(out, 'lg')}
+         <h3>${esc(out.name)} از بازی بیرون رفت</h3>
+         <span class="role-tag ${out.role}" style="display:inline-flex;margin-top:4px"><i></i>${ROLES[out.role].label}</span>
+       </div>`
+    : `<div class="notice">${ICONS.info}<p>آرا برابر شد و اجماع شکل نگرفت. این بار کسی حذف نمی‌شود؛ اما مافیا یک شب دیگر فرصت دارد.</p></div>`;
+
+  return statusStrip('نتیجه‌ی رأی‌گیری') + `
+  <h2>شمارش آرا</h2>
+  <p class="lede">همه‌ی رأی‌ها ثبت شد. نتیجه را با هم ببینید.</p>
+  <div class="panel mt-16"><div class="tally">${rows}</div><hr class="divider">${body}</div>
+  <button class="btn btn-primary btn-block mt-24" type="button" data-act="after-vote">ادامه</button>`;
+}
+
+/* ── end ──────────────────────────────────────────────────────── */
+function viewEnd() {
+  const mafiaWon = S.winner === 'mafia';
+  const roster = S.players.map(p => `
+    <div class="roster-row ${p.alive ? '' : 'dead'}">
+      <span class="player-line">
+        ${avatar(p, 'sm')}
+        <span class="who"><b>${esc(p.name)}</b><span>${p.alive ? 'زنده ماند' : 'حذف شد'}</span></span>
+      </span>
+      <span class="role-tag ${p.role}"><i></i>${ROLES[p.role].label}</span>
+    </div>`).join('');
+
+  return `
+  <div class="end-hero">
+    <span class="mark">${mafiaWon ? ICONS.hat : ICONS.shield}</span>
+    <h1>${mafiaWon ? 'مافیا برنده شد' : 'روستا برنده شد'}</h1>
+    <p>${mafiaWon
+      ? 'تعداد مافیا با شهروندها برابر شد. تاریکی برد.'
+      : 'همه‌ی مافیا حذف شدند. روستا توانست دروغ‌ها را ببیند.'}</p>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2>پرونده‌ی بسته‌شده</h2><span class="hint"><span class="num">${fa(S.players.length)}</span> نفر</span></div>
+    <div class="roster">${roster}</div>
+  </div>
+  <div class="btn-row mt-24">
+    <button class="btn btn-primary" type="button" data-act="again">بازی دوباره با همین بازیکنان</button>
+    <button class="btn btn-ghost" type="button" data-act="new-setup">بازیکنان جدید</button>
+  </div>
+  <p class="tiny center mt-16">برای دور بعد، نقش‌ها دوباره تصادفی پخش می‌شوند.</p>`;
+}
+
+const VIEWS = { setup: viewSetup, reveal: viewReveal, night: viewNight, dawn: viewDawn, day: viewDay, vote: viewVote, end: viewEnd };
+
+/* ════════════════════════════════════════════════════════════════
+   Render + timer
+   ════════════════════════════════════════════════════════════════ */
+const view = $('#view');
+
+function render(focusScreen = false) {
+  stopTimer();
+  const active = document.activeElement;
+  let restoreSel = null;
+  if (active && view.contains(active) && active.dataset) {
+    if (active.dataset.id != null) restoreSel = `[data-act="${active.dataset.act}"][data-id="${active.dataset.id}"]`;
+    else if (active.dataset.act) restoreSel = `[data-act="${active.dataset.act}"]`;
+  }
+
+  const html = VIEWS[S.screen] ? VIEWS[S.screen]() : viewSetup();
+  view.innerHTML = `<section class="screen" id="screen" tabindex="-1">${html}</section>`;
+
+  if (focusScreen || S.screen !== lastScreen) {
+    lastScreen = S.screen;
+    window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+    const sc = $('#screen');
+    setTimeout(() => { try { sc.focus({ preventScroll: true }); } catch (_) { sc.focus(); } }, 0);
+  } else if (restoreSel) {
+    const el = view.querySelector(restoreSel);
+    if (el) el.focus({ preventScroll: true });
+  }
+
+  mountTimer();
+  save();
+}
+
+function mountTimer() {
+  if (S.screen !== 'day' || !S.day) return;
+  if (S.day.running) {
+    S.day.endsAt = S.day.endsAt || Date.now() + S.day.left;
+    timerId = setInterval(tickTimer, 250);
+  }
+  paintClock();
+}
+
+function currentLeft() {
+  const d = S.day;
+  return d.running ? Math.max(0, d.endsAt - Date.now()) : d.left;
+}
+
+function paintClock() {
+  if (S.screen !== 'day' || !S.day) return;
+  const left = currentLeft();
+  const clock = $('#clock'), bar = $('#bar');
+  if (clock) clock.textContent = fmtTime(left);
+  if (bar) bar.firstElementChild.style.width = Math.max(0, Math.min(100, left / S.day.total * 100)) + '%';
+  if (left <= 0 && clock) clock.classList.add('done');
+}
+
+function tickTimer() {
+  if (S.screen !== 'day' || !S.day) { stopTimer(); return; }
+  if (!S.day.running) return;
+  const left = currentLeft();
+  paintClock();
+  if (left <= 0) {
+    stopTimer();
+    S.day.left = 0;
+    S.day.running = false;
+    toast('زمان گفت‌وگو تمام شد');
+    announce('زمان گفت‌وگو تمام شد. رأی‌گیری آغاز می‌شود.');
+    beginVote();
+  }
+}
+
+function stopTimer() {
+  if (timerId) { clearInterval(timerId); timerId = null; }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   Game transitions
+   ════════════════════════════════════════════════════════════════ */
+function go(screen, focus = true) {
+  S.screen = screen;
+  render(focus);
+}
+
+function startGame() {
+  const names = S.names.map((n, i) => (n || '').trim() || `بازیکن ${fa(i + 1)}`);
+  const seen = new Set();
+  const unique = names.map(name => {
+    let out = name, n = 2;
+    while (seen.has(out)) out = `${name} ${fa(n++)}`;
+    seen.add(out);
+    return out;
+  });
+  const deck = shuffle(roleDeck(unique.length));
+  S.players = unique.map((name, i) => ({ id: i, name, role: deck[i], alive: true }));
+  S.count = unique.length;
+  S.revealIndex = 0;
+  S.revealOpen = false;
+  S.night = null; S.dawn = null; S.day = null; S.tally = null; S.votes = []; S.voteIndex = 0; S.voteSub = 'handoff'; S.votePick = null;
+  S.winner = null;
+  go('reveal');
+  announce('نقش‌ها پخش شد. گوشی را به بازیکن اول بدهید.');
+}
+
+function beginNight(n) {
+  const queue = [];
+  if (mafiaLiving().length) queue.push('mafia');
+  if (byRole('doctor') && byRole('doctor').alive) queue.push('doctor');
+  if (byRole('detective') && byRole('detective').alive) queue.push('detective');
+  S.night = {
+    n,
+    queue,
+    step: 0,
+    sub: 'handoff',
+    pick: null,
+    targets: { mafia: null, doctor: null, detective: null },
+    detectiveFound: null
+  };
+  S.dawn = null;
+  S.day = null;
+  S.votes = [];
+  S.voteIndex = 0;
+  S.voteSub = 'handoff';
+  S.votePick = null;
+  S.tally = null;
+  go('night');
+  announce(`شب ${n} آغاز شد.`);
+}
+
+function advanceNight() {
+  const N = S.night;
+  N.step += 1;
+  N.pick = null;
+  if (N.step >= N.queue.length) return resolveNight();
+  N.sub = 'handoff';
+  render(true);
+}
+
+function resolveNight() {
+  const N = S.night;
+  const victimId = N.targets.mafia;
+  const saved = N.targets.doctor === victimId && victimId != null;
+  let killedId = null;
+  if (victimId != null && !saved) {
+    const victim = byId(victimId);
+    if (victim) { victim.alive = false; killedId = victimId; }
+  }
+  S.dawn = { n: N.n, killedId, saved, winner: checkWin() };
+  S.day = { total: S.discussionSec * 1000, left: S.discussionSec * 1000, running: false, endsAt: null };
+  go('dawn');
+  if (killedId != null) sfx.death(); else sfx.save();
+  announce(killedId != null ? `${byId(killedId).name} از بازی بیرون رفت.` : 'امشب کسی از بازی بیرون نرفت.');
+}
+
+function beginDay() {
+  S.day.running = true;
+  S.day.endsAt = Date.now() + S.day.left;
+  go('day');
+  announce('گفت‌وگوی روز آغاز شد.');
+}
+
+function beginVote() {
+  S.votes = [];
+  S.voteIndex = 0;
+  S.voteSub = 'handoff';
+  S.votePick = null;
+  S.tally = null;
+  stopTimer();
+  go('vote');
+  announce('رأی‌گیری آغاز شد.');
+}
+
+function finishVote() {
+  const { counts, max, outId } = tallyData();
+  if (outId != null) {
+    const out = byId(outId);
+    out.alive = false;
+    out.eliminated = true;
+    sfx.vote();
+  }
+  S.tally = { counts, max, outId };
+  render(true);
+  announce(outId != null ? `${byId(outId).name} با بیشترین رأی حذف شد.` : 'آرا برابر شد؛ کسی حذف نشد.');
+}
+
+function checkWin() {
+  const m = mafiaLiving().length;
+  const others = living().length - m;
+  if (m === 0) return 'village';
+  if (m >= others) return 'mafia';
+  return null;
+}
+
+function afterVote() {
+  const win = checkWin();
+  if (win) return endGame(win);
+  beginNight(S.night.n + 1);
+}
+
+function endGame(winner) {
+  S.winner = winner;
+  S.day = null;
+  go('end');
+  if (winner === 'mafia') sfx.lose(); else sfx.win();
+  announce(winner === 'mafia' ? 'مافیا برنده شد.' : 'روستا برنده شد.');
+}
+
+function playAgain() {
+  const deck = shuffle(roleDeck(S.players.length));
+  S.players = S.players.map((p, i) => ({ id: p.id, name: p.name, role: deck[i], alive: true }));
+  S.revealIndex = 0;
+  S.revealOpen = false;
+  S.night = null; S.dawn = null; S.day = null; S.tally = null;
+  S.votes = []; S.voteIndex = 0; S.voteSub = 'handoff'; S.votePick = null;
+  S.winner = null;
+  go('reveal');
+  announce('نقش‌های تازه پخش شد.');
+}
+
+function resetToSetup(keepSettings) {
+  const count = S.count, names = S.names, discussionSec = S.discussionSec;
+  S = blankSetup();
+  if (keepSettings) { S.count = count; S.names = names; S.discussionSec = discussionSec; }
+  S.names = S.names.slice(0, S.count);
+  lastScreen = null;
+  go('setup');
+  announce('بازی جدید آماده است.');
+}
+
+function syncNames() {
+  S.names = Array.from({ length: S.count }, (_, i) => {
+    const el = view.querySelector(`[data-name="${i}"]`);
+    return el ? el.value : (S.names[i] || '');
+  });
+}
+
+/* ════════════════════════════════════════════════════════════════
+   Actions
+   ════════════════════════════════════════════════════════════════ */
+const ACTIONS = {
+  'count-minus'() {
+    if (S.count <= MIN) return;
+    syncNames(); S.count -= 1; S.names = S.names.slice(0, S.count);
+    render(false);
+  },
+  'count-plus'() {
+    if (S.count >= MAX) return;
+    syncNames(); S.count += 1;
+    render(false);
+  },
+  start() { syncNames(); startGame(); },
+  flip() {
+    if (S.screen !== 'reveal') return;
+    S.revealOpen = !S.revealOpen;
+    if (S.revealOpen) sfx.flip(); else sfx.select();
+    render(false);
+  },
+  'reveal-next'() {
+    S.revealOpen = false;
+    S.revealIndex += 1;
+    if (S.revealIndex >= S.count) { beginNight(1); return; }
+    sfx.select();
+    render(true);
+  },
+  'night-ready'() {
+    S.night.sub = 'choose';
+    S.night.pick = null;
+    render(true);
+  },
+  pick(el) {
+    S.night.pick = Number(el.dataset.id);
+    sfx.select();
+    render(false);
+  },
+  'night-confirm'() {
+    const N = S.night;
+    if (N.pick == null) return;
+    const role = N.queue[N.step];
+    if (role === 'detective') {
+      N.targets.detective = N.pick;
+      const target = byId(N.pick);
+      N.detectiveFound = target.role === 'mafia';
+      N.sub = 'result';
+      sfx.flip();
+      render(true);
+      return;
+    }
+    if (role === 'mafia') N.targets.mafia = N.pick;
+    if (role === 'doctor') N.targets.doctor = N.pick;
+    sfx.vote();
+    advanceNight();
+  },
+  'night-end'() { advanceNight(); },
+  'to-day'() { beginDay(); },
+  'dawn-end'() { if (S.dawn && S.dawn.winner) endGame(S.dawn.winner); },
+  'timer-toggle'() {
+    if (S.screen !== 'day' || !S.day) return;
+    if (S.day.running) {
+      S.day.left = Math.max(0, S.day.endsAt - Date.now());
+      S.day.running = false;
+      S.day.endsAt = null;
+    } else {
+      if (S.day.left <= 0) S.day.left = S.day.total;
+      S.day.running = true;
+      S.day.endsAt = Date.now() + S.day.left;
+    }
+    sfx.select();
+    render(false);
+  },
+  'to-vote'() { beginVote(); },
+  'vote-ready'() {
+    S.voteSub = 'ballot';
+    S.votePick = null;
+    render(true);
+  },
+  'vote-pick'(el) {
+    S.votePick = Number(el.dataset.id);
+    sfx.select();
+    render(false);
+  },
+  'vote-confirm'() {
+    if (S.votePick == null) return;
+    const voters = living();
+    const voter = voters[S.voteIndex];
+    S.votes.push({ voter: voter.id, target: S.votePick });
+    S.voteIndex += 1;
+    S.votePick = null;
+    sfx.vote();
+    if (S.voteIndex >= voters.length) { finishVote(); return; }
+    S.voteSub = 'handoff';
+    render(true);
+  },
+  'after-vote'() { afterVote(); },
+  again() { playAgain(); },
+  'new-setup'() { resetToSetup(false); },
+  async abort() {
+    const ok = await confirmAction('بازی فعلی پاک می‌شود و به صفحه‌ی شروع برمی‌گردید. مطمئنید؟');
+    if (ok) resetToSetup(true);
+  }
+};
+
+view.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el || el.disabled) return;
+  const fn = ACTIONS[el.dataset.act];
+  if (fn) { fn(el, e); }
+});
+
+view.addEventListener('input', e => {
+  const input = e.target.closest('[data-name]');
+  if (!input) return;
+  S.names[Number(input.dataset.name)] = input.value;
+  clearTimeout(ACTIONS._saveT);
+  ACTIONS._saveT = setTimeout(save, 250);
+});
+
+view.addEventListener('change', e => {
+  const radio = e.target.closest('[data-disc]');
+  if (!radio) return;
+  S.discussionSec = Number(radio.dataset.disc);
+  sfx.select();
+  save();
+});
+
+/* ── global chrome ────────────────────────────────────────────── */
+const soundBtn = $('#soundBtn');
+const soundOnIcon = $('#soundOn');
+const soundOffIcon = $('#soundOff');
+
+function paintSound() {
+  soundBtn.setAttribute('aria-pressed', String(soundOn));
+  soundBtn.setAttribute('aria-label', soundOn ? 'صدای بازی روشن است' : 'صدای بازی خاموش است');
+  soundOnIcon.style.display = soundOn ? '' : 'none';
+  soundOffIcon.style.display = soundOn ? 'none' : '';
+}
+
+soundBtn.addEventListener('click', () => {
+  soundOn = !soundOn;
+  localStorage.setItem(SOUND_KEY, soundOn ? '1' : '0');
+  paintSound();
+  if (soundOn) sfx.select();
+});
+
+const rulesDialog = $('#rulesDialog');
+$('#rulesBtn').addEventListener('click', () => rulesDialog.showModal());
+$('#rulesClose').addEventListener('click', () => rulesDialog.close());
+rulesDialog.addEventListener('click', e => { if (e.target === rulesDialog) rulesDialog.close(); });
+
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (S.screen === 'reveal' && S.revealOpen) {
+    S.revealOpen = false;
+    render(false);
+  }
+});
+
+document.addEventListener('pointerdown', () => audioCtx(), { once: true });
+window.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+
+/* ════════════════════════════════════════════════════════════════
+   Boot
+   ════════════════════════════════════════════════════════════════ */
+(function boot() {
+  S = restore() || blankSetup();
+  if (!Array.isArray(S.names)) S.names = [];
+  if (S.count < MIN || S.count > MAX) S.count = 8;
+  S.names = Array.from({ length: S.count }, (_, i) => S.names[i] || '');
+  if (![60, 120, 180].includes(S.discussionSec)) S.discussionSec = 120;
+  paintSound();
+
+  if (S.screen === 'setup' || !SCREENS_ORDER.includes(S.screen)) {
+    S.screen = 'setup';
+  } else if (S.screen === 'day' && S.day) {
+    if (S.day.running && S.day.endsAt - Date.now() <= 0) {
+      S.day.left = 0; S.day.running = false; S.day.endsAt = null;
+    }
+  }
+  lastScreen = null;
+  render(true);
+})();
+
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(function () {});
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "دورهمی — مافیا و جاسوس",
+  "short_name": "دورهمی",
+  "description": "دو بازی نقش مخفی برای دورهمی، روی یک گوشی و بدون اینترنت.",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0D100F",
+  "theme_color": "#0D100F",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
