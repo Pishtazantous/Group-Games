@@ -190,9 +190,10 @@ textarea.input{resize:vertical;min-height:72px;line-height:1.7}
 }
 .dossier::after{content:"";position:absolute;inset:9px;border:1px solid rgba(20,33,31,.16);border-radius:8px;pointer-events:none}
 .dossier .dtag{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.68rem;color:var(--paper-muted);letter-spacing:0}
-.dossier .dlabel{font-size:.72rem;color:var(--paper-muted);margin-bottom:2px}
-.dossier .dplace{font-size:clamp(1.85rem,8vw,2.5rem);font-weight:800;line-height:1.25}
-.dossier .drole{font-size:.95rem;color:#3E544F;line-height:1.6}
+.dsec{display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+.dossier .dlabel{display:block;font-size:.72rem;color:var(--paper-muted);margin-bottom:2px}
+.dossier .dplace{display:block;font-size:clamp(1.85rem,8vw,2.5rem);font-weight:800;line-height:1.25}
+.dossier .drole{display:block;font-size:.95rem;color:#3E544F;line-height:1.6}
 .dossier .dfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.7rem;color:var(--paper-muted)}
 .dossier .dfoot svg{width:15px;height:15px;display:block}
 .dossier .stamp{
@@ -672,18 +673,18 @@ function viewReveal() {
   const card = isSpy
     ? `<span class="dtag"><span>پرونده‌ی شماره‌ی ${fa(p.id + 1)}</span><span class="stamp">محرمانه</span></span>
        <span class="keyhole">${ICONS.keyhole}</span>
-       <span>
+       <span class="dsec">
          <span class="dlabel">نقش تو</span>
          <span class="dplace">جاسوس</span>
          <span class="drole">هیچ مکانی را نمی‌دانی. با پرسش‌ها و جواب‌ها حدس بزن کجایی. اگر لو بروی، شهروندها برنده‌اند.</span>
        </span>
        <span class="dfoot"><span>کنار بمان و زیاد حرف نزن</span><span>فقط تو ببین</span></span>`
     : `<span class="dtag"><span>پرونده‌ی شماره‌ی ${fa(p.id + 1)}</span><span class="stamp">محرمانه</span></span>
-       <span>
+       <span class="dsec">
          <span class="dlabel">مکان</span>
          <span class="dplace">${esc(S.place.name)}</span>
        </span>
-       <span>
+       <span class="dsec">
          <span class="dlabel">نقش تو</span>
          <span class="drole">${esc(p.placeRole)} — جاسوس میان شماست. سؤال‌ها را طوری بپرس که مکان لو نرود.</span>
        </span>

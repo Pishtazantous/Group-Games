@@ -32,13 +32,15 @@ try {
   await shot('spyfall-02-reveal-closed');
 
   let location = null;
+  let spyShot = false;
   for (let i = 0; i < 6; i++) {
     await session.click('.dossier');
     const place = await session.text('.dplace');
     if (place && place !== 'جاسوس' && !location) {
       location = place;
       await shot('spyfall-03-reveal-agent');
-    } else if (place === 'جاسوس' && !location) {
+    } else if (place === 'جاسوس' && !spyShot) {
+      spyShot = true;
       await shot('spyfall-03b-reveal-spy');
     }
     await session.click('[data-act="reveal-next"]');
