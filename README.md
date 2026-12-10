@@ -32,7 +32,12 @@ playable offline after the first visit.
     ├── icons.html              SVG icon masters, rendered with headless Chrome
     ├── make_icons.py           resizes masters into the PWA icon set
     ├── browser.mjs             tiny CDP driver (Node 22+, no dependencies)
-    ├── shots-mafia.mjs         screenshots + flow walk-through for Mafia
+    ├── check-data.mjs          asserts 10 categories × 50 unique words
+    ├── check-pwa.mjs           offline + service-worker assertions
+    ├── check-layout.mjs        overflow check at 390 / 768 / 1280
+    ├── check-spyfall-flow.mjs  reveal → accuse → guess → end, no console errors
+    ├── e2e-mafia.mjs           full Mafia game, including a reload
+    ├── shots-mafia.mjs         screenshots for Mafia
     └── shots-spyfall.mjs       screenshots + flow walk-through for Spyfall
 ```
 
@@ -70,7 +75,7 @@ in the published root.
 
 ### After deploying
 
-Open the site once on each device. The service worker precaches the hub, both games, both
+Open the site once on each device. The service worker precaches the hub, both games, all three
 manifests and the icon set, so later visits work offline. Bump `VERSION` in `sw.js` whenever
 you change shipped files, otherwise devices keep the old cache.
 
