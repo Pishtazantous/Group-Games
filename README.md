@@ -110,17 +110,21 @@ python tools/make_icons.py
 
 ### Spyfall
 
-- One spy, the rest are agents who see a location and a role for it.
-- Two location packs (12 each) plus a mixed "all" option that draws from all 24 locations,
-  six roles per location (roles repeat for large groups).
+- One spy, the rest are agents who see the secret **word** and its **category**.
+- Ten categories with **50 words each** (places, food, objects, jobs, animals, sports,
+  countries, cities, clothes, vehicles). Players pick any combination in setup; each round draws
+  one category from that selection and one word from it.
+- The word list is never shown on the shared play screen. It appears only inside the spy's private
+  guess screen (behind a hand-off), where the 50 words of the round's category are searchable.
+- The play screen is deliberately minimal: a large timer, a pause control, the accusation and
+  private-action buttons, and an end link. No chat log, no turn tracker, no location grid.
 - Timer 4/6/8/10 minutes, default 8 (the usual length for the tabletop game). Accusations pause
   the clock; the clock resumes after the vote.
-- Optional **spy hint**: the spy's card shows a broad category ("سفر", "درمان", …) instead of the
-  location. It is a direction, never the answer.
+- Optional **spy hint**: the spy's card shows only the category name («غذاها»), never the word.
 - **Accusation:** pick a suspect, every player votes yes/no in turn. A majority reveals the
   suspect. If it is the spy, agents win; if not, 60 seconds are removed and play continues.
-- **Private action:** the spy can guess the location. A correct guess wins immediately; a wrong
-  guess loses. The screen is shared, so it is guarded by a hand-off screen and a confirmation.
+- **Private action:** the spy guesses the word from the round's category list. A correct guess wins
+  immediately; a wrong guess loses. Guarded by a hand-off screen and a confirmation.
 - **Timeout:** if the clock reaches zero, the spy wins.
 
 ## State and privacy
@@ -145,11 +149,11 @@ python tools/make_icons.py
 - **Pass-and-play secrecy is social.** The app hides every card between turns, but it cannot
   stop a neighbour from looking at the screen. Night hand-off screens ask everyone to close
   their eyes.
-- **Spyfall roles repeat** above six agents per location, because each location ships six
-  printed roles.
+- **Spyfall offers one category per round.** The word list in the guess screen is the round's
+  category (50 words), not all 500, so the spy cannot browse every category at once.
 - The advanced **Sheriff / Joker** variants described in some Persian rules articles are not
   implemented. The game follows the base rules: one spy, a majority accusation, and the spy's
-  one-shot location guess.
+  one-shot word guess.
 
 ## Accessibility
 

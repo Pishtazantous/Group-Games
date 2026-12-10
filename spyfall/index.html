@@ -242,6 +242,19 @@ textarea.input{resize:vertical;min-height:72px;line-height:1.7}
 .gb-btn:hover{background:var(--surface-2)}
 .gb-btn svg{width:19px;height:19px}
 
+/* ── solo timer + word grid ───────────────────────────────────── */
+.solo{display:flex;flex-direction:column;justify-content:center;min-height:46svh;text-align:center;padding:24px 0 18px}
+.solo-kicker{font-size:.8rem;color:var(--muted)}
+.clock-huge{font-size:clamp(3.8rem,19vw,5.8rem);font-weight:800;line-height:1.08;font-variant-numeric:tabular-nums;unicode-bidi:isolate}
+.clock-huge.low{color:#F0A28E}
+.solo .bar{margin-top:14px}
+.solo .btn{align-self:center;min-height:44px;padding:0 18px;font-size:.86rem}
+.wordgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px;max-height:46svh;overflow:auto;padding-inline-end:4px}
+.word{min-height:44px;padding:8px 10px;border-radius:8px;background:var(--surface-2);border:1px solid transparent;color:var(--text);text-align:start;font-size:.84rem;line-height:1.5}
+.word:hover{border-color:rgba(237,241,236,.14)}
+.word[aria-pressed="true"]{border-color:var(--teal);background:rgba(121,175,166,.14)}
+.word[hidden]{display:none}
+
 /* ── play sections ────────────────────────────────────────────── */
 .section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 10px}
 .section-title h3{font-size:.95rem;color:var(--text)}
@@ -296,17 +309,13 @@ textarea.input{resize:vertical;min-height:72px;line-height:1.7}
 .notice.warn svg{color:#F0A28E}
 .notice.ok{background:rgba(121,175,166,.11)}
 
-/* ── pack cards ───────────────────────────────────────────────── */
-.packs{display:grid;gap:9px}
-.pack{position:relative;display:block;text-align:start;padding:13px 15px;border-radius:12px;background:var(--surface-2);border:1px solid transparent;color:var(--text);transition:border-color .16s var(--ease),background .16s var(--ease)}
-.pack:hover{border-color:rgba(237,241,236,.14)}
-.pack[aria-pressed="true"]{border-color:var(--teal);background:rgba(121,175,166,.1)}
-.pack b{display:block;font-size:.95rem;font-weight:700;line-height:1.5}
-.pack span{display:block;font-size:.78rem;color:var(--muted);line-height:1.6;margin-top:2px}
-.pack .tickbadge{position:absolute;inset-inline-end:14px;top:14px;width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(159,178,177,.5);display:grid;place-items:center;color:var(--ink)}
-.pack .tickbadge svg{width:11px;height:11px;opacity:0}
-.pack[aria-pressed="true"] .tickbadge{background:var(--teal);border-color:var(--teal)}
-.pack[aria-pressed="true"] .tickbadge svg{opacity:1}
+/* ── category cards ───────────────────────────────────────────── */
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cat{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:9px 11px;border-radius:9px;background:var(--surface-2);border:1px solid transparent;color:var(--text);text-align:start;transition:border-color .16s var(--ease),background .16s var(--ease)}
+.cat:hover{border-color:rgba(237,241,236,.14)}
+.cat[aria-pressed="true"]{border-color:var(--teal);background:rgba(121,175,166,.1)}
+.cat b{font-size:.86rem;font-weight:700;line-height:1.5}
+.cat span{font-size:.7rem;color:var(--muted);line-height:1.5}
 
 /* ── end ──────────────────────────────────────────────────────── */
 .end-hero{text-align:center;padding:22px 0 16px}
@@ -319,7 +328,7 @@ textarea.input{resize:vertical;min-height:72px;line-height:1.7}
 .reveal-item:last-child{border-bottom:0}
 .reveal-item .tag{font-size:.78rem;color:var(--muted);flex:none}
 .reveal-item .tag.spy{color:#F0A28E}
-.keybox{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:12px;background:var(--surface-2);margin-top:14px}
+.keybox{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px 16px;border-radius:12px;background:var(--surface-2);margin-top:14px}
 .keybox dt{font-size:.78rem;color:var(--muted)}
 .keybox dd{margin:0;font-weight:800;font-size:1.05rem}
 
@@ -398,11 +407,11 @@ dialog::backdrop{background:rgba(4,9,10,.74)}
       </button>
     </div>
     <ul class="rules-list">
-      <li><h3>نقش‌ها</h3><p>همه در یک مکان مشخص هستید، جز یک نفر که جاسوس است. شهروندها مکان و نقش خودشان را می‌دانند؛ جاسوس هیچ‌کدام را نمی‌داند.</p></li>
-      <li><h3>پرسش و پاسخ</h3><p>به نوبت از هم سؤال بپرسید؛ سؤال‌ها باید درباره‌ی مکان باشد و هیچ‌کس نباید مکان را مستقیم نام ببرد. سؤال باید آن‌قدر مبهم باشد که جاسوس از جواب‌ها چیزی نفهمد.</p></li>
-      <li><h3>راهنمای جاسوس</h3><p>اگر این گزینه روشن باشد، جاسوس به‌جای مکان یک سرنخ کلی می‌بیند (مثلاً «سفر» یا «درمان»). این فقط یک جهت است، نه جواب.</p></li>
+      <li><h3>نقش‌ها</h3><p>یک کلمه و دسته‌اش انتخاب می‌شود. همه آن را می‌بینند، جز یک نفر که جاسوس است و هیچ‌چیز نمی‌داند.</p></li>
+      <li><h3>پرسش و پاسخ</h3><p>به نوبت از هم سؤال بپرسید؛ سؤال‌ها باید درباره‌ی همان دسته و کلمه باشد، اما هیچ‌کس نباید کلمه را مستقیم بگوید یا آن‌قدر واضح بپرسد که جاسوس حدس بزند.</p></li>
+      <li><h3>راهنمای جاسوس</h3><p>اگر این گزینه روشن باشد، جاسوس فقط نام دسته را می‌بیند (مثلاً «غذاها»). این یک جهت است، نه جواب.</p></li>
       <li><h3>اتهام</h3><p>هر زمان خواستید می‌توانید یک نفر را متهم کنید. همه مخفیانه رأی می‌دهند؛ با رأی اکثریت، متهم رو می‌شود. اگر جاسوس باشد شهروندها برنده‌اند، وگرنه ۶۰ ثانیه از زمان کم می‌شود.</p></li>
-      <li><h3>حدس جاسوس</h3><p>جاسوس می‌تواند در «اقدام محرمانه» مکان را حدس بزند. حدس درست یعنی برد جاسوس؛ حدس غلط یعنی برد شهروندها.</p></li>
+      <li><h3>حدس جاسوس</h3><p>جاسوس می‌تواند در «اقدام محرمانه» کلمه را از میان ۵۰ کلمه‌ی همان دسته حدس بزند. حدس درست یعنی برد جاسوس؛ حدس غلط یعنی برد شهروندها.</p></li>
       <li><h3>پایان زمان</h3><p>اگر زمان تمام شود و جاسوس لو نرفته باشد، جاسوس برنده است.</p></li>
     </ul>
   </div>
@@ -432,90 +441,115 @@ dialog::backdrop{background:rgba(4,9,10,.74)}
    Spyfall — one device, one spy, one secret location.
    ════════════════════════════════════════════════════════════════ */
 
-const KEY = 'spyfall.state.v1';
+const KEY = 'spyfall.state.v2';
 const SOUND_KEY = 'spyfall.sound';
 const MIN = 3, MAX = 12;
 const $ = (sel, root = document) => root.querySelector(sel);
 
-const PACKS = {
-  classic: {
-    name: 'کلاسیک',
-    desc: 'مکان‌های آشنای شهر؛ برای شروع و گروه‌های تازه.',
-    places: [
-      ['بیمارستان', ['پزشک', 'پرستار', 'بیمار', 'جراح', 'بهیار', 'مدیر بخش']],
-      ['فرودگاه', ['خلبان', 'مهمان‌دار', 'مسافر', 'مراقب پرواز', 'مأمور گذرنامه', 'باربر']],
-      ['هتل', ['مدیر', 'پیش‌خدمت', 'مسافر', 'آشپز', 'نظافت‌چی', 'نگهبان']],
-      ['رستوران', ['سرآشپز', 'گارسون', 'مشتری', 'صندوق‌دار', 'ظرف‌شور', 'مدیر']],
-      ['مدرسه', ['معلم', 'دانش‌آموز', 'مدیر', 'ناظم', 'خدمتکار', 'والد']],
-      ['دانشگاه', ['استاد', 'دانشجو', 'پژوهشگر', 'کتاب‌دار', 'نگهبان', 'رئیس دانشکده']],
-      ['سینما', ['فروشنده‌ی بلیت', 'تماشاگر', 'مسئول پروژکتور', 'نظافت‌چی', 'مدیر', 'فروشنده‌ی تنقلات']],
-      ['ورزشگاه', ['ورزشکار', 'مربی', 'تماشاگر', 'داور', 'خبرنگار', 'فروشنده']],
-      ['بانک', ['کارمند', 'مشتری', 'نگهبان', 'مدیر', 'صندوق‌دار', 'حساب‌دار']],
-      ['پاسگاه پلیس', ['افسر', 'بازپرس', 'مأمور گشت', 'متهم', 'وکیل', 'نگهبان']],
-      ['کشتی تفریحی', ['ناخدا', 'مسافر', 'ملوان', 'آشپز', 'نوازنده', 'خدمه']],
-      ['بازار', ['فروشنده', 'خریدار', 'باربر', 'نگهبان', 'دوره‌گرد', 'حساب‌دار']]
+const CATEGORIES = {
+  places: {
+    name: 'مکان‌ها',
+    items: [
+      'بیمارستان', 'فرودگاه', 'هتل', 'رستوران', 'مدرسه', 'دانشگاه', 'سینما', 'ورزشگاه', 'بانک', 'پاسگاه پلیس',
+      'کشتی تفریحی', 'بازار', 'ایستگاه قطار', 'هواپیما', 'هتل ساحلی', 'سفارت', 'زندان', 'آزمایشگاه', 'موزه', 'ایستگاه فضایی',
+      'کافه‌ی شبانه', 'بیمارستان صحرایی', 'سیرک', 'پارک', 'کتابخانه', 'نانوایی', 'آرایشگاه', 'باشگاه ورزشی', 'استخر شنا', 'پمپ بنزین',
+      'فروشگاه زنجیره‌ای', 'داروخانه', 'مسجد', 'ساختمان اداری', 'شرکت فناوری', 'کارخانه', 'مزرعه', 'جنگل', 'ساحل', 'جزیره',
+      'کوه', 'بیابان', 'روستا', 'ایستگاه اتوبوس', 'ایستگاه مترو', 'پارکینگ', 'گالری هنری', 'تئاتر', 'باغ‌وحش', 'شهربازی'
     ]
   },
-  travel: {
-    name: 'سفر و شب',
-    desc: 'ایستگاه‌ها، سفارت‌ها و جاهایی که هیچ‌وقت نباید لو بروی.',
-    places: [
-      ['ایستگاه قطار', ['مسافر', 'مسئول بلیت', 'نگهبان', 'باربر', 'راننده', 'مأمور ایستگاه']],
-      ['هواپیما', ['خلبان', 'مهمان‌دار', 'مسافر', 'مکانیک', 'مراقب پرواز', 'بازرس']],
-      ['هتل ساحلی', ['مدیر', 'مسافر', 'خدمه', 'آشپز', 'نجات‌غریق', 'نظافت‌چی']],
-      ['سفارت', ['سفیر', 'منشی', 'نگهبان', 'خبرنگار', 'مترجم', 'پناهنده']],
-      ['زندان', ['نگهبان', 'زندانی', 'وکیل', 'بازجو', 'پزشک', 'آشپز']],
-      ['آزمایشگاه', ['پژوهشگر', 'تکنسین', 'نگهبان', 'مدیر', 'کارآموز', 'سرپرست']],
-      ['موزه', ['راهنما', 'بازدیدکننده', 'نگهبان', 'مرمت‌گر', 'مدیر', 'دانش‌آموز']],
-      ['ایستگاه فضایی', ['فضانورد', 'مهندس', 'پژوهشگر', 'فرمانده', 'مکانیک', 'مراقب پرواز']],
-      ['کافه‌ی شبانه', ['باریستا', 'مشتری', 'نوازنده', 'نگهبان', 'شاعر', 'صندوق‌دار']],
-      ['بیمارستان صحرایی', ['پزشک', 'پرستار', 'سرباز', 'راننده', 'امدادگر', 'مدیر']],
-      ['مسابقه‌ی تلویزیونی', ['مجری', 'شرکت‌کننده', 'تماشاگر', 'نورپرداز', 'داور', 'نویسنده']],
-      ['سیرک', ['بندباز', 'دلقک', 'تماشاگر', 'مربی', 'مدیر', 'فروشنده']]
+  food: {
+    name: 'غذاها',
+    items: [
+      'قورمه‌سبزی', 'قیمه', 'فسنجان', 'کباب کوبیده', 'جوجه‌کباب', 'کباب برگ', 'چلوکباب', 'باقالی‌پلو', 'زرشک‌پلو با مرغ', 'سبزی‌پلو با ماهی',
+      'عدس‌پلو', 'لوبیاپلو', 'کلم‌پلو', 'شیرین‌پلو', 'ته‌چین', 'آش رشته', 'آش دوغ', 'آش شله‌قلمکار', 'حلیم', 'کله‌پاچه',
+      'دیزی', 'سوپ جو', 'میرزاقاسمی', 'کشک بادمجان', 'بادمجان شکم‌پر', 'کوکوسبزی', 'کوکوی سیب‌زمینی', 'کتلت', 'شامی', 'فلافل',
+      'پیتزا', 'پاستا', 'لازانیا', 'ساندویچ', 'همبرگر', 'سیب‌زمینی سرخ‌کرده', 'سمبوسه', 'پیراشکی', 'املت', 'نان و پنیر',
+      'نان سنگک', 'نان بربری', 'باقلوا', 'زولبیا و بامیه', 'حلوا', 'شله‌زرد', 'فرنی', 'کیک', 'بستنی', 'فالوده'
+    ]
+  },
+  objects: {
+    name: 'اشیا',
+    items: [
+      'کتاب', 'خودکار', 'دفتر', 'کیف', 'چتر', 'عینک', 'ساعت', 'کلید', 'قفل', 'آینه',
+      'شانه', 'مسواک', 'صابون', 'حوله', 'لیوان', 'قاشق', 'چنگال', 'چاقو', 'بشقاب', 'قابلمه',
+      'ماهیتابه', 'کتری', 'یخچال', 'ماشین لباسشویی', 'جاروبرقی', 'تلویزیون', 'رادیو', 'لپ‌تاپ', 'گوشی موبایل', 'دوربین',
+      'چراغ‌قوه', 'شمع', 'کبریت', 'چسب', 'قیچی', 'خط‌کش', 'مداد', 'پاک‌کن', 'تراش', 'ماشین‌حساب',
+      'نقشه', 'چمدان', 'کوله‌پشتی', 'توپ', 'عروسک', 'پازل', 'شطرنج', 'بادکنک', 'سبد', 'زنگ'
+    ]
+  },
+  jobs: {
+    name: 'مشاغل',
+    items: [
+      'پزشک', 'پرستار', 'معلم', 'مهندس', 'خلبان', 'راننده', 'آشپز', 'نانوا', 'قصاب', 'بقال',
+      'داروساز', 'دندان‌پزشک', 'وکیل', 'قاضی', 'پلیس', 'آتش‌نشان', 'سرباز', 'خیاط', 'آرایشگر', 'نجار',
+      'بنا', 'برق‌کار', 'لوله‌کش', 'جوشکار', 'مکانیک', 'کشاورز', 'دامدار', 'ماهیگیر', 'باغبان', 'نقاش',
+      'نویسنده', 'خبرنگار', 'عکاس', 'بازیگر', 'کارگردان', 'خواننده', 'نوازنده', 'معمار', 'حساب‌دار', 'بانک‌دار',
+      'منشی', 'فروشنده', 'نگهبان', 'پستچی', 'ملوان', 'فضانورد', 'برنامه‌نویس', 'مترجم', 'روان‌شناس', 'دامپزشک'
+    ]
+  },
+  animals: {
+    name: 'حیوانات',
+    items: [
+      'شیر', 'ببر', 'پلنگ', 'گرگ', 'روباه', 'خرس', 'فیل', 'زرافه', 'کرگدن', 'اسب آبی',
+      'شتر', 'گورخر', 'میمون', 'گوریل', 'کانگورو', 'پاندا', 'آهو', 'گوزن', 'بز', 'گوسفند',
+      'گاو', 'اسب', 'الاغ', 'گراز', 'خرگوش', 'سنجاب', 'موش', 'خارپشت', 'گربه', 'سگ',
+      'مرغ', 'خروس', 'اردک', 'غاز', 'بوقلمون', 'کبوتر', 'کلاغ', 'عقاب', 'شاهین', 'جغد',
+      'طوطی', 'طاووس', 'شترمرغ', 'پنگوئن', 'دلفین', 'نهنگ', 'کوسه', 'هشت‌پا', 'لاک‌پشت', 'مار'
+    ]
+  },
+  sports: {
+    name: 'ورزش‌ها',
+    items: [
+      'فوتبال', 'فوتسال', 'والیبال', 'بسکتبال', 'هندبال', 'تنیس', 'تنیس روی میز', 'بدمینتون', 'اسکواش', 'کشتی',
+      'جودو', 'کاراته', 'تکواندو', 'بوکس', 'شمشیربازی', 'تیراندازی', 'تیر و کمان', 'دوومیدانی', 'ماراتن', 'دوچرخه‌سواری',
+      'شنا', 'شیرجه', 'واترپلو', 'قایقرانی', 'اسکی', 'اسنوبرد', 'هاکی روی یخ', 'اسکیت', 'ژیمناستیک', 'وزنه‌برداری',
+      'کراسفیت', 'کوهنوردی', 'صخره‌نوردی', 'اسب‌دوانی', 'چوگان', 'گلف', 'بولینگ', 'بیلیارد', 'دارت', 'راگبی',
+      'کریکت', 'بیسبال', 'پدل', 'اسکیت‌برد', 'پاراگلایدر', 'بانجی جامپینگ', 'ووشو', 'کونگ‌فو', 'ایروبیک', 'پیلاتس'
+    ]
+  },
+  countries: {
+    name: 'کشورها',
+    items: [
+      'ایران', 'ترکیه', 'عراق', 'افغانستان', 'پاکستان', 'هند', 'چین', 'ژاپن', 'کره جنوبی', 'روسیه',
+      'آلمان', 'فرانسه', 'ایتالیا', 'اسپانیا', 'پرتغال', 'انگلیس', 'هلند', 'بلژیک', 'سوئیس', 'اتریش',
+      'سوئد', 'نروژ', 'دانمارک', 'فنلاند', 'لهستان', 'اوکراین', 'یونان', 'مصر', 'عربستان', 'امارات',
+      'قطر', 'اردن', 'لبنان', 'سوریه', 'فلسطین', 'یمن', 'مراکش', 'الجزایر', 'تونس', 'آفریقای جنوبی',
+      'نیجریه', 'کنیا', 'برزیل', 'آرژانتین', 'مکزیک', 'کانادا', 'آمریکا', 'استرالیا', 'اندونزی', 'تایلند'
+    ]
+  },
+  cities: {
+    name: 'شهرها',
+    items: [
+      'تهران', 'مشهد', 'اصفهان', 'شیراز', 'تبریز', 'کرج', 'اهواز', 'قم', 'کرمانشاه', 'ارومیه',
+      'رشت', 'زاهدان', 'همدان', 'کرمان', 'یزد', 'اردبیل', 'بندرعباس', 'اراک', 'قزوین', 'ساری',
+      'بوشهر', 'سنندج', 'گرگان', 'خرم‌آباد', 'بجنورد', 'بیرجند', 'ایلام', 'شهرکرد', 'سمنان', 'یاسوج',
+      'زنجان', 'استانبول', 'آنکارا', 'دبی', 'دوحه', 'بغداد', 'دمشق', 'بیروت', 'قاهره', 'لندن',
+      'پاریس', 'برلین', 'رم', 'مادرید', 'مسکو', 'پکن', 'توکیو', 'سئول', 'نیویورک', 'سیدنی'
+    ]
+  },
+  clothes: {
+    name: 'پوشاک',
+    items: [
+      'پیراهن', 'تیشرت', 'شلوار', 'شلوار جین', 'شلوارک', 'کت', 'کاپشن', 'پالتو', 'بارانی', 'جلیقه',
+      'سویشرت', 'هودی', 'دامن', 'لباس مجلسی', 'لباس عروس', 'مانتو', 'چادر', 'روسری', 'شال', 'کلاه',
+      'کلاه کپ', 'کلاه بافتنی', 'دستکش', 'شال گردن', 'جوراب', 'جوراب شلواری', 'کفش', 'کفش ورزشی', 'کتانی', 'صندل',
+      'دمپایی', 'چکمه', 'نیم‌بوت', 'کفش پاشنه‌بلند', 'کمربند', 'کراوات', 'پاپیون', 'دکمه', 'زیپ', 'لباس خواب',
+      'پیژامه', 'مایو', 'پیش‌بند', 'اونیفورم', 'لباس کار', 'عبا', 'قبا', 'شلوار کردی', 'لباس محلی', 'عینک آفتابی'
+    ]
+  },
+  vehicles: {
+    name: 'وسایل نقلیه',
+    items: [
+      'دوچرخه', 'موتورسیکلت', 'اسکوتر', 'ماشین', 'تاکسی', 'اتوبوس', 'مینی‌بوس', 'ون', 'کامیون', 'کامیونت',
+      'تریلی', 'قطار', 'مترو', 'تراموا', 'هواپیما', 'هلیکوپتر', 'جت', 'بالن', 'کشتی', 'قایق',
+      'لنج', 'زیردریایی', 'قایق پارویی', 'جت‌اسکی', 'اسکیت‌برد', 'اسکوتر برقی', 'دوچرخه برقی', 'خودرو برقی', 'آمبولانس', 'ماشین آتش‌نشانی',
+      'ماشین پلیس', 'ماشین زباله', 'جرثقیل', 'بولدوزر', 'تراکتور', 'کمباین', 'لیفتراک', 'گاری', 'درشکه', 'سورتمه',
+      'قایق بادبانی', 'قایق موتوری', 'هاورکرافت', 'راکت', 'شاتل فضایی', 'تله‌کابین', 'کشتی باری', 'قایق ماهیگیری', 'ماشین مسابقه‌ای', 'اتوبوس برقی'
     ]
   }
 };
 
-/* A short category clue for the spy (optional, like the "spy hint" in the
-   reference web version). Never the location itself. */
-const HINTS = {
-  'بیمارستان': 'درمان',
-  'فرودگاه': 'سفر',
-  'هتل': 'اقامت',
-  'رستوران': 'غذا',
-  'مدرسه': 'آموزش',
-  'دانشگاه': 'آموزش',
-  'سینما': 'سرگرمی',
-  'ورزشگاه': 'ورزش',
-  'بانک': 'مالی',
-  'پاسگاه پلیس': 'امنیت',
-  'کشتی تفریحی': 'سفر',
-  'بازار': 'خرید',
-  'ایستگاه قطار': 'سفر',
-  'هواپیما': 'سفر',
-  'هتل ساحلی': 'اقامت',
-  'سفارت': 'سیاست',
-  'زندان': 'امنیت',
-  'آزمایشگاه': 'پژوهش',
-  'موزه': 'فرهنگ',
-  'ایستگاه فضایی': 'پژوهش',
-  'کافه‌ی شبانه': 'غذا',
-  'بیمارستان صحرایی': 'درمان',
-  'مسابقه‌ی تلویزیونی': 'سرگرمی',
-  'سیرک': 'سرگرمی'
-};
-
-const PACK_ORDER = ['classic', 'travel', 'all'];
-
-function packMeta(id) {
-  if (id === 'all') return { name: 'ترکیبی', desc: 'هر دو بسته با هم؛ ۲۴ مکان قاطی‌شده برای گروه‌های حرفه‌ای.' };
-  return PACKS[id] || PACKS.classic;
-}
-
-function placesOf(id) {
-  if (id === 'all') return PACKS.classic.places.concat(PACKS.travel.places);
-  return (PACKS[id] || PACKS.classic).places;
-}
+const CAT_ORDER = ['places', 'food', 'objects', 'jobs', 'animals', 'sports', 'countries', 'cities', 'clothes', 'vehicles'];
 
 const ICONS = {  keyhole: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.2a6.3 6.3 0 0 0-3.4 11.6l-1.1 5.2a1 1 0 0 0 1 1.2h7a1 1 0 0 0 1-1.2l-1.1-5.2A6.3 6.3 0 0 0 12 3.2zm0 3.1a3.2 3.2 0 1 1 0 6.4 3.2 3.2 0 0 1 0-6.4z"/></svg>',
   pause: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg>',
@@ -535,11 +569,10 @@ let focusAfter = null;
 
 function blankSetup() {
   return {
-    v: 1, screen: 'setup', count: 6, names: [], minutes: 8, pack: 'classic', hint: false,
-    players: [], spyId: null, place: null,
+    v: 2, screen: 'setup', count: 6, names: [], minutes: 8, cats: ['places'], hint: false,
+    players: [], spyId: null, catId: null, word: null,
     revealIndex: 0, revealOpen: false,
-    timer: null, turn: 0, log: [], crossed: [],
-    accuse: null, guess: null, result: null
+    timer: null, accuse: null, guess: null, result: null
   };
 }
 
@@ -552,7 +585,7 @@ function restore() {
     const raw = localStorage.getItem(KEY);
     if (!raw) return null;
     const s = JSON.parse(raw);
-    if (!s || s.v !== 1 || !SCREENS_ORDER.includes(s.screen)) return null;
+    if (!s || s.v !== 2 || !SCREENS_ORDER.includes(s.screen)) return null;
     if (s.screen !== 'setup' && !Array.isArray(s.players)) return null;
     return s;
   } catch (_) { return null; }
@@ -564,8 +597,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const initial = name => (String(name).trim().charAt(0) || '؟');
 const byId = id => S.players.find(p => p.id === id);
 const spy = () => byId(S.spyId);
-const current = () => S.players[S.turn % S.players.length];
-const nextPlayer = () => S.players[(S.turn + 1) % S.players.length];
+const catName = () => (CATEGORIES[S.catId] || CATEGORIES.places).name;
+const items = () => (CATEGORIES[S.catId] || CATEGORIES.places).items;
 
 function fmtTime(ms) {
   const total = Math.max(0, Math.ceil(ms / 1000));
@@ -654,7 +687,6 @@ function statusStrip(phase, right) {
 
 /* ── setup ────────────────────────────────────────────────────── */
 function viewSetup() {
-  const pack = packMeta(S.pack);
   const names = Array.from({ length: S.count }, (_, i) => `
     <label class="name-row">
       <span class="index" aria-hidden="true">${fa(i + 1)}</span>
@@ -666,11 +698,11 @@ function viewSetup() {
   <div class="hero">
     <div class="hero-copy">
       <p class="kicker">۳ تا ۱۲ نفر · یک گوشی</p>
-      <h1>کجای دنیا هستیم؟</h1>
-      <p class="lede">همه در یک مکان مخفی‌اند، جز یک نفر که هیچ نمی‌داند کجاست. با پرسش‌های دقیق جاسوس را پیدا کنید؛ جاسوس با دقت به جواب‌ها گوش می‌دهد.</p>
+      <h1>کلمه‌ی مخفی</h1>
+      <p class="lede">همه یک کلمه و دسته‌اش را می‌دانند، جز یک نفر که جاسوس است. با پرسش‌های غیرمستقیم او را پیدا کنید، قبل از اینکه کلمه را حدس بزند.</p>
     </div>
     <ol class="hero-steps" aria-label="قواعد کوتاه">
-      <li><b>یک جاسوس</b><span>بقیه مکان و نقششان را می‌دانند.</span></li>
+      <li><b>یک جاسوس</b><span>بقیه دسته و کلمه را می‌دانند.</span></li>
       <li><b>پرسش و پاسخ</b><span>سؤال مبهم بپرسید تا جاسوس لو نرود.</span></li>
       <li><b>اتهام</b><span>با رأی اکثریت یک نفر را رو کنید.</span></li>
     </ol>
@@ -692,17 +724,15 @@ function viewSetup() {
 
     <div>
       <div class="panel">
-        <div class="panel-head"><h3>بسته‌ی مکان‌ها</h3><span class="hint"><span class="num">${fa(placesOf(S.pack).length)}</span> مکان</span></div>
-        <div class="packs">
-          ${PACK_ORDER.map(id => {
-            const p = packMeta(id);
-            return `
-            <button type="button" class="pack" data-act="pack" data-id="${id}" aria-pressed="${S.pack === id}">
-              <b>${p.name}</b><span>${p.desc}</span>
-              <span class="tickbadge">${ICONS.check}</span>
-            </button>`;
-          }).join('')}
+        <div class="panel-head"><h3>دسته‌های کلمه</h3><span class="hint"><span class="num">${fa(S.cats.length)}</span> انتخاب‌شده</span></div>
+        <div class="cats" role="group" aria-label="دسته‌های کلمه">
+          ${CAT_ORDER.map(id => `
+            <button type="button" class="cat" data-act="cat" data-id="${id}" aria-pressed="${S.cats.includes(id)}">
+              <b>${CATEGORIES[id].name}</b>
+              <span><span class="num">${fa(CATEGORIES[id].items.length)}</span> کلمه</span>
+            </button>`).join('')}
         </div>
+        <p class="hint mt-16">هر دور یکی از دسته‌های انتخاب‌شده تصادفی می‌شود. لیست کلمه‌ها فقط در صفحه‌ی حدسِ جاسوس دیده می‌شود.</p>
       </div>
 
       <div class="panel">
@@ -718,12 +748,12 @@ function viewSetup() {
         <label class="switch">
           <input type="checkbox" id="hintToggle" data-hint ${S.hint ? 'checked' : ''}>
           <span class="switch-track" aria-hidden="true"></span>
-          <span class="switch-text"><b>راهنمای جاسوس</b><small>یک سرنخ کوتاه روی کارت جاسوس می‌آید (مثلاً «سفر»)</small></span>
+          <span class="switch-text"><b>راهنمای جاسوس</b><small>نام دسته روی کارت جاسوس می‌آید (مثلاً «غذاها»)</small></span>
         </label>
       </div>
 
       <button class="btn btn-primary btn-block mt-16" type="button" data-act="start">پخش نقش‌ها و شروع</button>
-      <p class="tiny center mt-16">نقش‌ها تصادفی‌اند. جاسوس فقط یک نفر است و شهروندها مکان را می‌دانند.</p>
+      <p class="tiny center mt-16">نقش‌ها تصادفی‌اند. جاسوس فقط یک نفر است و بقیه دسته و کلمه را می‌دانند.</p>
     </div>
   </div>`;
 }
@@ -740,18 +770,17 @@ function viewReveal() {
        <span class="dsec">
          <span class="dlabel">نقش تو</span>
          <span class="dplace">جاسوس</span>
-         <span class="drole">هیچ مکانی را نمی‌دانی. با پرسش‌ها و جواب‌ها حدس بزن کجایی. اگر لو بروی، شهروندها برنده‌اند.</span>
-         ${S.hint && HINTS[S.place.name] ? `<span class="dhint">سرنخ دسته: ${HINTS[S.place.name]}</span>` : ''}
+         <span class="drole">هیچ کلمه‌ای را نمی‌دانی. با پرسش‌ها و جواب‌ها حدس بزن کلمه‌ی مخفی چیست. اگر لو بروی، شهروندها برنده‌اند.</span>
+         ${S.hint ? `<span class="dhint">دسته: ${catName()}</span>` : ''}
        </span>
        <span class="dfoot"><span>کنار بمان و زیاد حرف نزن</span><span>فقط تو ببین</span></span>`
     : `<span class="dtag"><span>پرونده‌ی شماره‌ی ${fa(p.id + 1)}</span><span class="stamp">محرمانه</span></span>
        <span class="dsec">
-         <span class="dlabel">مکان</span>
-         <span class="dplace">${esc(S.place.name)}</span>
+         <span class="dlabel">دسته: ${catName()}</span>
+         <span class="dplace">${esc(S.word)}</span>
        </span>
        <span class="dsec">
-         <span class="dlabel">نقش تو</span>
-         <span class="drole">${esc(p.placeRole)} — جاسوس میان شماست. سؤال‌ها را طوری بپرس که مکان لو نرود.</span>
+         <span class="drole">این کلمه را از جاسوس پنهان کنید: نه خود کلمه را بگویید، نه سؤال را آن‌قدر واضح بپرسید که حدس بزند.</span>
        </span>
        <span class="dfoot"><span>${ICONS.eye}</span><span>فقط تو ببین</span></span>`;
 
@@ -786,59 +815,19 @@ function viewPlay() {
   const t = S.timer;
   const left = t.running ? Math.max(0, t.endsAt - Date.now()) : t.left;
   const low = left <= 60000;
-  const asker = current(), answerer = nextPlayer();
-
-  const logRows = S.log.slice(-12).map(entry => `
-    <div class="logrow">
-      ${avatar(byId(entry.by), 'sm')}
-      <div class="body">
-        <div class="meta"><b>${esc(byId(entry.by).name)}</b> از <b>${esc(byId(entry.to).name)}</b> پرسید</div>
-        <p>${esc(entry.text)}</p>
-      </div>
-    </div>`).join('');
-
-  const placeButtons = S.place ? placesOf(S.pack) : [];
-
   return `
-  <div class="gamebar">
-    <div class="clockwrap">
-      <div class="clockline"><span class="clock ${low ? 'low' : ''}" id="clock">${fmtTime(left)}</span></div>
-      <div class="turnline">نوبت پرسش: <b>${esc(asker.name)}</b> · پاسخ: <b>${esc(answerer.name)}</b></div>
-      <div class="bar ${low ? 'low' : ''}" id="bar"><i style="width:${Math.max(0, Math.min(100, left / t.total * 100))}%"></i></div>
-    </div>
-    <button class="gb-btn" type="button" data-act="timer-toggle" aria-label="${t.running ? 'توقف زمان' : 'ادامه‌ی زمان'}">
-      ${t.running ? ICONS.pause : ICONS.play}
-    </button>
+  <div class="solo">
+    <p class="solo-kicker">زمان باقی‌مانده</p>
+    <div class="clock-huge ${low ? 'low' : ''}" id="clock">${fmtTime(left)}</div>
+    <div class="bar ${low ? 'low' : ''}" id="bar"><i style="width:${Math.max(0, Math.min(100, left / t.total * 100))}%"></i></div>
+    <button class="btn btn-ghost btn-sm mt-16" type="button" data-act="timer-toggle">${t.running ? 'توقف زمان' : 'ادامه‌ی زمان'}</button>
   </div>
 
   <div class="action-row">
     <button class="btn btn-stamp" type="button" data-act="to-accuse">اتهام</button>
     <button class="btn btn-ghost" type="button" data-act="to-guess">اقدام محرمانه</button>
   </div>
-
-  <div class="section-title"><h3>گفت‌وگو</h3><span class="count">${fa(S.log.length)} پرسش</span></div>
-  <div class="panel">
-    <div class="log" id="log">${logRows || `<p class="empty-log">هنوز پرسشی ثبت نشده است. از یک سؤال مبهم شروع کنید.</p>`}</div>
-    <form class="logform" data-act="log-form" novalidate>
-      <label class="sr-only" for="qInput">پرسش و پاسخ</label>
-      <input class="input" id="qInput" type="text" maxlength="120" placeholder="پرسش و پاسخ را کوتاه بنویسید…" autocomplete="off" enterkeyhint="send">
-      <button class="btn btn-ghost btn-sm" type="submit">ثبت</button>
-    </form>
-    <div class="btn-row mt-16">
-      <button class="btn btn-ghost btn-sm" type="button" data-act="next-turn">نوبت بعد بدون ثبت</button>
-    </div>
-  </div>
-
-  <div class="section-title"><h3>مکان‌های محتمل</h3><span class="count">برای حذف ضربه بزنید</span></div>
-  <div class="places" role="group" aria-label="فهرست مکان‌ها">
-    ${placeButtons.map((p, i) => `
-      <button type="button" class="place" data-act="cross" data-id="${i}" aria-pressed="${S.crossed.includes(i)}">
-        <span class="tick">${ICONS.check}</span>
-        <span>${esc(p[0])}</span>
-      </button>`).join('')}
-  </div>
-
-  <p class="tiny center mt-16">اتهام رأی اکثریت می‌خواهد. اقدام محرمانه فقط برای جاسوس است.</p>
+  <p class="tiny center mt-16">سؤال‌ها را شفاهی بپرسید. نه کلمه را بگویید، نه آن‌قدر مبهم باشید که جاسوس حدس بزند.</p>
   <p class="center mt-16"><button class="text-btn" type="button" data-act="abort" style="font-size:.78rem">پایان بازی</button></p>`;
 }
 
@@ -928,21 +917,23 @@ function viewGuess() {
       <span class="avatar">${ICONS.keyhole}</span>
       <h2>اقدام محرمانه</h2>
       <p class="hint">گوشی را به بازیکنی بده که می‌خواهد اقدام محرمانه کند. بقیه به صفحه نگاه نکنند.</p>
-      <p class="tiny">فقط جاسوس اجازه‌ی حدس زدن مکان را دارد.</p>
+      <p class="tiny">فقط جاسوس اجازه‌ی حدس زدن کلمه را دارد.</p>
       <button class="btn btn-primary" type="button" data-act="guess-ready">من آماده‌ام</button>
       <button class="btn btn-ghost btn-sm" type="button" data-act="back-play">انصراف</button>
     </div>`;
   }
 
   if (G.phase === 'pick') {
+    const list = items();
     return head + `
-    <h2>مکان را حدس بزن</h2>
+    <h2>کلمه را حدس بزن</h2>
     <div class="notice warn" style="margin-top:0">${ICONS.warn}<p>اگر جاسوس نیستی، همین حالا برگرد. حدس غلط یعنی برد شهروندها.</p></div>
-    <div class="places mt-16" role="group" aria-label="انتخاب مکان">
-      ${placesOf(S.pack).map((p, i) => `
-        <button type="button" class="place" data-act="guess-pick" data-id="${i}" aria-pressed="${G.pick === i}">
-          <span class="tick">${ICONS.check}</span><span>${esc(p[0])}</span>
-        </button>`).join('')}
+    <p class="tiny mt-16">دسته: <b>${catName()}</b> · <span class="num">${fa(list.length)}</span> کلمه</p>
+    <label class="sr-only" for="guessSearch">جست‌وجوی کلمه</label>
+    <input class="input mt-16" id="guessSearch" type="search" placeholder="جست‌وجو در کلمه‌ها…" autocomplete="off">
+    <div class="wordgrid" id="wordgrid" role="group" aria-label="کلمه‌ها">
+      ${list.map((w, i) => `
+        <button type="button" class="word" data-act="guess-pick" data-id="${i}" data-word="${esc(w)}" aria-pressed="${G.pick === i}">${esc(w)}</button>`).join('')}
     </div>
     <div class="btn-row mt-24">
       <button class="btn btn-ghost" type="button" data-act="back-play">انصراف</button>
@@ -961,12 +952,12 @@ function viewEnd() {
   const reasons = {
     caught: 'شهروندها جاسوس را با رأی اکثریت برکنار کردند.',
     timeout: 'زمان تمام شد و جاسوس لو نرفت.',
-    guessed: 'جاسوس مکان را درست حدس زد.',
-    'wrong-guess': 'جاسوس مکان را اشتباه حدس زد و لو رفت.'
+    guessed: 'جاسوس کلمه را درست حدس زد.',
+    'wrong-guess': 'جاسوس کلمه را اشتباه حدس زد و لو رفت.'
   };
   const rows = S.players.map(p => `
     <div class="reveal-item">
-      <span class="player-line">${avatar(p, 'sm')}<span class="who"><b>${esc(p.name)}</b><span>${p.role === 'spy' ? 'جاسوس' : esc(p.placeRole)}</span></span></span>
+      <span class="player-line">${avatar(p, 'sm')}<span class="who"><b>${esc(p.name)}</b></span></span>
       <span class="tag ${p.role === 'spy' ? 'spy' : ''}">${p.role === 'spy' ? 'جاسوس' : 'شهروند'}</span>
     </div>`).join('');
 
@@ -977,7 +968,8 @@ function viewEnd() {
     <p>${reasons[r.reason] || ''}</p>
   </div>
   <dl class="keybox">
-    <div><dt>مکان</dt><dd>${esc(S.place.name)}</dd></div>
+    <div><dt>دسته</dt><dd>${catName()}</dd></div>
+    <div><dt>کلمه</dt><dd>${esc(S.word)}</dd></div>
     <div><dt>جاسوس</dt><dd>${esc(spy().name)}</dd></div>
   </dl>
   <div class="panel mt-16">
@@ -988,7 +980,7 @@ function viewEnd() {
     <button class="btn btn-primary" type="button" data-act="again">بازی دوباره با همین بازیکنان</button>
     <button class="btn btn-ghost" type="button" data-act="new-setup">بازیکنان جدید</button>
   </div>
-  <p class="tiny center mt-16">برای دور بعد، مکان و جاسوس تازه انتخاب می‌شوند.</p>`;
+  <p class="tiny center mt-16">برای دور بعد، کلمه و جاسوس تازه انتخاب می‌شوند.</p>`;
 }
 
 const VIEWS = { setup: viewSetup, reveal: viewReveal, play: viewPlay, accuse: viewAccuse, guess: viewGuess, end: viewEnd };
@@ -1082,7 +1074,6 @@ function resumeClock() {
 function go(screen, focus = true) { S.screen = screen; render(focus); }
 
 function startGame() {
-  const places = placesOf(S.pack);
   const names = S.names.map((n, i) => (n || '').trim() || `بازیکن ${fa(i + 1)}`);
   const seen = new Set();
   const unique = names.map(name => {
@@ -1090,27 +1081,23 @@ function startGame() {
     while (seen.has(out)) out = `${name} ${fa(n++)}`;
     seen.add(out); return out;
   });
-  const place = places[Math.floor(Math.random() * places.length)];
-  const roles = place[1].slice();
-  for (let i = roles.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [roles[i], roles[j]] = [roles[j], roles[i]]; }
+  const catId = S.cats[Math.floor(Math.random() * S.cats.length)] || 'places';
+  const list = CATEGORIES[catId].items;
+  const word = list[Math.floor(Math.random() * list.length)];
   const spyIdx = Math.floor(Math.random() * unique.length);
 
-  S.place = { name: place[0], roles: place[1] };
+  S.catId = catId;
+  S.word = word;
   S.spyId = spyIdx;
   S.players = unique.map((name, i) => ({
-    id: i, name,
-    role: i === spyIdx ? 'spy' : 'agent',
-    placeRole: i === spyIdx ? null : roles[i % roles.length]
+    id: i, name, role: i === spyIdx ? 'spy' : 'agent'
   }));
   S.count = unique.length;
   S.revealIndex = 0;
   S.revealOpen = false;
-  S.log = [];
-  S.crossed = [];
   S.accuse = null;
   S.guess = null;
   S.result = null;
-  S.turn = Math.floor(Math.random() * unique.length);
   S.timer = { total: S.minutes * 60000, left: S.minutes * 60000, running: false, endsAt: null };
   go('reveal');
   announce('نقش‌ها پخش شد. گوشی را به بازیکن اول بدهید.');
@@ -1120,7 +1107,7 @@ function beginPlay() {
   S.timer.running = true;
   S.timer.endsAt = Date.now() + S.timer.left;
   go('play');
-  announce('بازی شروع شد. نوبت پرسش است.');
+  announce('بازی شروع شد.');
 }
 
 function endGame(winner, reason) {
@@ -1140,15 +1127,6 @@ function backToPlay() {
   if (S.timer && S.timer.left <= 0) { endGame('spy', 'timeout'); return; }
   resumeClock();
   go('play');
-}
-
-function addLog(text) {
-  const by = current(), to = nextPlayer();
-  S.log.push({ by: by.id, to: to.id, text: text.slice(0, 120), at: Date.now() });
-  S.turn = (S.turn + 1) % S.players.length;
-  sfx.select();
-  focusAfter = 'qInput';
-  render(false);
 }
 
 function openAccuse() {
@@ -1178,9 +1156,9 @@ function finishAccusation() {
 
 function commitGuess() {
   const G = S.guess;
-  const picked = placesOf(S.pack)[G.pick];
+  const picked = items()[G.pick];
   if (!picked) return;
-  if (picked[0] === S.place.name) endGame('spy', 'guessed');
+  if (picked === S.word) endGame('spy', 'guessed');
   else endGame('agents', 'wrong-guess');
 }
 
@@ -1194,9 +1172,9 @@ function playAgain() {
 }
 
 function resetToSetup(keepSettings) {
-  const count = S.count, names = S.names, minutes = S.minutes, pack = S.pack;
+  const count = S.count, names = S.names, minutes = S.minutes, cats = S.cats, hint = S.hint;
   S = blankSetup();
-  if (keepSettings) { S.count = count; S.names = names; S.minutes = minutes; S.pack = pack; }
+  if (keepSettings) { S.count = count; S.names = names; S.minutes = minutes; S.cats = cats; S.hint = hint; }
   S.names = Array.from({ length: S.count }, (_, i) => S.names[i] || '');
   lastScreen = null;
   go('setup');
@@ -1216,7 +1194,17 @@ function syncNames() {
 const ACTIONS = {
   'count-minus'() { if (S.count <= MIN) return; syncNames(); S.count -= 1; S.names = S.names.slice(0, S.count); render(false); },
   'count-plus'() { if (S.count >= MAX) return; syncNames(); S.count += 1; render(false); },
-  pack(el) { S.pack = el.dataset.id; sfx.select(); render(false); },
+  cat(el) {
+    const id = el.dataset.id;
+    const at = S.cats.indexOf(id);
+    if (at >= 0) {
+      if (S.cats.length === 1) { toast('حداقل یک دسته انتخاب کن'); return; }
+      S.cats.splice(at, 1);
+    } else {
+      S.cats.push(id);
+    }
+    sfx.select(); render(false);
+  },
   start() { syncNames(); startGame(); },
   flip() {
     if (S.screen !== 'reveal') return;
@@ -1232,16 +1220,6 @@ const ACTIONS = {
   'timer-toggle'() {
     if (!S.timer) return;
     if (S.timer.running) { pauseClock(); } else { resumeClock(); }
-    sfx.select(); render(false);
-  },
-  'next-turn'() {
-    S.turn = (S.turn + 1) % S.players.length;
-    sfx.select(); render(false);
-  },
-  cross(el) {
-    const id = Number(el.dataset.id);
-    const at = S.crossed.indexOf(id);
-    if (at >= 0) S.crossed.splice(at, 1); else S.crossed.push(id);
     sfx.select(); render(false);
   },
   'to-accuse'() { openAccuse(); },
@@ -1274,10 +1252,17 @@ const ACTIONS = {
     backToPlay();
   },
   'guess-ready'() { S.guess.phase = 'pick'; render(true); },
-  'guess-pick'(el) { S.guess.pick = Number(el.dataset.id); sfx.select(); render(false); },
+  'guess-pick'(el) {
+    S.guess.pick = Number(el.dataset.id);
+    view.querySelectorAll('.word').forEach(w => w.setAttribute('aria-pressed', String(w === el)));
+    const confirm = view.querySelector('[data-act="guess-confirm"]');
+    if (confirm) confirm.disabled = false;
+    sfx.select();
+    save();
+  },
   async 'guess-confirm'() {
     if (S.guess.pick == null) return;
-    const name = placesOf(S.pack)[S.guess.pick][0];
+    const name = items()[S.guess.pick];
     const ok = await confirmAction(`حدس نهایی: «${name}»؟ اگر اشتباه باشد، شهروندها برنده می‌شوند.`);
     if (ok) commitGuess();
   },
@@ -1296,17 +1281,14 @@ view.addEventListener('click', e => {
   if (fn) fn(el, e);
 });
 
-view.addEventListener('submit', e => {
-  const form = e.target.closest('[data-act="log-form"]');
-  if (!form) return;
-  e.preventDefault();
-  const input = $('#qInput');
-  const text = input ? input.value.trim() : '';
-  if (!text) { toast('اول پرسش را بنویس'); if (input) input.focus(); return; }
-  addLog(text);
-});
-
 view.addEventListener('input', e => {
+  if (e.target.id === 'guessSearch') {
+    const q = e.target.value.trim();
+    view.querySelectorAll('.word').forEach(btn => {
+      btn.hidden = !!q && !btn.dataset.word.includes(q);
+    });
+    return;
+  }
   const input = e.target.closest('[data-name]');
   if (!input) return;
   S.names[Number(input.dataset.name)] = input.value;
@@ -1361,13 +1343,13 @@ window.addEventListener('visibilitychange', () => { if (document.hidden) save();
   S.names = Array.from({ length: S.count }, (_, i) => S.names[i] || '');
   if (![4, 6, 8, 10].includes(S.minutes)) S.minutes = 8;
   S.hint = !!S.hint;
-  if (!PACK_ORDER.includes(S.pack)) S.pack = 'classic';
-  if (!Array.isArray(S.log)) S.log = [];
-  if (!Array.isArray(S.crossed)) S.crossed = [];
+  if (!Array.isArray(S.cats) || !S.cats.length) S.cats = ['places'];
+  S.cats = S.cats.filter(id => CAT_ORDER.includes(id));
+  if (!S.cats.length) S.cats = ['places'];
   paintSound();
 
   if (!SCREENS_ORDER.includes(S.screen)) S.screen = 'setup';
-  if (S.screen !== 'setup' && (!S.place || !S.players.length || S.spyId == null)) S.screen = 'setup';
+  if (S.screen !== 'setup' && (!S.word || !S.players.length || S.spyId == null)) S.screen = 'setup';
   if (S.screen === 'end' && !S.result) S.screen = 'setup';
   if (S.screen === 'play' && S.timer && S.timer.running) {
     S.timer.left = Math.max(0, S.timer.endsAt - Date.now());
