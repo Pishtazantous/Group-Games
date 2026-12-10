@@ -111,8 +111,12 @@ python tools/make_icons.py
 ### Spyfall
 
 - One spy, the rest are agents who see a location and a role for it.
-- Two location packs, 12 locations each, six roles per location (roles repeat for large groups).
-- Timer 4/6/8/10 minutes. Accusations pause the clock; the clock resumes after the vote.
+- Two location packs (12 each) plus a mixed "all" option that draws from all 24 locations,
+  six roles per location (roles repeat for large groups).
+- Timer 4/6/8/10 minutes, default 8 (the usual length for the tabletop game). Accusations pause
+  the clock; the clock resumes after the vote.
+- Optional **spy hint**: the spy's card shows a broad category ("سفر", "درمان", …) instead of the
+  location. It is a direction, never the answer.
 - **Accusation:** pick a suspect, every player votes yes/no in turn. A majority reveals the
   suspect. If it is the spy, agents win; if not, 60 seconds are removed and play continues.
 - **Private action:** the spy can guess the location. A correct guess wins immediately; a wrong
@@ -143,6 +147,9 @@ python tools/make_icons.py
   their eyes.
 - **Spyfall roles repeat** above six agents per location, because each location ships six
   printed roles.
+- The advanced **Sheriff / Joker** variants described in some Persian rules articles are not
+  implemented. The game follows the base rules: one spy, a majority accusation, and the spy's
+  one-shot location guess.
 
 ## Accessibility
 

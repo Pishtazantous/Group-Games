@@ -141,6 +141,16 @@ textarea.input{resize:vertical;min-height:72px;line-height:1.7}
 .segmented input:checked + span{background:var(--paper);color:var(--paper-ink);font-weight:700}
 .segmented input:focus-visible + span{outline:2px solid var(--teal);outline-offset:2px}
 
+.switch{display:flex;align-items:flex-start;gap:11px;margin-top:16px;cursor:pointer;position:relative}
+.switch input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.switch-track{width:42px;height:24px;border-radius:999px;background:var(--surface-3);position:relative;flex:none;margin-top:3px;transition:background .16s var(--ease)}
+.switch-track::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:18px;height:18px;border-radius:50%;background:var(--muted);transition:transform .18s var(--ease),background .16s var(--ease)}
+.switch input:checked + .switch-track{background:var(--teal)}
+.switch input:checked + .switch-track::after{transform:translateX(-18px);background:var(--ink)}
+.switch input:focus-visible + .switch-track{outline:2px solid var(--teal);outline-offset:3px}
+.switch-text b{display:block;font-size:.9rem;line-height:1.5}
+.switch-text small{display:block;font-size:.76rem;color:var(--muted);line-height:1.6}
+
 .names{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:14px}
 .name-row{position:relative}
 .name-row .index{position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);font-size:.72rem;color:var(--muted);pointer-events:none;font-variant-numeric:tabular-nums}
@@ -206,6 +216,7 @@ textarea.input{resize:vertical;min-height:72px;line-height:1.7}
 .dossier.secret .dplace{color:#F1E9D8}
 .dossier.secret .drole{color:rgba(241,233,216,.72)}
 .dossier.secret .stamp{color:#F0A28E}
+.dhint{display:inline-block;margin-top:4px;padding:3px 10px;border:1px solid rgba(121,175,166,.45);border-radius:999px;font-size:.72rem;color:#A9D3CA;line-height:1.7}
 .dossier.closed{background:var(--surface);color:var(--text);border:1px solid var(--line);box-shadow:none;align-items:center;text-align:center}
 .dossier.closed::after{border-color:rgba(237,241,236,.07)}
 .dossier.closed .dfoot{color:var(--muted);width:100%}
@@ -388,7 +399,8 @@ dialog::backdrop{background:rgba(4,9,10,.74)}
     </div>
     <ul class="rules-list">
       <li><h3>نقش‌ها</h3><p>همه در یک مکان مشخص هستید، جز یک نفر که جاسوس است. شهروندها مکان و نقش خودشان را می‌دانند؛ جاسوس هیچ‌کدام را نمی‌داند.</p></li>
-      <li><h3>پرسش و پاسخ</h3><p>به نوبت از هم سؤال بپرسید؛ سؤال‌ها باید درباره‌ی مکان باشد، نه آن‌قدر واضح که جاسوس بفهمد. جاسوس باید از پاسخ‌ها مکان را حدس بزند.</p></li>
+      <li><h3>پرسش و پاسخ</h3><p>به نوبت از هم سؤال بپرسید؛ سؤال‌ها باید درباره‌ی مکان باشد و هیچ‌کس نباید مکان را مستقیم نام ببرد. سؤال باید آن‌قدر مبهم باشد که جاسوس از جواب‌ها چیزی نفهمد.</p></li>
+      <li><h3>راهنمای جاسوس</h3><p>اگر این گزینه روشن باشد، جاسوس به‌جای مکان یک سرنخ کلی می‌بیند (مثلاً «سفر» یا «درمان»). این فقط یک جهت است، نه جواب.</p></li>
       <li><h3>اتهام</h3><p>هر زمان خواستید می‌توانید یک نفر را متهم کنید. همه مخفیانه رأی می‌دهند؛ با رأی اکثریت، متهم رو می‌شود. اگر جاسوس باشد شهروندها برنده‌اند، وگرنه ۶۰ ثانیه از زمان کم می‌شود.</p></li>
       <li><h3>حدس جاسوس</h3><p>جاسوس می‌تواند در «اقدام محرمانه» مکان را حدس بزند. حدس درست یعنی برد جاسوس؛ حدس غلط یعنی برد شهروندها.</p></li>
       <li><h3>پایان زمان</h3><p>اگر زمان تمام شود و جاسوس لو نرفته باشد، جاسوس برنده است.</p></li>
@@ -464,8 +476,48 @@ const PACKS = {
   }
 };
 
-const ICONS = {
-  keyhole: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.2a6.3 6.3 0 0 0-3.4 11.6l-1.1 5.2a1 1 0 0 0 1 1.2h7a1 1 0 0 0 1-1.2l-1.1-5.2A6.3 6.3 0 0 0 12 3.2zm0 3.1a3.2 3.2 0 1 1 0 6.4 3.2 3.2 0 0 1 0-6.4z"/></svg>',
+/* A short category clue for the spy (optional, like the "spy hint" in the
+   reference web version). Never the location itself. */
+const HINTS = {
+  'بیمارستان': 'درمان',
+  'فرودگاه': 'سفر',
+  'هتل': 'اقامت',
+  'رستوران': 'غذا',
+  'مدرسه': 'آموزش',
+  'دانشگاه': 'آموزش',
+  'سینما': 'سرگرمی',
+  'ورزشگاه': 'ورزش',
+  'بانک': 'مالی',
+  'پاسگاه پلیس': 'امنیت',
+  'کشتی تفریحی': 'سفر',
+  'بازار': 'خرید',
+  'ایستگاه قطار': 'سفر',
+  'هواپیما': 'سفر',
+  'هتل ساحلی': 'اقامت',
+  'سفارت': 'سیاست',
+  'زندان': 'امنیت',
+  'آزمایشگاه': 'پژوهش',
+  'موزه': 'فرهنگ',
+  'ایستگاه فضایی': 'پژوهش',
+  'کافه‌ی شبانه': 'غذا',
+  'بیمارستان صحرایی': 'درمان',
+  'مسابقه‌ی تلویزیونی': 'سرگرمی',
+  'سیرک': 'سرگرمی'
+};
+
+const PACK_ORDER = ['classic', 'travel', 'all'];
+
+function packMeta(id) {
+  if (id === 'all') return { name: 'ترکیبی', desc: 'هر دو بسته با هم؛ ۲۴ مکان قاطی‌شده برای گروه‌های حرفه‌ای.' };
+  return PACKS[id] || PACKS.classic;
+}
+
+function placesOf(id) {
+  if (id === 'all') return PACKS.classic.places.concat(PACKS.travel.places);
+  return (PACKS[id] || PACKS.classic).places;
+}
+
+const ICONS = {  keyhole: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.2a6.3 6.3 0 0 0-3.4 11.6l-1.1 5.2a1 1 0 0 0 1 1.2h7a1 1 0 0 0 1-1.2l-1.1-5.2A6.3 6.3 0 0 0 12 3.2zm0 3.1a3.2 3.2 0 1 1 0 6.4 3.2 3.2 0 0 1 0-6.4z"/></svg>',
   pause: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg>',
   play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.4c0-.7.8-1.1 1.4-.8l9 6.2c.6.4.6 1.2 0 1.6l-9 6.2c-.6.4-1.4 0-1.4-.8z"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
@@ -483,7 +535,7 @@ let focusAfter = null;
 
 function blankSetup() {
   return {
-    v: 1, screen: 'setup', count: 6, names: [], minutes: 6, pack: 'classic',
+    v: 1, screen: 'setup', count: 6, names: [], minutes: 8, pack: 'classic', hint: false,
     players: [], spyId: null, place: null,
     revealIndex: 0, revealOpen: false,
     timer: null, turn: 0, log: [], crossed: [],
@@ -602,7 +654,7 @@ function statusStrip(phase, right) {
 
 /* ── setup ────────────────────────────────────────────────────── */
 function viewSetup() {
-  const pack = PACKS[S.pack] || PACKS.classic;
+  const pack = packMeta(S.pack);
   const names = Array.from({ length: S.count }, (_, i) => `
     <label class="name-row">
       <span class="index" aria-hidden="true">${fa(i + 1)}</span>
@@ -640,13 +692,16 @@ function viewSetup() {
 
     <div>
       <div class="panel">
-        <div class="panel-head"><h3>بسته‌ی مکان‌ها</h3><span class="hint"><span class="num">${fa(pack.places.length)}</span> مکان</span></div>
+        <div class="panel-head"><h3>بسته‌ی مکان‌ها</h3><span class="hint"><span class="num">${fa(placesOf(S.pack).length)}</span> مکان</span></div>
         <div class="packs">
-          ${Object.entries(PACKS).map(([id, p]) => `
+          ${PACK_ORDER.map(id => {
+            const p = packMeta(id);
+            return `
             <button type="button" class="pack" data-act="pack" data-id="${id}" aria-pressed="${S.pack === id}">
               <b>${p.name}</b><span>${p.desc}</span>
               <span class="tickbadge">${ICONS.check}</span>
-            </button>`).join('')}
+            </button>`;
+          }).join('')}
         </div>
       </div>
 
@@ -655,7 +710,16 @@ function viewSetup() {
         <div class="segmented" role="radiogroup" aria-label="زمان بازی">
           ${[4, 6, 8, 10].map(min => `<label><input type="radio" name="minutes" value="${min}" data-min="${min}" ${S.minutes === min ? 'checked' : ''}><span>${fa(min)} دقیقه</span></label>`).join('')}
         </div>
-        <p class="hint mt-16">زمان از لحظه‌ی شروع دور و بعد از دیدن نقش‌ها حساب می‌شود. اگر تمام شود، جاسوس برنده است.</p>
+        <p class="hint mt-16">پیشنهاد: ۸ دقیقه. زمان از بعد از دیدن نقش‌ها شروع می‌شود و در زمان اتهام متوقف می‌شود.</p>
+      </div>
+
+      <div class="panel">
+        <h3>امکانات</h3>
+        <label class="switch">
+          <input type="checkbox" id="hintToggle" data-hint ${S.hint ? 'checked' : ''}>
+          <span class="switch-track" aria-hidden="true"></span>
+          <span class="switch-text"><b>راهنمای جاسوس</b><small>یک سرنخ کوتاه روی کارت جاسوس می‌آید (مثلاً «سفر»)</small></span>
+        </label>
       </div>
 
       <button class="btn btn-primary btn-block mt-16" type="button" data-act="start">پخش نقش‌ها و شروع</button>
@@ -677,6 +741,7 @@ function viewReveal() {
          <span class="dlabel">نقش تو</span>
          <span class="dplace">جاسوس</span>
          <span class="drole">هیچ مکانی را نمی‌دانی. با پرسش‌ها و جواب‌ها حدس بزن کجایی. اگر لو بروی، شهروندها برنده‌اند.</span>
+         ${S.hint && HINTS[S.place.name] ? `<span class="dhint">سرنخ دسته: ${HINTS[S.place.name]}</span>` : ''}
        </span>
        <span class="dfoot"><span>کنار بمان و زیاد حرف نزن</span><span>فقط تو ببین</span></span>`
     : `<span class="dtag"><span>پرونده‌ی شماره‌ی ${fa(p.id + 1)}</span><span class="stamp">محرمانه</span></span>
@@ -732,7 +797,7 @@ function viewPlay() {
       </div>
     </div>`).join('');
 
-  const placeButtons = S.place ? PACKS[S.pack].places : [];
+  const placeButtons = S.place ? placesOf(S.pack) : [];
 
   return `
   <div class="gamebar">
@@ -874,7 +939,7 @@ function viewGuess() {
     <h2>مکان را حدس بزن</h2>
     <div class="notice warn" style="margin-top:0">${ICONS.warn}<p>اگر جاسوس نیستی، همین حالا برگرد. حدس غلط یعنی برد شهروندها.</p></div>
     <div class="places mt-16" role="group" aria-label="انتخاب مکان">
-      ${PACKS[S.pack].places.map((p, i) => `
+      ${placesOf(S.pack).map((p, i) => `
         <button type="button" class="place" data-act="guess-pick" data-id="${i}" aria-pressed="${G.pick === i}">
           <span class="tick">${ICONS.check}</span><span>${esc(p[0])}</span>
         </button>`).join('')}
@@ -1017,7 +1082,7 @@ function resumeClock() {
 function go(screen, focus = true) { S.screen = screen; render(focus); }
 
 function startGame() {
-  const pack = PACKS[S.pack];
+  const places = placesOf(S.pack);
   const names = S.names.map((n, i) => (n || '').trim() || `بازیکن ${fa(i + 1)}`);
   const seen = new Set();
   const unique = names.map(name => {
@@ -1025,7 +1090,7 @@ function startGame() {
     while (seen.has(out)) out = `${name} ${fa(n++)}`;
     seen.add(out); return out;
   });
-  const place = pack.places[Math.floor(Math.random() * pack.places.length)];
+  const place = places[Math.floor(Math.random() * places.length)];
   const roles = place[1].slice();
   for (let i = roles.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [roles[i], roles[j]] = [roles[j], roles[i]]; }
   const spyIdx = Math.floor(Math.random() * unique.length);
@@ -1113,7 +1178,7 @@ function finishAccusation() {
 
 function commitGuess() {
   const G = S.guess;
-  const picked = PACKS[S.pack].places[G.pick];
+  const picked = placesOf(S.pack)[G.pick];
   if (!picked) return;
   if (picked[0] === S.place.name) endGame('spy', 'guessed');
   else endGame('agents', 'wrong-guess');
@@ -1212,7 +1277,7 @@ const ACTIONS = {
   'guess-pick'(el) { S.guess.pick = Number(el.dataset.id); sfx.select(); render(false); },
   async 'guess-confirm'() {
     if (S.guess.pick == null) return;
-    const name = PACKS[S.pack].places[S.guess.pick][0];
+    const name = placesOf(S.pack)[S.guess.pick][0];
     const ok = await confirmAction(`حدس نهایی: «${name}»؟ اگر اشتباه باشد، شهروندها برنده می‌شوند.`);
     if (ok) commitGuess();
   },
@@ -1251,9 +1316,16 @@ view.addEventListener('input', e => {
 
 view.addEventListener('change', e => {
   const radio = e.target.closest('[data-min]');
-  if (!radio) return;
-  S.minutes = Number(radio.dataset.min);
-  sfx.select(); save();
+  if (radio) {
+    S.minutes = Number(radio.dataset.min);
+    sfx.select(); save();
+    return;
+  }
+  const hint = e.target.closest('[data-hint]');
+  if (hint) {
+    S.hint = hint.checked;
+    sfx.select(); save();
+  }
 });
 
 /* ── chrome ───────────────────────────────────────────────────── */
@@ -1287,8 +1359,9 @@ window.addEventListener('visibilitychange', () => { if (document.hidden) save();
   if (!Array.isArray(S.names)) S.names = [];
   if (S.count < MIN || S.count > MAX) S.count = 6;
   S.names = Array.from({ length: S.count }, (_, i) => S.names[i] || '');
-  if (![4, 6, 8, 10].includes(S.minutes)) S.minutes = 6;
-  if (!PACKS[S.pack]) S.pack = 'classic';
+  if (![4, 6, 8, 10].includes(S.minutes)) S.minutes = 8;
+  S.hint = !!S.hint;
+  if (!PACK_ORDER.includes(S.pack)) S.pack = 'classic';
   if (!Array.isArray(S.log)) S.log = [];
   if (!Array.isArray(S.crossed)) S.crossed = [];
   paintSound();
