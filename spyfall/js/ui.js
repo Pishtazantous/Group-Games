@@ -32,7 +32,23 @@ const ICONS = {
   users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.4"/><path d="M3.5 19.5c.6-3.2 2.8-4.8 5.5-4.8s4.9 1.6 5.5 4.8"/><path d="M15.5 5.4a3.2 3.2 0 0 1 0 6.2"/><path d="M17.2 14.9c2 .4 3.3 1.9 3.7 4.3"/></svg>',
   clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.8"/><path d="M12 7v5.3l3.2 1.9"/></svg>',
   mask: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5c3.2-1.8 5.6-1.8 8.5 0 2.9-1.8 5.3-1.8 8.5 0-.4 3.9-1.7 6.7-4.3 8.1-1.4.8-3 .8-4.2.1-.7-.4-1.2-.4-1.9 0-1.2.7-2.8.7-4.2-.1-2.6-1.4-3.9-4.2-4.3-8.1z"/><path d="M7.3 10.5c1-.6 2.1-.6 3.1 0"/><path d="M13.6 10.5c1-.6 2.1-.6 3.1 0"/></svg>',
-  install: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="m8 10 4 4 4-4"/><path d="M5 19h14"/></svg>'
+  install: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="m8 10 4 4 4-4"/><path d="M5 19h14"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  minus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>',
+  keypad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.4" y="3.4" width="17.2" height="17.2" rx="3"/><circle cx="8.4" cy="8.4" r="1"/><circle cx="12" cy="8.4" r="1"/><circle cx="15.6" cy="8.4" r="1"/><circle cx="8.4" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="15.6" cy="12" r="1"/><circle cx="8.4" cy="15.6" r="1"/><circle cx="12" cy="15.6" r="1"/><circle cx="15.6" cy="15.6" r="1"/></svg>'
+};
+
+const spyRangeLabel = (min, max) => (min === max ? `فقط ${min} جاسوس` : `${min} تا ${max} جاسوس`);
+
+const numberStepper = ({ action, value, unit, min, max, label, stepLabel }) => {
+  const decDisabled = value <= min;
+  const incDisabled = value >= max;
+  return `
+  <div class="number-stepper" role="group" aria-label="${label}">
+    <button type="button" class="step-btn" data-action="${action}:dec" aria-label="${stepLabel} کمتر" ${decDisabled ? 'disabled' : ''}>${ICONS.minus}</button>
+    <output class="step-value" aria-live="polite"><b class="num">${value}</b><span>${unit}</span></output>
+    <button type="button" class="step-btn" data-action="${action}:inc" aria-label="${stepLabel} بیشتر" ${incDisabled ? 'disabled' : ''}>${ICONS.plus}</button>
+  </div>`;
 };
 
 export const icon = (name, cls = '') => (ICONS[name] || '').replace('<svg ', `<svg class="${cls}" `);
@@ -125,9 +141,10 @@ const setup = state => {
   const { config } = state;
   const allowed = allowedSpyCounts(config.playerCount);
   const exhausted = state.remainingWords <= 0;
-  const playerTiles = Array.from({ length: MAX_PLAYERS - MIN_PLAYERS + 1 }, (_, i) => MIN_PLAYERS + i)
-    .map(n => `<button type="button" class="tile" data-action="config:players" data-value="${n}" aria-pressed="${config.playerCount === n}">${n}</button>`)
-    .join('');
+  const durationMin = DURATION_OPTIONS[0];
+  const durationMax = DURATION_OPTIONS[DURATION_OPTIONS.length - 1];
+  const spyMin = allowed[0];
+  const spyMax = allowed[allowed.length - 1];
 
   return `
   ${screenHead({ title: 'تنظیم بازی', kicker: 'قبل از شروع' })}
@@ -135,25 +152,45 @@ const setup = state => {
   <div class="card">
     <div class="setup-block">
       <div class="setup-label"><h2>تعداد بازیکنان</h2><span class="note">${MIN_PLAYERS} تا ${MAX_PLAYERS} نفر</span></div>
-      <div class="tile-grid" role="group" aria-label="تعداد بازیکنان">${playerTiles}</div>
+      ${numberStepper({
+        action: 'config:players',
+        value: config.playerCount,
+        unit: 'نفر',
+        min: MIN_PLAYERS,
+        max: MAX_PLAYERS,
+        label: 'تعداد بازیکنان',
+        stepLabel: 'تعداد بازیکنان'
+      })}
+      <div class="step-hint"><span>از ${MIN_PLAYERS} تا ${MAX_PLAYERS} نفر</span></div>
     </div>
 
     <div class="setup-block">
       <div class="setup-label"><h2>زمان بازی</h2><span class="note">دقیقه</span></div>
-      <div class="seg-grid cols-3" role="group" aria-label="زمان بازی">
-        ${DURATION_OPTIONS.map(minutes => `<button type="button" class="seg" data-action="config:duration" data-value="${minutes}" aria-pressed="${config.duration === minutes}">${minutes} دقیقه</button>`).join('')}
-      </div>
+      ${numberStepper({
+        action: 'config:duration',
+        value: config.duration,
+        unit: 'دقیقه',
+        min: durationMin,
+        max: durationMax,
+        label: 'زمان بازی',
+        stepLabel: 'زمان بازی'
+      })}
+      <div class="step-hint"><span>از ${durationMin} تا ${durationMax} دقیقه</span></div>
     </div>
 
     <div class="setup-block">
       <div class="setup-label"><h2>تعداد جاسوس‌ها</h2><span class="note">حداقل دو مأمور می‌مانند</span></div>
-      <div class="seg-grid cols-3" role="group" aria-label="تعداد جاسوس‌ها">
-        ${[1, 2, 3].map(count => {
-          const permitted = allowed.includes(count);
-          return `<button type="button" class="seg" data-action="config:spies" data-value="${count}" aria-pressed="${config.spyCount === count}" ${permitted ? '' : 'disabled'}${permitted ? '' : ` title="برای ${config.playerCount} بازیکن مجاز نیست"`}>${count} جاسوس</button>`;
-        }).join('')}
-      </div>
-      <p class="tiny muted mt-3">تعداد مجاز جاسوس با تغییر تعداد بازیکن‌ها به‌روز می‌شود.</p>
+      ${numberStepper({
+        action: 'config:spies',
+        value: config.spyCount,
+        unit: 'جاسوس',
+        min: spyMin,
+        max: spyMax,
+        label: 'تعداد جاسوس‌ها',
+        stepLabel: 'تعداد جاسوس‌ها'
+      })}
+      <div class="step-hint"><span>برای ${config.playerCount} بازیکن</span><span>${spyRangeLabel(spyMin, spyMax)}</span></div>
+      <p class="tiny muted mt-3">تعداد مجاز جاسوس با تغییر تعداد بازیکن‌ها خودکار به‌روز می‌شود.</p>
     </div>
 
     <div class="setup-summary">
@@ -255,6 +292,11 @@ const reveal = state => {
                <span class="secret-category">${ICONS.mask}${esc(game.category.name)}</span>
                <span class="secret-label mt-2">واژه‌ی مخفی</span>
                <span class="secret-word">${esc(game.word.value)}</span>
+               <span class="reminder-code" data-reminder-code>
+                 <span class="reminder-code-head">${ICONS.keypad}<span>کد یادآوری واژه</span></span>
+                 <strong class="reminder-code-value" dir="ltr">${esc(game.reminderCode || '—')}</strong>
+                 <span class="reminder-code-hint">اگر واژه یادت رفت، در جریان بازی «یادآوری واژه» را بزن و این کد را وارد کن.</span>
+               </span>
                <span class="secret-note">این واژه و موضوع را مستقیم نگو؛ با سؤال‌های دقیق از جاسوس‌ها پنهانشان کن.</span>`}
         </span>
         <span class="secret-foot">${isSpy ? 'اگر لو بروی، مأموران برنده می‌شوند' : 'تباه نکن؛ واژه را برای جاسوس لو نده'}</span>
@@ -400,7 +442,7 @@ const vote = state => {
 
 /* ---------- private flows (shared handoff / pick / denied) ---------- */
 const remind = state => {
-  const { remindPhase, remindPlayerId } = state.ui;
+  const { remindPhase, remindError } = state.ui;
   const game = state.game;
 
   if (remindPhase === 'handoff') {
@@ -415,19 +457,25 @@ const remind = state => {
     </div>`;
   }
 
-  if (remindPhase === 'pick') {
+  if (remindPhase === 'code') {
     return `
-    ${screenHead({ title: 'یادآوری واژه', kicker: 'شماره بازیکن' })}
-    <h2 class="center">شماره‌ی خودت را انتخاب کن</h2>
-    <p class="tiny muted center mt-2">واژه فقط برای بازیکن مأمور نمایش داده می‌شود.</p>
-    <div class="mt-4">${playerGrid({ players: alivePlayers(game), action: 'remind:pick', selectedId: remindPlayerId, label: 'بازیکن' })}</div>
-    <div class="mt-4">${btn({ action: 'nav:play', label: 'بازگشت به بازی', variant: 'btn-ghost' })}</div>`;
+    ${screenHead({ title: 'یادآوری واژه', kicker: 'کد دسترسی' })}
+    <div class="card code-entry">
+      <span class="check-seal" aria-hidden="true">${ICONS.keypad}</span>
+      <h2>کد یادآوری را وارد کن</h2>
+      <p class="tiny muted">کد ۴ رقمی روی کارت مأمورها نوشته شده بود تا اگر واژه یادت رفت، بتوانی خصوصی ببینی‌اش.</p>
+      <label class="sr-only" for="reminderCode">کد یادآوری واژه</label>
+      <input class="input code-input" id="reminderCode" data-remind-code inputmode="numeric" autocomplete="off" maxlength="4" dir="ltr" placeholder="••••" aria-describedby="codeHelp">
+      <p class="tiny muted" id="codeHelp">ارقام را با اعداد انگلیسی یا فارسی وارد کن؛ کد فقط برای مأمورهاست.</p>
+      ${remindError ? `<p class="notice notice-coral mt-3" role="alert">${ICONS.alert}<span>${esc(remindError)}</span></p>` : ''}
+      <div class="mt-4">${btn({ action: 'remind:verify', label: 'نمایش یادآوری', iconName: 'eye' })}</div>
+      <div class="mt-3">${btn({ action: 'nav:play', label: 'بازگشت به بازی', variant: 'btn-ghost' })}</div>
+    </div>`;
   }
 
   if (remindPhase === 'show') {
-    const player = getPlayer(game, remindPlayerId);
     return `
-    ${screenHead({ title: 'واژه‌ی مخفی', kicker: `بازیکن ${player.id}`, backAction: null })}
+    ${screenHead({ title: 'واژه‌ی مخفی', kicker: 'یادآوری خصوصی', backAction: null })}
     <div class="card" style="text-align:center;padding:var(--s6) var(--s5)">
       <span class="kicker">موضوع: ${esc(game.category.name)}</span>
       <div class="secret-word" style="margin-top:var(--s2)">${esc(game.word.value)}</div>

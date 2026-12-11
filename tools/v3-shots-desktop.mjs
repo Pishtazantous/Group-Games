@@ -13,8 +13,16 @@ try {
   await shot('desktop-01-home');
 
   await s.click('[data-action="nav:setup"]');
-  await s.click('[data-action="config:players"][data-value="9"]');
-  await s.click('[data-action="config:spies"][data-value="2"]');
+  const setConfig = async (key, action, target) => {
+    for (let guard = 0; guard < 20; guard += 1) {
+      const current = await s.eval(`(async () => (await import('./js/app.js')).__test.state.config.${key})()`);
+      if (current === target) return;
+      await s.click(`[data-action="${action}:${current < target ? 'inc' : 'dec'}"]`);
+    }
+    throw new Error(`could not set ${key}`);
+  };
+  await setConfig('playerCount', 'config:players', 9);
+  await setConfig('spyCount', 'config:spies', 2);
   await shot('desktop-02-setup');
 
   await s.click('[data-action="game:start"]');

@@ -17,9 +17,17 @@ try {
   await s.wait(600);
 
   await s.click('[data-action="nav:setup"]');
-  await s.click('[data-action="config:players"][data-value="3"]');
-  await s.click('[data-action="config:duration"][data-value="7"]');
-  const spy2Disabled = await s.eval(`document.querySelector('[data-action="config:spies"][data-value="2"]').disabled`);
+  const setConfig = async (key, action, target) => {
+    for (let guard = 0; guard < 20; guard += 1) {
+      const current = await s.eval(`(async () => (await import('./js/app.js')).__test.state.config.${key})()`);
+      if (current === target) return;
+      await s.click(`[data-action="${action}:${current < target ? 'inc' : 'dec'}"]`);
+    }
+    throw new Error(`could not set ${key}`);
+  };
+  await setConfig('playerCount', 'config:players', 3);
+  await setConfig('duration', 'config:duration', 7);
+  const spy2Disabled = await s.eval(`document.querySelector('[data-action="config:spies:inc"]').disabled`);
   console.log('3 players → 2 spies disabled:', spy2Disabled);
   await shot('01-setup-3p');
 
@@ -71,11 +79,13 @@ try {
   await s.click('[data-action="vote:done"]');
   await s.wait(200);
 
-  // Private reminder
+  // Private reminder via the agent's four-digit retrieval code
   await s.click('[data-action="remind:open"]');
   await s.click('[data-action="remind:ready"]');
-  const agentId = await s.eval(`(async () => { const app = await import('./js/app.js'); return app.__test.state.game.players.find(p => p.role === 'agent').id; })()`);
-  await s.click(`[data-action="remind:pick"][data-value="${agentId}"]`);
+  await shot('12a-reminder-code');
+  const reminderCode = await s.eval(`(async () => (await import('./js/app.js')).__test.state.game.reminderCode)()`);
+  await s.eval(`(() => { document.querySelector('[data-remind-code]').value = '${reminderCode}'; })()`);
+  await s.click('[data-action="remind:verify"]');
   await shot('12-reminder-word');
   await s.click('[data-action="remind:hide"]');
 

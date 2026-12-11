@@ -30,6 +30,7 @@ const snapshot = async () => js(`(async () => {
     phase: g ? g.phase : null,
     votes: g ? g.votes.length : 0,
     eliminated: g ? g.eliminated : [],
+    reminderCode: g ? g.reminderCode : null,
     used: st.session.usedWordIds.size,
     games: st.session.gamesPlayed,
     remaining: st.remainingWords,
@@ -44,12 +45,23 @@ async function goHome() {
     await s.wait(200);
   }
 }
+async function currentConfig() {
+  return js(`(async () => ({ ...(await import('./js/app.js')).__test.state.config }))()`);
+}
+async function stepConfig(key, action, target) {
+  for (let guard = 0; guard < 24; guard += 1) {
+    const config = await currentConfig();
+    if (config[key] === target) return;
+    await click(`[data-action="${action}:${config[key] < target ? 'inc' : 'dec'}"]`);
+  }
+  throw new Error(`could not set ${key}=${target}`);
+}
 async function configure({ players = 6, duration = 8, spies = 1 }) {
   await goHome();
   await click('[data-action="nav:setup"]');
-  await click(`[data-action="config:players"][data-value="${players}"]`);
-  await click(`[data-action="config:duration"][data-value="${duration}"]`);
-  await click(`[data-action="config:spies"][data-value="${spies}"]`);
+  await stepConfig('playerCount', 'config:players', players);
+  await stepConfig('duration', 'config:duration', duration);
+  await stepConfig('spyCount', 'config:spies', spies);
 }
 async function startToPlay() {
   await click('[data-action="game:start"]');
@@ -120,6 +132,20 @@ try {
   check('invalid spy count rejected', validation.badSpies === false);
   check('valid 3-player and 12/3-spy configs accepted', validation.good3 && validation.good12x3);
 
+  /* ---------- increment / decrement configuration controls ---------- */
+  await goHome();
+  await click('[data-action="nav:setup"]');
+  await s.wait(120);
+  const stepperCount = await js(`document.querySelectorAll('.number-stepper').length`);
+  check('setup exposes three number steppers instead of option lists', stepperCount === 3 && !(await has('.tile-grid')), `${stepperCount} steppers`);
+  const beforeStep = await currentConfig();
+  await click('[data-action="config:players:inc"]');
+  const afterInc = await currentConfig();
+  check('the plus button raises the player count by one', afterInc.playerCount === beforeStep.playerCount + 1, `${beforeStep.playerCount} → ${afterInc.playerCount}`);
+  await click('[data-action="config:players:dec"]');
+  check('the minus button lowers the player count by one', (await currentConfig()).playerCount === beforeStep.playerCount);
+  check('the spy stepper respects the player-count limit', await js(`document.querySelector('[data-action="config:spies:inc"]').disabled === true`));
+
   /* ---------- 3 players: roles, secrecy, timer, play again ---------- */
   await configure({ players: 3, duration: 7, spies: 1 });
   await click('[data-action="game:start"]');
@@ -140,6 +166,8 @@ try {
   let wordVisibleToAgents = 0;
   let wordLeakedToSpies = 0;
   let spyCards = 0;
+  let agentCodes = 0;
+  let spyCodeLeaks = 0;
   const info = await snapshot();
   for (let i = 0; i < 3; i += 1) {
     await click('[data-action="reveal:open"]');
@@ -149,15 +177,40 @@ try {
     if (player.role === 'spy') {
       spyCards += 1;
       if (cardText.includes(info.word.value)) wordLeakedToSpies += 1;
+      if (await has('.reminder-code')) spyCodeLeaks += 1;
       check(`spy ${player.id} sees neither topic nor word`, !cardText.includes(info.category.name) && !cardText.includes(info.word.value));
     } else if (cardText.includes(info.word.value)) {
       wordVisibleToAgents += 1;
+      const shownCode = await js(`document.querySelector('.reminder-code-value')?.textContent.trim() || ''`);
+      if (shownCode === info.reminderCode && /^\d{4}$/.test(shownCode)) agentCodes += 1;
     }
     await click('[data-action="reveal:hide"]');
   }
   check('agents see the word on their own card', wordVisibleToAgents === 2, `${wordVisibleToAgents} agent cards`);
   check('spies never see the word during reveal', wordLeakedToSpies === 0);
   check('spy count matches reveal', spyCards === 1);
+  check('agent cards show a four-digit reminder code', agentCodes === 2 && /^\d{4}$/.test(info.reminderCode || ''), `code ${info.reminderCode}`);
+  check('spy cards never show the reminder code', spyCodeLeaks === 0);
+
+  const playCodeLeaked = await js(`!!document.querySelector('.reminder-code') || document.body.innerText.includes(${JSON.stringify(info.reminderCode)})`);
+  check('the reminder code is not exposed on the shared play screen', playCodeLeaked === false);
+  await click('[data-action="remind:open"]');
+  await click('[data-action="remind:ready"]');
+  check('the reminder flow asks for the private code', await has('[data-remind-code]'));
+  await js(`(() => { const el = document.querySelector('[data-remind-code]'); el.value = '0000'; })()`);
+  await click('[data-action="remind:verify"]');
+  check('a wrong reminder code does not reveal the answer', !(await text('#screen')).includes(info.word.value));
+  await js(`(() => {
+    const el = document.querySelector('[data-remind-code]');
+    el.value = ${JSON.stringify(info.reminderCode)};
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  })()`);
+  await s.wait(300);
+  const reminderText = await text('#screen');
+  check('the correct reminder code reveals category and word',
+    reminderText.includes(info.word.value) && reminderText.includes(info.category.name));
+  await click('[data-action="remind:hide"]');
+  check('closing the reminder returns to the running game', (await screen()) === 'play' && (await has('#timerValue')));
 
   const playTimer = await text('#timerValue');
   check('play timer starts from selected duration', /0[0-7]:00/.test(playTimer) || playTimer === '07:00', playTimer);

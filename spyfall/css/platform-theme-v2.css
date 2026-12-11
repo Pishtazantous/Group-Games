@@ -327,6 +327,10 @@ a { color: var(--theme-primary); }
 .secret-card:has(.tag-spy) .secret-foot { color: var(--theme-accent); }
 .secret-top .file { color: var(--theme-muted); letter-spacing: 0.08em; }
 .secret-label { color: var(--theme-muted); }
+.secret-word { color: var(--theme-primary); }
+.secret-category { color: var(--theme-text); }
+.how-num { background: var(--theme-primary-soft); color: var(--theme-primary); border: 1px solid color-mix(in srgb, var(--theme-primary) 30%, transparent); }
+.how-card { background: linear-gradient(160deg, color-mix(in srgb, var(--theme-surface-2) 78%, transparent), color-mix(in srgb, var(--theme-surface) 94%, transparent)); border: 1px solid color-mix(in srgb, var(--theme-border) 86%, transparent); }
 .secret-category svg { color: var(--theme-primary); }
 .secret-note, .secret-foot, .reveal-privacy { color: var(--theme-muted); }
 .reveal-actions .btn-primary { min-width: min(360px, 100%); }

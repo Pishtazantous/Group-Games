@@ -96,6 +96,7 @@ spyfall/
 ## Game rules implemented
 
 - **Agents** see the category and the secret word. **Spies** see neither: no category, no word.
+- **Agent reminder code:** each game generates a private four-digit code shown only on agent cards. During play, «یادآوری واژه» opens a code entry; a correct code privately shows the category and word, a wrong code shows nothing. The code is a convenience/social check, not encryption.
 - Spies are teammates but never learn each other's identities.
 - **Turn indicator:** the current player advances with «بازیکن بعدی»; a new round starts when the
   turn wraps back to the first living player.
@@ -175,7 +176,7 @@ node tools/v3-drive.mjs     # walks every screen and writes shots/v3/*.png
 
 The tests drive the real UI for configuration, reveal, play, accusation, voting, the agent word
 reminder, verbal spy-win registration, Play Again/New Session and privacy; they import the modules for state assertions and
-for the timer-expiry and exhausted-session cases. Latest run: **49/49 checks passed, zero
+for the timer-expiry and exhausted-session cases. Latest run: **60/60 checks passed, zero
 console errors**, including offline navigation, no horizontal overflow at 360/375/390/430/768/1280,
 and one accessible name on every button.
 
@@ -216,4 +217,4 @@ and one accessible name on every button.
 | Responsive at 360/375/390/430/768/1280 | **PASS** |
 | No critical JS errors | **PASS** |
 | README complete | **PASS** |
-| Full 49-check scenario suite | **PASS** |
+| Full 60-check scenario suite | **PASS** |

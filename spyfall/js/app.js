@@ -7,6 +7,9 @@
  */
 import {
   DEFAULT_CONFIG,
+  DURATION_OPTIONS,
+  MAX_PLAYERS,
+  MIN_PLAYERS,
   allowedSpyCounts,
   clampSpyCount,
   validateConfig
@@ -19,7 +22,7 @@ import {
   remainingWordCount,
   resetSession
 } from './word-history.js';
-import { sample } from './random-engine.js';
+import { randomInt, sample } from './random-engine.js';
 import * as engine from './game-engine.js';
 import * as timer from './timer.js';
 import { views, privacyOverlay, esc } from './ui.js';
@@ -49,7 +52,8 @@ const state = {
     voteResult: null,
     voteTargetName: '',
     remindPhase: 'handoff',
-    remindPlayerId: null
+    remindPlayerId: null,
+    remindError: ''
   }
 };
 
@@ -66,6 +70,7 @@ const resetUi = () => {
   ui.voteResult = null;
   ui.remindPhase = 'handoff';
   ui.remindPlayerId = null;
+  ui.remindError = '';
 };
 
 /* ------------------------------------------------------------------ */
@@ -261,12 +266,15 @@ function startGame() {
 
   const allIds = Array.from({ length: state.config.playerCount }, (_, i) => i + 1);
   const spyIds = sample(allIds, state.config.spyCount);
+  // Four-digit, crypto-random retrieval code shared only with agents on their reveal card.
+  const reminderCode = String(1000 + randomInt(9000));
 
   state.game = engine.createGame({
     config: state.config,
     category: secret.category,
     word: secret.word,
-    spyIds
+    spyIds,
+    reminderCode
   });
   resetUi();
   state.timerRemainingMs = state.config.duration * 60000;
@@ -306,6 +314,36 @@ function endGame(winner, reason) {
 /* ------------------------------------------------------------------ */
 /* actions                                                             */
 /* ------------------------------------------------------------------ */
+function stepPlayerCount(delta) {
+  const next = Math.min(MAX_PLAYERS, Math.max(MIN_PLAYERS, state.config.playerCount + delta));
+  if (next === state.config.playerCount) return;
+  state.config.playerCount = next;
+  state.config.spyCount = clampSpyCount(next, state.config.spyCount);
+  render();
+}
+
+function stepDuration(delta) {
+  const index = DURATION_OPTIONS.indexOf(state.config.duration);
+  const next = DURATION_OPTIONS[Math.min(DURATION_OPTIONS.length - 1, Math.max(0, index + delta))];
+  if (!next || next === state.config.duration) return;
+  state.config.duration = next;
+  render();
+}
+
+function stepSpyCount(delta) {
+  const allowed = allowedSpyCounts(state.config.playerCount);
+  const index = allowed.indexOf(state.config.spyCount);
+  const next = allowed[Math.min(allowed.length - 1, Math.max(0, index + delta))];
+  if (!next || next === state.config.spyCount) return;
+  state.config.spyCount = next;
+  render();
+}
+
+const normalizeReminderCode = value => String(value)
+  .replace(/[\u06F0-\u06F9]/g, digit => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
+  .replace(/[\u0660-\u0669]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
+  .replace(/[^0-9]/g, '');
+
 const actions = {
   'nav:home': () => {
     timer.stop();
@@ -350,25 +388,12 @@ const actions = {
     if (state.game.phase === 'play') resumeGameTimer();
   },
 
-  'config:players': value => {
-    const playerCount = Number(value);
-    state.config.playerCount = playerCount;
-    state.config.spyCount = clampSpyCount(playerCount, state.config.spyCount);
-    render();
-  },
-  'config:duration': value => {
-    state.config.duration = Number(value);
-    render();
-  },
-  'config:spies': value => {
-    const spyCount = Number(value);
-    if (!allowedSpyCounts(state.config.playerCount).includes(spyCount)) {
-      toast('این تعداد جاسوس برای تعداد بازیکنان مجاز نیست.');
-      return;
-    }
-    state.config.spyCount = spyCount;
-    render();
-  },
+  'config:players:dec': () => stepPlayerCount(-1),
+  'config:players:inc': () => stepPlayerCount(1),
+  'config:duration:dec': () => stepDuration(-1),
+  'config:duration:inc': () => stepDuration(1),
+  'config:spies:dec': () => stepSpyCount(-1),
+  'config:spies:inc': () => stepSpyCount(1),
 
   'game:start': startGame,
   'distribution:begin': beginDistribution,
@@ -501,23 +526,33 @@ const actions = {
   'remind:open': () => {
     pauseGameTimer();
     ui.remindPhase = 'handoff';
-    ui.remindPlayerId = null;
+    ui.remindError = '';
     state.screen = 'remind';
     render({ focusScreen: true });
   },
   'remind:ready': () => {
-    ui.remindPhase = 'pick';
+    ui.remindPhase = 'code';
+    ui.remindError = '';
+    focusAfter = '[data-remind-code]';
     render({ focusScreen: true });
   },
-  'remind:pick': value => {
-    const player = engine.getPlayer(state.game, Number(value));
-    if (player && player.role === 'agent' && !player.eliminated) {
-      ui.remindPlayerId = player.id;
+  'remind:verify': () => {
+    if (!state.game) return;
+    const input = document.querySelector('[data-remind-code]');
+    const entered = normalizeReminderCode(input ? input.value : '');
+    if (entered.length === 4 && entered === state.game.reminderCode) {
       ui.remindPhase = 'show';
-    } else {
-      ui.remindPhase = 'denied';
+      ui.remindError = '';
+      render({ focusScreen: true });
+      return;
     }
-    render({ focusScreen: true });
+    ui.remindPhase = 'code';
+    ui.remindError = entered.length === 0
+      ? 'کد یادآوری را وارد کن.'
+      : 'کد درست نیست. کارت مأمور را دوباره برای کد بررسی کن.';
+    focusAfter = '[data-remind-code]';
+    render();
+    toast(ui.remindError);
   },
   'remind:hide': () => {
     actions['nav:play']();
@@ -619,6 +654,13 @@ document.addEventListener('click', event => {
   const trigger = event.target.closest('[data-action]');
   if (!trigger) return;
   handleAction(trigger.dataset.action, trigger.dataset.value ?? '', trigger);
+});
+
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Enter') return;
+  if (!event.target.matches || !event.target.matches('[data-remind-code]')) return;
+  event.preventDefault();
+  handleAction('remind:verify');
 });
 
 /* ------------------------------------------------------------------ */

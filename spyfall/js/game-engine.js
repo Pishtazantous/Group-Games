@@ -38,9 +38,10 @@
  * @param {{ id: string, name: string }} input.category
  * @param {{ id: string, value: string }} input.word
  * @param {number[]} input.spyIds
+ * @param {string} [input.reminderCode] private 4-digit reminder code shared with agents
  * @returns {Game}
  */
-export function createGame({ config, category, word, spyIds }) {
+export function createGame({ config, category, word, spyIds, reminderCode = '' }) {
   const spySet = new Set(spyIds);
   const players = Array.from({ length: config.playerCount }, (_, index) => {
     const id = index + 1;
@@ -55,6 +56,7 @@ export function createGame({ config, category, word, spyIds }) {
     config: { ...config },
     category: { id: category.id, name: category.name },
     word: { id: word.id, value: word.value },
+    reminderCode: String(reminderCode || ''),
     players,
     spyIds: [...spyIds],
     phase: 'handoff',
