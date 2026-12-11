@@ -101,7 +101,7 @@ body {
   margin: 0;
   min-height: 100dvh;
   color: var(--text);
-  background-color: var(--bg);
+  background-color: var(--theme-bg, var(--bg));
   background-image:
     radial-gradient(110% 70% at 88% -12%, rgba(84, 214, 232, 0.17), transparent 62%),
     radial-gradient(90% 65% at 8% 108%, rgba(155, 135, 245, 0.15), transparent 66%),
@@ -168,7 +168,7 @@ p { text-wrap: pretty; }
 /* ---------------------------------------------------------------- header */
 .p-header {
   position: sticky; top: 0; z-index: 50;
-  background: rgba(7, 11, 20, 0.72);
+  background: color-mix(in srgb, var(--theme-bg, #070b14) 76%, transparent);
   backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
   border-bottom: 1px solid var(--border);
@@ -225,23 +225,26 @@ p { text-wrap: pretty; }
 .btn-block { width: 100%; }
 .btn-sm { min-height: 42px; padding: 8px 16px; font-size: 0.85rem; }
 .btn-primary {
-  --btn-bg: linear-gradient(180deg, #6fe3f2, var(--cyan-2));
-  --btn-fg: var(--cyan-ink); --btn-edge: rgba(255, 255, 255, 0.28);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 12px 30px -12px rgba(34, 184, 207, 0.75);
+  --btn-bg: linear-gradient(180deg, color-mix(in srgb, var(--theme-primary) 72%, white), var(--theme-primary));
+  --btn-fg: var(--theme-primary-ink); --btn-edge: rgba(255, 255, 255, 0.28);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.45) inset,
+    0 12px 30px -12px color-mix(in srgb, var(--theme-primary) 55%, transparent);
 }
 .btn-amber {
-  --btn-bg: linear-gradient(180deg, #ffd084, var(--amber));
-  --btn-fg: var(--amber-ink); --btn-edge: rgba(255, 255, 255, 0.25);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.45) inset, 0 12px 30px -12px rgba(243, 180, 85, 0.55);
+  --btn-bg: linear-gradient(180deg, color-mix(in srgb, var(--theme-accent) 72%, white), var(--theme-accent));
+  --btn-fg: var(--theme-accent-ink); --btn-edge: rgba(255, 255, 255, 0.25);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) inset,
+    0 12px 30px -12px color-mix(in srgb, var(--theme-accent) 50%, transparent);
 }
 .btn-danger {
-  --btn-bg: linear-gradient(180deg, #ff8b7c, var(--red));
+  --btn-bg: linear-gradient(180deg, color-mix(in srgb, var(--theme-danger) 76%, white), var(--theme-danger));
   --btn-fg: #210706; --btn-edge: rgba(255, 255, 255, 0.22);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 12px 30px -14px rgba(240, 106, 91, 0.6);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.3) inset,
+    0 12px 30px -14px color-mix(in srgb, var(--theme-danger) 55%, transparent);
 }
 .btn-violet {
-  --btn-bg: linear-gradient(180deg, #b3a2ff, var(--violet));
-  --btn-fg: #140a33; --btn-edge: rgba(255, 255, 255, 0.24);
+  --btn-bg: linear-gradient(180deg, color-mix(in srgb, var(--theme-secondary) 65%, white), var(--theme-secondary));
+  --btn-fg: var(--theme-secondary-ink, #fff); --btn-edge: rgba(255, 255, 255, 0.24);
 }
 .btn-ghost { --btn-bg: rgba(255, 255, 255, 0.03); --btn-fg: var(--text-2); --btn-edge: var(--border); box-shadow: none; }
 .btn-ghost:hover { background: rgba(255, 255, 255, 0.06); }
@@ -338,9 +341,9 @@ p { text-wrap: pretty; }
   box-shadow: 0 26px 44px -24px rgba(0, 0, 0, 0.95), 0 0 44px -16px currentColor, inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 .plate-token svg { width: 52px; height: 52px; }
-.token-a { --accent: #f3b455; transform: translate3d(96px, -70px, 30px) rotate(8deg); }
+.token-a { --accent: #d6ad67; transform: translate3d(96px, -70px, 30px) rotate(8deg); }
 .token-b { --accent: #54d6e8; transform: translate3d(-4px, 16px, 10px) rotate(-4deg); }
-.token-c { --accent: #48d99a; transform: translate3d(-104px, -58px, 20px) rotate(-9deg); }
+.token-c { --accent: #8c69e8; transform: translate3d(-104px, -58px, 20px) rotate(-9deg); }
 @media (min-width: 900px) {
   .hero-plate { animation: plate-float 9s ease-in-out infinite; }
   @keyframes plate-float { 50% { transform: perspective(1200px) rotateX(10deg) translateY(-10px); } }
@@ -362,29 +365,58 @@ p { text-wrap: pretty; }
   gap: clamp(14px, 2vw, 24px); perspective: 1600px; margin-top: var(--s6);
 }
 .game-card {
-  --accent: var(--cyan);
-  --accent-2: var(--cyan-2);
-  --accent-soft: var(--cyan-soft);
+  --accent: var(--theme-primary);
+  --accent-2: var(--theme-accent);
+  --accent-soft: var(--theme-primary-soft);
   position: relative; display: flex; flex-direction: column;
-  border-radius: var(--r-lg); overflow: hidden; text-decoration: none; color: var(--text);
-  background: linear-gradient(165deg, #172641 0%, #0e1728 55%, #0a111e 100%);
-  border: 1px solid var(--border-strong);
-  box-shadow: var(--elev-card);
+  border-radius: var(--r-lg); overflow: hidden; text-decoration: none; color: var(--theme-text);
+  background: var(--theme-gradient-strong);
+  border: 1px solid var(--theme-border-strong);
+  box-shadow: var(--theme-shadow);
   transform-style: preserve-3d;
   transition: transform var(--dur-slow) var(--ease-spring), box-shadow var(--dur-slow) var(--ease),
     border-color var(--dur-fast) var(--ease);
 }
-.game-card:hover { transform: translateY(-8px) rotateX(2.5deg) rotateY(-1.5deg); box-shadow: var(--elev-pop), 0 0 60px -18px var(--accent); }
+.game-card:hover {
+  transform: translateY(-8px) rotateX(2.5deg) rotateY(-1.5deg);
+  box-shadow: var(--theme-shadow-lift), 0 0 64px -16px color-mix(in srgb, var(--theme-primary) 55%, transparent);
+  border-color: var(--theme-primary-line);
+}
 .game-card:focus-visible { transform: translateY(-6px); }
 
 .game-card-art {
-  position: relative; min-height: 190px; overflow: hidden;
+  position: relative; min-height: 200px; overflow: hidden; isolation: isolate;
   background:
-    radial-gradient(90% 80% at 70% 10%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 62%),
-    radial-gradient(70% 60% at 15% 100%, color-mix(in srgb, var(--accent-2) 20%, transparent), transparent 70%),
-    linear-gradient(160deg, rgba(255, 255, 255, 0.05), transparent 55%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    radial-gradient(90% 80% at 72% 6%, color-mix(in srgb, var(--theme-primary) 26%, transparent), transparent 64%),
+    radial-gradient(70% 70% at 12% 104%, color-mix(in srgb, var(--theme-accent) 18%, transparent), transparent 72%),
+    linear-gradient(160deg, color-mix(in srgb, var(--theme-surface-2) 75%, transparent), var(--theme-bg) 100%);
+  border-bottom: 1px solid var(--theme-border);
   display: grid; place-items: center;
+}
+.art-backdrop {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  z-index: 0; pointer-events: none; opacity: 0.9;
+}
+.game-card[data-theme="mafia"] .game-card-art { background:
+    radial-gradient(75% 70% at 78% 2%, rgba(200, 59, 75, 0.3), transparent 60%),
+    radial-gradient(60% 55% at 12% 100%, rgba(121, 31, 50, 0.45), transparent 70%),
+    linear-gradient(170deg, #2c2029 0%, #1a1119 55%, #100d16 100%); }
+.game-card[data-theme="spy"] .game-card-art { background:
+    radial-gradient(70% 65% at 76% 8%, rgba(37, 183, 197, 0.24), transparent 62%),
+    radial-gradient(55% 50% at 10% 100%, rgba(27, 82, 101, 0.45), transparent 70%),
+    linear-gradient(170deg, #1b3045 0%, #132437 52%, #0b1521 100%); }
+.game-card[data-theme="pantomime"] .game-card-art { background:
+    radial-gradient(62% 58% at 80% 6%, rgba(255, 184, 77, 0.28), transparent 60%),
+    radial-gradient(58% 52% at 15% 100%, rgba(255, 111, 125, 0.24), transparent 66%),
+    radial-gradient(50% 45% at 55% 55%, rgba(140, 105, 232, 0.35), transparent 70%),
+    linear-gradient(170deg, #322b5a 0%, #242044 52%, #15142b 100%); }
+.genre {
+  display: inline-flex; justify-self: start; align-items: center; align-self: flex-start; gap: 6px;
+  margin: 2px 0 2px; padding: 3px 9px; border-radius: var(--r-pill);
+  font-size: 0.68rem; font-weight: 600; letter-spacing: 0.01em;
+  color: var(--theme-accent);
+  background: var(--theme-accent-soft);
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 30%, transparent);
 }
 .game-card-art::after {
   content: ""; position: absolute; inset: 0;
@@ -425,24 +457,27 @@ p { text-wrap: pretty; }
 
 .game-card-body { padding: 20px 22px 22px; display: grid; gap: 10px; flex: 1; }
 .game-card-body h2 { font-size: 1.35rem; display: flex; align-items: center; gap: 8px; }
-.game-card-body h2 .fa { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
-.game-card-body p { color: var(--muted); font-size: 0.9rem; line-height: 1.85; }
+.game-card-body h2 .fa { font-size: 0.8rem; color: var(--theme-muted); font-weight: 500; }
+.game-card-body p { color: var(--theme-muted); font-size: 0.9rem; line-height: 1.85; }
 .game-card-foot .meta { display: inline-flex; align-items: center; gap: 6px; }
 .game-card-foot .meta svg { width: 15px; height: 15px; flex: none; color: var(--muted-2); }
 .game-card-foot {
   margin-top: auto; padding-top: 12px; display: flex; align-items: center; justify-content: space-between;
   gap: 10px; border-top: 1px solid rgba(255, 255, 255, 0.07);
 }
-.game-card-foot .meta { font-size: var(--fs-xs); color: var(--muted-2); }
+.game-card-foot .meta { font-size: var(--fs-xs); color: color-mix(in srgb, var(--theme-muted) 78%, var(--theme-bg) 22%); }
 .game-card-cta {
   display: inline-flex; align-items: center; gap: 7px; font-size: 0.86rem; font-weight: 700; color: var(--accent);
 }
 .game-card-cta svg { width: 16px; height: 16px; transition: transform var(--dur-fast) var(--ease); }
 .game-card:hover .game-card-cta svg { transform: translateX(-4px); }
 
-.game-card.mafia { --accent: #f3b455; --accent-2: #f06a5b; --accent-soft: var(--amber-soft); }
-.game-card.spy { --accent: #54d6e8; --accent-2: #9b87f5; --accent-soft: var(--cyan-soft); }
-.game-card.pantomime { --accent: #48d99a; --accent-2: #f3b455; --accent-soft: var(--green-soft); }
+.game-card[data-theme="mafia"] .art-emblem { color: var(--theme-accent); border-color: color-mix(in srgb, var(--theme-accent) 48%, transparent); box-shadow: 0 30px 50px -28px rgba(0,0,0,.95), 0 0 48px -14px var(--theme-primary), inset 0 1px 0 rgba(255,255,255,.24); }
+.game-card[data-theme="spy"] .art-emblem { color: var(--theme-primary); border-color: color-mix(in srgb, var(--theme-primary) 46%, transparent); }
+.game-card[data-theme="pantomime"] .art-emblem { color: var(--theme-accent); border-color: color-mix(in srgb, var(--theme-accent) 46%, transparent); }
+.game-card[data-theme="mafia"] .art-slab b,
+.game-card[data-theme="pantomime"] .art-slab b { color: var(--theme-accent); }
+.game-card[data-theme="spy"] .art-slab b { color: var(--theme-primary); }
 
 /* ---------------------------------------------------------------- sections */
 .section { margin-top: clamp(36px, 6vw, 72px); }
@@ -518,7 +553,7 @@ dialog.sheet::backdrop { background: rgba(3, 6, 12, 0.68); backdrop-filter: blur
 }
 .toast {
   padding: 10px 18px; border-radius: var(--r-pill);
-  background: rgba(10, 17, 30, 0.95); border: 1px solid var(--border-strong);
+  background: color-mix(in srgb, var(--theme-surface, #0a112b) 92%, transparent); border: 1px solid var(--border-strong);
   color: var(--text); font-size: 0.85rem; box-shadow: var(--elev-pop);
   opacity: 0; transform: translateY(8px); transition: all var(--dur) var(--ease);
 }

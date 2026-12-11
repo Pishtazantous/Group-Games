@@ -1,0 +1,204 @@
+/* ============================================================================
+   DOURHAMI — genre theme tokens.
+   One shared foundation, three independent game identities. Every game page
+   (and every hub game card) opts into a data-theme; shared components read
+   the semantic --theme-* aliases below, so no full stylesheet is duplicated.
+   ============================================================================ */
+
+/* The platform/hub itself: neutral, premium, dark. */
+:root,
+[data-theme="platform"] {
+  --theme-name: platform;
+  --theme-bg: #070b14;
+  --theme-bg-2: #0a1020;
+  --theme-surface: #0f1727;
+  --theme-surface-2: #142034;
+  --theme-elevated: #1b2a44;
+  --theme-primary: #54d6e8;
+  --theme-primary-ink: #05222a;
+  --theme-secondary: #9b87f5;
+  --theme-accent: #f3b455;
+  --theme-accent-ink: #241604;
+  --theme-tertiary: #48d99a;
+  --theme-danger: #f06a5b;
+  --theme-text: #edf3ff;
+  --theme-muted: #93a4bd;
+  --theme-border: rgba(158, 190, 232, 0.16);
+  --theme-border-strong: rgba(158, 190, 232, 0.28);
+  --theme-glow-1: rgba(84, 214, 232, 0.17);
+  --theme-glow-2: rgba(155, 135, 245, 0.14);
+  --theme-on-dark: #edf3ff;
+  --theme-grid-line: rgba(158, 190, 232, 0.055);
+}
+
+/* ---------------------------------------------------------------- MAFIA */
+/* Noir, cinematic, role-playing; burgundy surfaces, crimson action, gold detail. */
+[data-theme="mafia"] {
+  --theme-name: mafia;
+  --theme-bg: #100d16;
+  --theme-bg-2: #0b0911;
+  --theme-surface: #211924;
+  --theme-surface-2: #2c2029;
+  --theme-elevated: #352832;
+  --theme-primary: #c83b4b;
+  --theme-primary-ink: #fff5ee;
+  --theme-secondary: #791f32;
+  --theme-accent: #d6ad67;
+  --theme-accent-ink: #241a09;
+  --theme-tertiary: #a8894f;
+  --theme-danger: #e05a5f;
+  --theme-text: #f7f1ec;
+  --theme-muted: #b9aab0;
+  --theme-border: #493640;
+  --theme-border-strong: #614a55;
+  --theme-glow-1: rgba(200, 59, 75, 0.22);
+  --theme-glow-2: rgba(214, 173, 103, 0.1);
+  --theme-glow-night: rgba(115, 60, 120, 0.28);
+  --theme-on-dark: #f7f1ec;
+  --theme-grid-line: rgba(214, 173, 103, 0.05);
+  --theme-paper: #efe4d2;
+  --theme-paper-ink: #211914;
+
+  /* --- aliases consumed by shared platform components + the Mafia theme --- */
+  --bg: var(--theme-bg); --bg-2: var(--theme-bg-2);
+  --surface: var(--theme-surface); --surface-2: var(--theme-surface-2);
+  --surface-3: var(--theme-elevated); --surface-4: color-mix(in srgb, var(--theme-elevated) 70%, var(--theme-accent) 8%);
+  --glass: color-mix(in srgb, var(--theme-surface) 72%, transparent);
+  --glass-strong: color-mix(in srgb, var(--theme-surface-2) 88%, transparent);
+  --text: var(--theme-text); --text-2: var(--theme-text);
+  --muted: var(--theme-muted); --muted-2: color-mix(in srgb, var(--theme-muted) 76%, var(--theme-bg) 24%);
+  --border: var(--theme-border); --border-strong: var(--theme-border-strong);
+  --cyan: var(--theme-accent); --cyan-2: var(--theme-accent); --cyan-ink: var(--theme-accent-ink);
+  --cyan-soft: var(--theme-accent-soft);
+  --violet: var(--theme-secondary); --violet-soft: color-mix(in srgb, var(--theme-secondary) 24%, transparent);
+  --amber: var(--theme-accent); --amber-ink: var(--theme-accent-ink); --amber-soft: var(--theme-accent-soft);
+  --red: var(--theme-danger); --red-soft: color-mix(in srgb, var(--theme-danger) 15%, transparent);
+  --green: var(--theme-tertiary); --green-soft: color-mix(in srgb, var(--theme-tertiary) 15%, transparent);
+  --ink: var(--theme-bg); --paper: var(--theme-paper); --paper-ink: var(--theme-paper-ink);
+  --amber-line: var(--theme-accent-line); --danger: var(--theme-danger);
+  --sage: var(--theme-tertiary); --steel: var(--theme-accent);
+  --glow-cyan: 0 0 44px -14px var(--theme-accent-line);
+  --glow-amber: 0 0 44px -14px var(--theme-accent-line);
+
+}
+
+/* ---------------------------------------------------------------- SPY */
+/* Intelligence thriller: navy intelligence dashboard, cyan interaction, amber findings. */
+[data-theme="spy"] {
+  --theme-name: spy;
+  --theme-bg: #0b1521;
+  --theme-bg-2: #08111a;
+  --theme-surface: #132437;
+  --theme-surface-2: #1b3045;
+  --theme-elevated: #223a52;
+  --theme-primary: #25b7c5;
+  --theme-primary-ink: #03222a;
+  --theme-secondary: #1b5265;
+  --theme-accent: #f2a541;
+  --theme-accent-ink: #241504;
+  --theme-tertiary: #7fe3d4;
+  --theme-danger: #f06a5b;
+  --theme-text: #f1f6fa;
+  --theme-muted: #a9bbc8;
+  --theme-border: #30465a;
+  --theme-border-strong: #43617a;
+  --theme-glow-1: rgba(37, 183, 197, 0.18);
+  --theme-glow-2: rgba(242, 165, 65, 0.09);
+  --theme-on-dark: #f1f6fa;
+  --theme-grid-line: rgba(74, 141, 171, 0.09);
+  --theme-paper: #e9f0f5;
+  --theme-paper-ink: #12232f;
+
+  /* --- aliases consumed by shared platform components + the Spy theme --- */
+  --bg: var(--theme-bg); --bg-2: var(--theme-bg-2);
+  --surface: var(--theme-surface); --surface-2: var(--theme-surface-2);
+  --surface-3: var(--theme-elevated); --surface-4: color-mix(in srgb, var(--theme-elevated) 72%, var(--theme-primary) 10%);
+  --glass: color-mix(in srgb, var(--theme-surface) 70%, transparent);
+  --glass-strong: color-mix(in srgb, var(--theme-surface-2) 88%, transparent);
+  --text: var(--theme-text); --text-2: var(--theme-text);
+  --muted: var(--theme-muted); --muted-2: color-mix(in srgb, var(--theme-muted) 76%, var(--theme-bg) 24%);
+  --border: var(--theme-border); --border-strong: var(--theme-border-strong);
+  --cyan: var(--theme-primary); --cyan-2: var(--theme-secondary); --cyan-ink: var(--theme-primary-ink);
+  --cyan-soft: var(--theme-primary-soft);
+  --violet: var(--theme-primary); --violet-soft: var(--theme-primary-soft);
+  --amber: var(--theme-accent); --amber-ink: var(--theme-accent-ink); --amber-soft: var(--theme-accent-soft);
+  --red: var(--theme-danger); --red-soft: color-mix(in srgb, var(--theme-danger) 15%, transparent);
+  --green: var(--theme-tertiary); --green-soft: color-mix(in srgb, var(--theme-tertiary) 15%, transparent);
+  --ink: var(--theme-bg); --paper: var(--theme-paper); --paper-ink: var(--theme-paper-ink);
+  --paper-muted: color-mix(in srgb, var(--theme-paper-ink) 55%, var(--theme-paper) 45%);
+  --stamp: var(--theme-danger); --teal: var(--theme-primary); --line: var(--theme-primary-line);
+  --glow-cyan: 0 0 44px -14px var(--theme-primary-line);
+
+}
+
+/* ---------------------------------------------------------------- PANTOMIME */
+/* Stage/party: indigo-violet world, coral energy, yellow spotlights, turquoise success. */
+[data-theme="pantomime"] {
+  --theme-name: pantomime;
+  --theme-bg: #15142b;
+  --theme-bg-2: #100f22;
+  --theme-surface: #242044;
+  --theme-surface-2: #322b5a;
+  --theme-elevated: #3e3569;
+  --theme-primary: #8c69e8;
+  --theme-primary-ink: #1c1230;
+  --theme-secondary: #ff6f7d;
+  --theme-accent: #ffb84d;
+  --theme-accent-ink: #2a1802;
+  --theme-tertiary: #39c9b4;
+  --theme-danger: #ff6f7d;
+  --theme-text: #fff9f2;
+  --theme-muted: #cbc4e0;
+  --theme-border: #454064;
+  --theme-border-strong: #605a85;
+  --theme-glow-1: rgba(140, 105, 232, 0.24);
+  --theme-glow-2: rgba(255, 111, 125, 0.14);
+  --theme-glow-3: rgba(255, 184, 77, 0.12);
+  --theme-on-dark: #fff9f2;
+  --theme-grid-line: rgba(203, 196, 224, 0.05);
+
+  /* --- aliases consumed by shared platform components in Pantomime --- */
+  --bg: var(--theme-bg); --bg-2: var(--theme-bg-2);
+  --surface: var(--theme-surface); --surface-2: var(--theme-surface-2);
+  --surface-3: var(--theme-elevated); --surface-4: color-mix(in srgb, var(--theme-elevated) 74%, var(--theme-primary) 12%);
+  --glass: color-mix(in srgb, var(--theme-surface) 68%, transparent);
+  --glass-strong: color-mix(in srgb, var(--theme-surface-2) 88%, transparent);
+  --text: var(--theme-text); --text-2: var(--theme-text);
+  --muted: var(--theme-muted); --muted-2: color-mix(in srgb, var(--theme-muted) 76%, var(--theme-bg) 24%);
+  --border: var(--theme-border); --border-strong: var(--theme-border-strong);
+  --cyan: var(--theme-primary); --cyan-2: var(--theme-secondary); --cyan-ink: var(--theme-primary-ink);
+  --cyan-soft: var(--theme-primary-soft);
+  --violet: var(--theme-primary); --violet-soft: var(--theme-primary-soft);
+  --amber: var(--theme-accent); --amber-ink: var(--theme-accent-ink); --amber-soft: var(--theme-accent-soft);
+  --red: var(--theme-danger); --red-soft: color-mix(in srgb, var(--theme-danger) 15%, transparent);
+  --green: var(--theme-tertiary); --green-soft: color-mix(in srgb, var(--theme-tertiary) 16%, transparent);
+  --glow-cyan: 0 0 44px -14px var(--theme-primary-line);
+  --glow-amber: 0 0 44px -14px var(--theme-accent-line);
+
+}
+
+/* Accessible predefined team accents (Pantomime). */
+:root {
+  --team-1: #8c69e8;
+  --team-2: #ffb84d;
+  --team-3: #39c9b4;
+  --team-4: #ff8d98;
+}
+
+/* Semantic helper tokens for themed components. */
+[data-theme] {
+  --theme-gradient: linear-gradient(160deg, var(--theme-surface-2), var(--theme-surface) 55%, var(--theme-bg) 100%);
+  --theme-gradient-strong: linear-gradient(150deg, var(--theme-elevated), var(--theme-surface) 48%, var(--theme-bg) 100%);
+  --theme-primary-soft: color-mix(in srgb, var(--theme-primary) 16%, transparent);
+  --theme-accent-soft: color-mix(in srgb, var(--theme-accent) 16%, transparent);
+  --theme-secondary-soft: color-mix(in srgb, var(--theme-tertiary, var(--theme-secondary)) 16%, transparent);
+  --theme-primary-line: color-mix(in srgb, var(--theme-primary) 42%, transparent);
+  --theme-accent-line: color-mix(in srgb, var(--theme-accent) 42%, transparent);
+  --theme-border-soft: color-mix(in srgb, var(--theme-border) 70%, transparent);
+  --theme-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset,
+    0 30px 60px -34px rgba(0, 0, 0, 0.95), 0 2px 6px rgba(0, 0, 0, 0.35);
+  --theme-shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.08) inset,
+    0 44px 84px -38px rgba(0, 0, 0, 0.98);
+  --theme-glow: 0 0 44px -14px var(--theme-primary-line);
+  --theme-focus: var(--theme-accent);
+}

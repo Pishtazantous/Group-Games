@@ -1,206 +1,392 @@
 /* ============================================================================
-   MAFIA — presentation layer v2
-   Loaded after the game's own stylesheet. It only changes tokens and visual
-   surfaces: the engine, screens, state and behaviour remain untouched.
+   MAFIA — genre theme layer: noir, cinematic, role-playing, suspense.
+   Shared tokens live in css/themes.css; this file only paints surfaces.
+   The game engine, screens and state stay untouched.
    ============================================================================ */
 :root {
-  --ink: #070b14;
-  --surface: #0f1727;
-  --surface-2: #142034;
-  --surface-3: #1b2a44;
-  --text: #edf3ff;
-  --muted: #93a4bd;
-  --amber: #f3b455;
-  --amber-soft: rgba(243, 180, 85, 0.14);
-  --amber-line: rgba(243, 180, 85, 0.3);
-  --danger: #f06a5b;
-  --sage: #48d99a;
-  --steel: #54d6e8;
-  --paper: #f2ead9;
-  --paper-ink: #1b160e;
   --radius: 20px;
   --font: "Vazirmatn", "Vazir", "IRANSansX", "IRANSans", "Segoe UI", Tahoma, Arial, sans-serif;
   --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
 }
 
+/* ---------------------------------------------------------------- ambient set */
 body {
-  background-color: var(--ink);
+  background-color: var(--theme-bg);
   background-image:
-    radial-gradient(100% 62% at 88% -8%, rgba(243, 180, 85, 0.16), transparent 62%),
-    radial-gradient(85% 60% at 6% 104%, rgba(240, 106, 91, 0.12), transparent 64%),
-    linear-gradient(180deg, #070b14 0%, #0a0f1c 52%, #060a12 100%);
+    radial-gradient(75% 55% at 82% -6%, rgba(200, 59, 75, 0.2), transparent 60%),
+    radial-gradient(65% 55% at 8% 104%, rgba(121, 31, 50, 0.28), transparent 66%),
+    radial-gradient(45% 40% at 50% 30%, rgba(214, 173, 103, 0.05), transparent 70%),
+    linear-gradient(180deg, #130f19 0%, #100d16 46%, #0b0911 100%);
   background-attachment: fixed;
+  color: var(--theme-text);
   font-family: var(--font);
+  transition: background-color 600ms var(--ease);
+}
+body::before {
+  content: "";
+  position: fixed; inset-inline: 0; bottom: 0; height: 38vh; z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='none'%3E%3Cpath fill='%230a0710' fill-opacity='.85' d='M0 300V208h58v-36h44v36h34v-72h50v72h40v-28h52v28h44v-96h38v-34h44v34h32v96h52v-48h48v48h38v-64h58v64h46v-26h42v26h36v-84h50v84h44v-42h50v42h38v-58h56v58h46v-30h40v30h42v-70h48v70h52v-40h44v40h42v-56h50v56h38v-28h46v28h40v58z'/%3E%3Cg fill='%23d6ad67' fill-opacity='.28'%3E%3Crect x='96' y='150' width='5' height='8'/%3E%3Crect x='118' y='166' width='5' height='8'/%3E%3Crect x='214' y='132' width='5' height='8'/%3E%3Crect x='238' y='158' width='5' height='8'/%3E%3Crect x='338' y='144' width='5' height='8'/%3E%3Crect x='362' y='122' width='5' height='8'/%3E%3Crect x='470' y='152' width='5' height='8'/%3E%3Crect x='494' y='170' width='5' height='8'/%3E%3Crect x='612' y='136' width='5' height='8'/%3E%3Crect x='636' y='160' width='5' height='8'/%3E%3Crect x='738' y='148' width='5' height='8'/%3E%3Crect x='762' y='126' width='5' height='8'/%3E%3Crect x='868' y='156' width='5' height='8'/%3E%3Crect x='892' y='174' width='5' height='8'/%3E%3Crect x='1004' y='140' width='5' height='8'/%3E%3Crect x='1028' y='162' width='5' height='8'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  opacity: 0.5;
+  pointer-events: none;
+}
+body::after {
+  content: "";
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(120% 90% at 50% 50%, transparent 42%, rgba(0, 0, 0, 0.5) 100%),
+    radial-gradient(55% 40% at 50% -10%, rgba(214, 173, 103, 0.08), transparent 70%);
+  transition: opacity 600ms var(--ease);
+}
+body > * { position: relative; z-index: 1; }
+body > .grain { z-index: 2; }
+
+/* Night / day / dawn atmospheres share one layout, different light. */
+body[data-scene="night"] {
+  background-image:
+    radial-gradient(70% 52% at 78% -8%, rgba(137, 88, 168, 0.24), transparent 62%),
+    radial-gradient(60% 50% at 10% 100%, rgba(91, 28, 66, 0.3), transparent 68%),
+    radial-gradient(38% 30% at 72% 8%, rgba(247, 241, 236, 0.07), transparent 72%),
+    linear-gradient(180deg, #0f0b19 0%, #0c0914 52%, #08060f 100%);
+}
+body[data-scene="night"]::after {
+  background:
+    radial-gradient(120% 90% at 50% 50%, transparent 38%, rgba(0, 0, 0, 0.58) 100%),
+    radial-gradient(48% 32% at 74% 2%, rgba(226, 213, 240, 0.1), transparent 70%);
+}
+body[data-scene="day"] {
+  background-image:
+    radial-gradient(70% 55% at 82% -6%, rgba(214, 173, 103, 0.16), transparent 60%),
+    radial-gradient(60% 50% at 8% 104%, rgba(121, 31, 50, 0.22), transparent 68%),
+    linear-gradient(180deg, #1c161d 0%, #171219 48%, #100d12 100%);
+}
+body[data-scene="day"]::before { opacity: 0.28; }
+body[data-scene="dawn"] {
+  background-image:
+    radial-gradient(70% 55% at 78% -6%, rgba(224, 156, 120, 0.2), transparent 62%),
+    radial-gradient(60% 50% at 10% 100%, rgba(121, 31, 50, 0.26), transparent 68%),
+    linear-gradient(180deg, #19111a 0%, #130f17 50%, #0c0910 100%);
+}
+body[data-scene="vote"] {
+  background-image:
+    radial-gradient(70% 55% at 80% -6%, rgba(200, 59, 75, 0.2), transparent 62%),
+    radial-gradient(55% 45% at 10% 100%, rgba(121, 31, 50, 0.24), transparent 70%),
+    linear-gradient(180deg, #150f16 0%, #100c14 52%, #0b0810 100%);
 }
 
-body::before { display: none; }
-.grain { opacity: 0.03; }
+.grain { opacity: 0.035; }
+.screen { animation: rise 420ms var(--ease) both; }
 
 /* ---------------------------------------------------------------- chrome */
 .topbar {
-  background: rgba(7, 11, 20, 0.74);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  border-bottom: 1px solid rgba(158, 190, 232, 0.14);
+  background: color-mix(in srgb, var(--theme-bg) 78%, transparent);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  border-bottom: 1px solid color-mix(in srgb, var(--theme-accent) 22%, transparent);
+  box-shadow: 0 18px 40px -34px rgba(0, 0, 0, 0.95);
 }
-.brand svg { color: var(--amber); filter: drop-shadow(0 0 10px rgba(243, 180, 85, 0.5)); }
-.brand b { font-weight: 800; }
-.brand span { border-color: rgba(158, 190, 232, 0.2); }
-.icon-btn, .text-btn { border-radius: 999px; }
-.icon-btn:hover, .text-btn:hover { background: rgba(255, 255, 255, 0.06); }
+.brand b { color: var(--theme-text); font-weight: 800; }
+.brand svg { color: var(--theme-accent); filter: drop-shadow(0 0 12px rgba(214, 173, 103, 0.45)); }
+.brand span { color: var(--theme-muted); border-color: color-mix(in srgb, var(--theme-accent) 24%, transparent); }
+.icon-btn, .text-btn { border-radius: 999px; color: var(--theme-muted); }
+.icon-btn:hover, .text-btn:hover { background: color-mix(in srgb, var(--theme-accent) 10%, transparent); color: var(--theme-text); }
+:focus-visible { outline: 2px solid var(--theme-accent); outline-offset: 3px; }
+::selection { background: var(--theme-primary); color: var(--theme-primary-ink); }
 
-main { width: min(100% - 32px, 780px); }
-:focus-visible { outline-color: var(--amber); }
+h1, h2 { font-weight: 800; }
+.kicker { color: var(--theme-accent); }
+.lede, .hint, .tiny { color: var(--theme-muted); }
+a { color: var(--theme-accent); }
 
-/* ---------------------------------------------------------------- type */
-h1 { font-weight: 800; }
-.kicker { color: var(--amber); font-weight: 700; letter-spacing: 0; }
-.lede { color: var(--muted); }
-.hint, .tiny { color: var(--muted); }
-
-/* ---------------------------------------------------------------- surfaces */
+/* ---------------------------------------------------------------- panels */
 .panel {
   position: relative;
-  background: linear-gradient(160deg, rgba(27, 42, 68, 0.6), rgba(15, 23, 39, 0.92));
-  border: 1px solid rgba(158, 190, 232, 0.14);
+  background: linear-gradient(160deg,
+    color-mix(in srgb, var(--theme-surface-2) 88%, var(--theme-primary) 6%),
+    color-mix(in srgb, var(--theme-surface) 94%, var(--theme-bg) 6%) 62%,
+    var(--theme-bg));
+  border: 1px solid color-mix(in srgb, var(--theme-border) 85%, var(--theme-accent) 15%);
   border-radius: 22px;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset,
-    0 28px 54px -34px rgba(0, 0, 0, 0.95), 0 2px 6px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.055) inset,
+    0 32px 64px -36px rgba(0, 0, 0, 0.98), 0 2px 8px rgba(0, 0, 0, 0.4);
   overflow: hidden;
 }
 .panel::before {
   content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(120deg, rgba(255, 255, 255, 0.07), transparent 36%);
-  mix-blend-mode: screen;
-  opacity: 0.55;
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, 0.05), transparent 34%),
+    radial-gradient(80% 60% at 88% -10%, color-mix(in srgb, var(--theme-primary) 14%, transparent), transparent 68%);
+  mix-blend-mode: screen; opacity: 0.8;
+}
+.panel::after {
+  content: ""; position: absolute; inset-inline: 18px; top: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--theme-accent) 45%, transparent), transparent);
 }
 .panel > * { position: relative; z-index: 1; }
-.divider { background: rgba(158, 190, 232, 0.12); }
+.divider { background: color-mix(in srgb, var(--theme-accent) 18%, transparent); }
 
 /* ---------------------------------------------------------------- buttons */
 .btn {
   border-radius: 999px;
-  border-color: rgba(158, 190, 232, 0.2);
-  background: linear-gradient(180deg, var(--surface-3), var(--surface-2));
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 10px 24px -18px rgba(0, 0, 0, 0.9);
+  border: 1px solid color-mix(in srgb, var(--theme-border) 80%, var(--theme-accent) 20%);
+  background: linear-gradient(180deg, var(--theme-elevated), var(--theme-surface));
+  color: var(--theme-text);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 12px 26px -20px rgba(0, 0, 0, 0.95);
   transition: transform 140ms var(--ease), filter 140ms var(--ease), box-shadow 140ms var(--ease);
 }
-.btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
-.btn:active { transform: translateY(1px) scale(0.996); }
+.btn:hover { filter: brightness(1.09); transform: translateY(-1px); }
+.btn:active { transform: translateY(1px) scale(0.995); }
 .btn-primary {
-  background: linear-gradient(180deg, #ffd084, var(--amber));
-  color: #241604;
-  border-color: rgba(255, 255, 255, 0.24);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.45) inset, 0 12px 30px -12px rgba(243, 180, 85, 0.6);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--theme-primary) 76%, white), var(--theme-primary) 62%, var(--theme-secondary));
+  color: var(--theme-primary-ink);
+  border-color: color-mix(in srgb, var(--theme-primary) 55%, white 10%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset,
+    0 14px 34px -14px color-mix(in srgb, var(--theme-primary) 65%, transparent);
 }
-.btn-primary:hover { background: linear-gradient(180deg, #ffdb9d, #f7bf68); }
-.btn-ghost { background: rgba(255, 255, 255, 0.03); border-color: rgba(158, 190, 232, 0.18); }
+.btn-ghost {
+  background: color-mix(in srgb, var(--theme-accent) 6%, transparent);
+  border-color: color-mix(in srgb, var(--theme-accent) 30%, transparent);
+  color: var(--theme-accent);
+}
+.btn-ghost:hover { background: color-mix(in srgb, var(--theme-accent) 12%, transparent); }
 .btn-danger {
-  background: linear-gradient(180deg, #ff8b7c, var(--danger));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--theme-danger) 78%, white), var(--theme-danger));
   color: #210706;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 12px 30px -14px rgba(240, 106, 91, 0.55);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.3) inset, 0 12px 30px -14px rgba(200, 59, 75, 0.6);
 }
-.btn[disabled] { background: rgba(120, 140, 170, 0.12); color: #5c6b83; box-shadow: none; }
+.btn[disabled] { background: color-mix(in srgb, var(--theme-muted) 12%, transparent); color: color-mix(in srgb, var(--theme-muted) 60%, var(--theme-bg)); box-shadow: none; }
 
 /* ---------------------------------------------------------------- inputs */
 .input {
-  background: rgba(7, 11, 20, 0.55);
-  border-color: rgba(158, 190, 232, 0.16);
+  background: color-mix(in srgb, var(--theme-bg) 72%, transparent);
+  border: 1px solid color-mix(in srgb, var(--theme-border) 88%, transparent);
   border-radius: 14px;
   min-height: 50px;
+  color: var(--theme-text);
 }
-.input:focus { border-color: var(--amber); background: rgba(10, 16, 28, 0.8); }
+.input::placeholder { color: color-mix(in srgb, var(--theme-muted) 66%, var(--theme-bg)); }
+.input:focus { border-color: var(--theme-accent); background: color-mix(in srgb, var(--theme-bg) 88%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme-accent) 18%, transparent); }
 .stepper button {
   border-radius: 14px;
-  border-color: rgba(158, 190, 232, 0.2);
-  background: rgba(255, 255, 255, 0.03);
+  background: color-mix(in srgb, var(--theme-bg) 55%, transparent);
+  border-color: color-mix(in srgb, var(--theme-border) 85%, transparent);
 }
-.stepper button:hover { border-color: var(--amber-line); background: rgba(255, 255, 255, 0.06); }
-.segmented { background: rgba(7, 11, 20, 0.5); border: 1px solid rgba(158, 190, 232, 0.14); border-radius: 16px; }
-.segmented span { border-radius: 12px; }
-.segmented input:checked + span { background: var(--amber); color: #241604; box-shadow: var(--glow-amber, 0 0 30px -12px rgba(243, 180, 85, 0.6)); }
-.names .input { min-height: 50px; }
+.stepper button:hover { border-color: color-mix(in srgb, var(--theme-accent) 55%, transparent); background: color-mix(in srgb, var(--theme-accent) 8%, transparent); }
+.stepper output { color: var(--theme-text); }
+.segmented { background: color-mix(in srgb, var(--theme-bg) 62%, transparent); border: 1px solid var(--theme-border); border-radius: 16px; }
+.segmented span { border-radius: 12px; color: var(--theme-muted); }
+.segmented input:checked + span {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--theme-accent) 72%, white), var(--theme-accent));
+  color: var(--theme-accent-ink);
+  box-shadow: 0 8px 22px -12px rgba(214, 173, 103, 0.6);
+}
+.name-row .index { color: var(--theme-accent); border-color: color-mix(in srgb, var(--theme-accent) 30%, transparent); background: color-mix(in srgb, var(--theme-accent) 8%, transparent); }
 
-/* ---------------------------------------------------------------- chips, avatars */
-.chip { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(158, 190, 232, 0.16); border-radius: 999px; }
-.chip.mafia { background: var(--amber-soft); color: #ffc670; border-color: rgba(243, 180, 85, 0.3); }
-.chip.doctor { color: #9fe8c2; background: rgba(72, 217, 154, 0.12); border-color: rgba(72, 217, 154, 0.26); }
-.chip.detective { color: #9adfee; background: rgba(84, 214, 232, 0.12); border-color: rgba(84, 214, 232, 0.26); }
-.chip.villager { color: #c6d3e8; }
+/* ---------------------------------------------------------------- chips + roles */
+.chip { background: color-mix(in srgb, var(--theme-bg) 45%, transparent); border: 1px solid color-mix(in srgb, var(--theme-border) 90%, transparent); color: var(--theme-text); border-radius: 999px; }
+.chip.plain { color: var(--theme-muted); }
+.chip.mafia { color: #ff9e9e; background: rgba(200, 59, 75, 0.16); border-color: rgba(200, 59, 75, 0.4); }
+.chip.mafia i { background: #e05a5f; }
+.chip.doctor { color: #b9d9ae; background: rgba(97, 148, 84, 0.16); border-color: rgba(140, 190, 124, 0.32); }
+.chip.doctor i { background: #9ccb9a; }
+.chip.detective { color: #a9cbe2; background: rgba(62, 96, 125, 0.2); border-color: rgba(120, 160, 190, 0.35); }
+.chip.detective i { background: #9ac3dd; }
+.chip.villager { color: #e3cfa9; background: rgba(214, 173, 103, 0.12); border-color: rgba(214, 173, 103, 0.28); }
+.chip.villager i { background: #d6ad67; }
+.role-tag.mafia { color: #ff9e9e; }
+.role-tag.doctor { color: #b9d9ae; }
+.role-tag.detective { color: #a9cbe2; }
+.role-tag.villager { color: #e3cfa9; }
 .avatar {
-  background: linear-gradient(150deg, var(--surface-3), var(--surface));
-  border: 1px solid rgba(158, 190, 232, 0.18);
-  color: var(--amber);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset;
+  background: linear-gradient(150deg, var(--theme-elevated), var(--theme-surface));
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 32%, transparent);
+  color: var(--theme-accent);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 14px 30px -22px rgba(0, 0, 0, 0.95);
 }
+
+/* ---------------------------------------------------------------- status / targets / vote */
+.status {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--theme-surface) 75%, transparent), color-mix(in srgb, var(--theme-bg) 92%, transparent));
+  border: 1px solid color-mix(in srgb, var(--theme-border) 82%, transparent);
+  border-radius: 16px;
+}
+.status .phase { color: var(--theme-accent); }
+.status .phase::before { background: var(--theme-primary); box-shadow: 0 0 12px rgba(200, 59, 75, 0.8); }
+.status .alive { color: var(--theme-muted); }
 .target {
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(158, 190, 232, 0.12);
+  background: color-mix(in srgb, var(--theme-bg) 42%, transparent);
+  border: 1px solid color-mix(in srgb, var(--theme-border) 78%, transparent);
   border-radius: 14px;
+  color: var(--theme-text);
   transition: all 140ms var(--ease);
 }
-.target:hover { background: rgba(255, 255, 255, 0.07); border-color: rgba(158, 190, 232, 0.26); transform: translateY(-1px); }
+.target:hover { background: color-mix(in srgb, var(--theme-accent) 7%, transparent); border-color: color-mix(in srgb, var(--theme-accent) 40%, transparent); transform: translateY(-1px); }
 .target.selected, .target[aria-pressed="true"] {
-  border-color: var(--amber);
-  background: var(--amber-soft);
-  box-shadow: 0 0 26px -14px rgba(243, 180, 85, 0.7);
+  border-color: var(--theme-accent);
+  background: color-mix(in srgb, var(--theme-accent) 12%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--theme-accent) 45%, transparent) inset,
+    0 18px 36px -24px rgba(214, 173, 103, 0.5);
 }
-.status .phase::before { box-shadow: 0 0 12px var(--amber); background: var(--amber); }
-.timer { color: var(--text); text-shadow: 0 0 36px rgba(243, 180, 85, 0.25); }
-.bar { background: rgba(255, 255, 255, 0.08); }
-.bar > i { background: linear-gradient(90deg, #d99b4a, var(--amber)); }
+.target.selected .avatar { color: var(--theme-accent-ink); background: var(--theme-accent); }
+.tally-row .bar { background: color-mix(in srgb, var(--theme-bg) 55%, transparent); }
+.tally-row .bar > i { background: linear-gradient(90deg, var(--theme-secondary), var(--theme-primary)); }
+.tally-row.top .bar > i { background: linear-gradient(90deg, var(--theme-accent), #f3d9a3); }
+.tally-row.top .tally-name { color: var(--theme-accent); }
+.tally-row.out { opacity: 0.55; }
+.tally-row.out .bar > i { background: linear-gradient(90deg, #7a2c35, var(--theme-danger)); }
 
-/* ---------------------------------------------------------------- pass / role card */
+/* ---------------------------------------------------------------- timer */
+.timer-wrap { position: relative; }
+.timer { color: var(--theme-accent); font-variant-numeric: tabular-nums; text-shadow: 0 0 44px rgba(214, 173, 103, 0.3); }
+.timer-label { color: var(--theme-muted); }
+.bar { background: color-mix(in srgb, var(--theme-bg) 55%, transparent); }
+.bar > i { background: linear-gradient(90deg, var(--theme-secondary), var(--theme-primary)); box-shadow: 0 0 18px rgba(200, 59, 75, 0.35); }
+.timer.done { color: var(--theme-primary); animation: mafia-pulse 1s ease-in-out infinite; }
+@keyframes mafia-pulse { 50% { opacity: 0.55; } }
+
+/* ---------------------------------------------------------------- role cards */
 .pass {
-  background: linear-gradient(160deg, rgba(27, 42, 68, 0.6), rgba(15, 23, 39, 0.92));
-  border: 1px solid rgba(158, 190, 232, 0.14);
-  box-shadow: 0 28px 54px -36px rgba(0, 0, 0, 0.95);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--theme-surface) 82%, transparent), color-mix(in srgb, var(--theme-bg) 94%, transparent));
+  border: 1px solid color-mix(in srgb, var(--theme-border) 85%, transparent);
+  box-shadow: 0 34px 64px -38px rgba(0, 0, 0, 0.98);
   border-radius: 24px;
+  position: relative;
 }
-.card-stage { perspective: 1400px; }
-.rolecard { filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.55)); }
+.pass::before {
+  content: ""; position: absolute; inset: -40% 10% auto; height: 70%;
+  background: radial-gradient(50% 50% at 50% 0%, color-mix(in srgb, var(--theme-accent) 18%, transparent), transparent 70%);
+  pointer-events: none;
+}
+.card-stage { perspective: 1500px; }
+.rolecard { filter: drop-shadow(0 34px 46px rgba(0, 0, 0, 0.6)); }
 .rolecard .back {
-  background: linear-gradient(160deg, #1e2f4b, #0d1626 70%);
-  border-color: rgba(243, 180, 85, 0.28);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 30px 60px -32px rgba(0, 0, 0, 0.95);
+  background:
+    radial-gradient(70% 60% at 72% 0%, color-mix(in srgb, var(--theme-primary) 18%, transparent), transparent 62%),
+    linear-gradient(160deg, var(--theme-elevated), var(--theme-bg) 74%);
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 34%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 30px 60px -32px rgba(0, 0, 0, 0.98);
 }
-.rolecard .back .seal { border-color: rgba(243, 180, 85, 0.55); background: rgba(243, 180, 85, 0.06); }
+.rolecard .back .seal {
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 60%, transparent);
+  background: color-mix(in srgb, var(--theme-accent) 8%, transparent);
+  color: var(--theme-accent);
+  box-shadow: 0 0 34px -10px rgba(214, 173, 103, 0.35);
+}
+.rolecard .back b { color: var(--theme-text); }
+.rolecard .back span { color: var(--theme-muted); }
+
+/* Four existing roles, four distinct card identities. */
 .rolecard .front {
-  background: linear-gradient(160deg, #fbf5e8, var(--paper));
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 32px 60px -30px rgba(0, 0, 0, 0.9);
+  --rc-ink: var(--theme-text);
+  --rc-muted: var(--theme-muted);
+  --rc-accent: var(--theme-accent);
+  --rc-surface: var(--theme-surface-2);
+  --rc-edge: var(--theme-accent);
+  position: relative;
+  background:
+    radial-gradient(80% 65% at 84% -8%, color-mix(in srgb, var(--rc-accent) 24%, transparent), transparent 62%),
+    linear-gradient(155deg, color-mix(in srgb, var(--rc-surface) 94%, white 4%), var(--theme-bg) 72%);
+  border: 1px solid color-mix(in srgb, var(--rc-edge) 40%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 32px 60px -30px rgba(0, 0, 0, 0.95);
+  color: var(--rc-ink);
 }
-.rc-icon { background: rgba(27, 22, 14, 0.08); }
+.rolecard .front::before {
+  content: ""; position: absolute; inset-inline: 20px; top: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--rc-accent), transparent);
+}
+.rolecard .front::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.028) 0 1px, transparent 1px 9px);
+  opacity: 0.5;
+}
+.rolecard .front > * { position: relative; z-index: 1; }
+.rc-top, .rc-foot { color: color-mix(in srgb, var(--rc-muted) 86%, transparent); }
+.rc-icon { background: color-mix(in srgb, var(--rc-accent) 14%, transparent); color: var(--rc-accent); border: 1px solid color-mix(in srgb, var(--rc-accent) 30%, transparent); }
+.rc-role { color: var(--rc-ink); }
+.rc-desc { color: var(--rc-muted); }
+.rc-desc b { color: var(--rc-ink); }
+.rc-stamp { border: 1px solid color-mix(in srgb, var(--rc-accent) 55%, transparent); color: var(--rc-accent); }
+.rolecard .rc-stamp.mafia,
+.rolecard .rc-stamp.doctor,
+.rolecard .rc-stamp.detective,
+.rolecard .rc-stamp.villager { color: var(--rc-accent); }
+.rolecard .front.role-mafia { }
 
-/* ---------------------------------------------------------------- notices, tally, roster */
-.notice { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(158, 190, 232, 0.12); }
-.notice.danger { background: rgba(240, 106, 91, 0.12); border-color: rgba(240, 106, 91, 0.22); }
-.notice.ok { background: rgba(72, 217, 154, 0.1); border-color: rgba(72, 217, 154, 0.22); }
-.tally-row.top .bar > i { background: linear-gradient(90deg, #d99b4a, var(--amber)); }
-.tally-row.out .bar > i { background: linear-gradient(90deg, #d95c4a, var(--danger)); }
-.roster-row { border-color: rgba(158, 190, 232, 0.1); }
-.end-hero .mark { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(158, 190, 232, 0.16); color: var(--amber); }
+.rolecard.role-mafia .front {
+  --rc-ink: #fff3ef;
+  --rc-muted: #e1c3c2;
+  --rc-accent: #ef6a72;
+  --rc-surface: #3a151d;
+  --rc-edge: #c83b4b;
+  background:
+    radial-gradient(85% 70% at 82% -6%, rgba(200, 59, 75, 0.4), transparent 62%),
+    linear-gradient(150deg, #34141d 0%, #1b0c11 60%, #100d16 100%);
+}
+.rolecard.role-doctor .front {
+  --rc-ink: #eef7e8;
+  --rc-muted: #b9cbb4;
+  --rc-accent: #9ccb9a;
+  --rc-surface: #182a1d;
+  --rc-edge: #5f8a58;
+  background:
+    radial-gradient(85% 70% at 82% -6%, rgba(94, 145, 85, 0.32), transparent 62%),
+    linear-gradient(150deg, #17281c 0%, #101a13 58%, #0b0f0c 100%);
+}
+.rolecard.role-detective .front {
+  --rc-ink: #eaf4fb;
+  --rc-muted: #adc3d2;
+  --rc-accent: #9ac3dd;
+  --rc-surface: #16283a;
+  --rc-edge: #4f7896;
+  background:
+    radial-gradient(85% 70% at 82% -6%, rgba(86, 135, 172, 0.34), transparent 62%),
+    linear-gradient(150deg, #142538 0%, #0e1927 58%, #090e15 100%);
+}
+.rolecard.role-villager .front {
+  --rc-ink: #2a1d12;
+  --rc-muted: #6d5a44;
+  --rc-accent: #9a6c25;
+  --rc-surface: #efe4d2;
+  --rc-edge: #d6ad67;
+  background:
+    radial-gradient(85% 70% at 82% -6%, rgba(214, 173, 103, 0.3), transparent 60%),
+    repeating-linear-gradient(0deg, transparent 0 26px, rgba(90, 66, 35, 0.06) 26px 27px),
+    linear-gradient(150deg, #f4ebda 0%, #e9decb 60%, #ded0b8 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 32px 60px -28px rgba(0, 0, 0, 0.9);
+}
+.rolecard.role-villager .rc-icon { background: rgba(154, 108, 37, 0.12); }
+.rolecard.role-villager .rc-stamp { color: #8a5f24; border-color: rgba(138, 95, 36, 0.45); }
 
-/* ---------------------------------------------------------------- dialogs, toast */
+/* reveal animation */
+.rolecard.open .front { animation: mafia-card-in 420ms var(--ease) both; }
+@keyframes mafia-card-in {
+  0% { opacity: 0; transform: rotateY(-14deg) translateY(8px) scale(0.97); filter: brightness(0.6); }
+  100% { opacity: 1; transform: none; filter: brightness(1); }
+}
+
+/* ---------------------------------------------------------------- notices, end, dialogs */
+.notice { background: color-mix(in srgb, var(--theme-accent) 6%, transparent); border: 1px solid color-mix(in srgb, var(--theme-border) 80%, transparent); color: var(--theme-text); }
+.notice.danger { background: rgba(200, 59, 75, 0.13); border-color: rgba(200, 59, 75, 0.3); }
+.notice.ok { background: rgba(156, 203, 154, 0.1); border-color: rgba(156, 203, 154, 0.26); }
+.end-hero .mark { background: color-mix(in srgb, var(--theme-accent) 8%, transparent); border: 1px solid color-mix(in srgb, var(--theme-accent) 30%, transparent); color: var(--theme-accent); box-shadow: 0 0 40px -14px rgba(214, 173, 103, 0.4); }
+.roster-row { border-color: color-mix(in srgb, var(--theme-border) 60%, transparent); }
+.roster-row.dead { opacity: 0.6; }
+.hero-steps { border-color: color-mix(in srgb, var(--theme-accent) 28%, transparent); background: color-mix(in srgb, var(--theme-accent) 5%, transparent); }
+.hero-steps b { color: var(--theme-text); }
 dialog {
-  background: linear-gradient(165deg, #1b2a44, #0d1626 72%);
-  border: 1px solid rgba(158, 190, 232, 0.24);
-  box-shadow: 0 40px 90px -34px rgba(0, 0, 0, 0.95);
-  color: var(--text);
+  background: linear-gradient(165deg, var(--theme-surface-2), var(--theme-bg) 72%);
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 28%, transparent);
+  box-shadow: 0 44px 96px -34px rgba(0, 0, 0, 0.98);
+  color: var(--theme-text);
   border-radius: 22px;
 }
-dialog::backdrop { background: rgba(3, 6, 12, 0.68); backdrop-filter: blur(3px); }
-#toast span { background: rgba(10, 17, 30, 0.96); color: var(--text); border: 1px solid rgba(158, 190, 232, 0.22); }
+dialog::backdrop { background: rgba(5, 3, 8, 0.72); backdrop-filter: blur(4px); }
+#toast span { background: color-mix(in srgb, var(--theme-surface) 94%, transparent); color: var(--theme-text); border: 1px solid var(--theme-border-strong); }
 
-/* ---------------------------------------------------------------- home hero tweaks */
-.setup-grid { align-items: start; }
-.hero-steps { border-color: rgba(243, 180, 85, 0.24); }
-.hero-steps b { color: var(--text); }
-
-/* ---------------------------------------------------------------- scrollbar */
-* { scrollbar-color: rgba(158, 190, 232, 0.3) transparent; scrollbar-width: thin; }
+/* ---------------------------------------------------------------- scrollbar + motion */
+* { scrollbar-color: color-mix(in srgb, var(--theme-accent) 34%, transparent) transparent; scrollbar-width: thin; }
 
 @media (max-width: 720px) {
   .panel { border-radius: 20px; }
@@ -208,4 +394,6 @@ dialog::backdrop { background: rgba(3, 6, 12, 0.68); backdrop-filter: blur(3px);
 }
 @media (prefers-reduced-motion: reduce) {
   .btn, .target { transition-duration: 0.001ms; }
+  .timer.done, .screen { animation: none; }
+  .rolecard.open .front { animation: none; }
 }

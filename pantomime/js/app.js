@@ -18,7 +18,8 @@ const state = {
   errors: [],
   timerRemainingMs: 0,
   timerTotalMs: 0,
-  busy: false
+  busy: false,
+  feedback: null
 };
 
 let lastScreen = null;
@@ -248,11 +249,13 @@ const actions = {
     const result = recordCorrect(state.game);
     if (!result.ok) { state.busy = false; return; }
     announce(`یک امتیاز برای ${state.game.config.teams[currentTurn(state.game).teamIndex].name}`);
+    state.feedback = 'correct';
     render();
     window.setTimeout(() => {
       state.busy = false;
+      state.feedback = null;
       if (state.screen === 'active') render();
-    }, 180);
+    }, 240);
   },
   'turn:skip': () => {
     if (!state.game || state.screen !== 'active' || state.busy) return;
@@ -264,11 +267,13 @@ const actions = {
       render();
       return;
     }
+    state.feedback = 'skip';
     render();
     window.setTimeout(() => {
       state.busy = false;
+      state.feedback = null;
       if (state.screen === 'active') render();
-    }, 160);
+    }, 200);
   },
   'turn:end': () => endTurn(),
   'turn:next': () => {

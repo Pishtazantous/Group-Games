@@ -6,11 +6,14 @@ const VIEW = document.getElementById('view');
 const INSTALL_BTN = document.getElementById('installBtn');
 const TOAST = document.getElementById('toast');
 
-const APP_VERSION = '2.0.0';
+const APP_VERSION = '2.1.0';
 const SETTINGS_KEY = 'dourhami.settings.v1';
 const DEFAULT_SETTINGS = { sound: true };
 
 const ICONS = {
+  skyline: '<svg class="art-backdrop" viewBox="0 0 400 220" fill="none" aria-hidden="true"><defs><linearGradient id="moonG" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F7F1EC" stop-opacity=".9"/><stop offset="1" stop-color="#D6AD67" stop-opacity=".25"/></linearGradient></defs><circle cx="318" cy="54" r="30" fill="url(#moonG)" opacity=".5"/><circle cx="318" cy="54" r="44" stroke="#D6AD67" stroke-opacity=".18"/><g fill="#100D16" opacity=".92"><path d="M0 220V132h28v-22h20v22h18v-40h14v-18h16v18h14v40h22v-28h20v28h26v-54h16v-20h14v20h18v54h24v-34h22v34h20v-16h16v16h20v88z"/></g><g fill="#D6AD67" opacity=".5"><rect x="34" y="150" width="8" height="10"/><rect x="52" y="166" width="8" height="10"/><rect x="132" y="146" width="8" height="10"/><rect x="150" y="170" width="8" height="10"/><rect x="236" y="146" width="8" height="10"/><rect x="254" y="162" width="8" height="10"/><rect x="322" y="152" width="8" height="10"/><rect x="342" y="168" width="8" height="10"/><rect x="364" y="146" width="8" height="10"/></g><path d="M0 220h400" stroke="#D6AD67" stroke-opacity=".4"/></svg>',
+  radar: '<svg class="art-backdrop" viewBox="0 0 400 220" fill="none" aria-hidden="true"><g stroke="#25B7C5" stroke-opacity=".3"><circle cx="200" cy="110" r="38"/><circle cx="200" cy="110" r="72"/><circle cx="200" cy="110" r="108" stroke-dasharray="2 6"/><path d="M200 110V18M200 110l72 52M200 110H92M200 110l-58 66"/></g><path d="M200 110 296 170A108 108 0 0 0 308 110Z" fill="#25B7C5" opacity=".08"/><circle cx="200" cy="110" r="107" stroke="#25B7C5" stroke-opacity=".45" stroke-dasharray="3 9"/><g fill="#F2A541"><circle cx="244" cy="76" r="3"/><circle cx="158" cy="142" r="2.5"/><circle cx="272" cy="128" r="2"/></g><g fill="#F2A541" opacity=".55"><circle cx="244" cy="76" r="9"/><circle cx="158" cy="142" r="7"/></g><path d="M20 24h34M20 24v34M380 196h-34M380 196v-34" stroke="#A9BBC8" stroke-opacity=".35"/></svg>',
+  geometry: '<svg class="art-backdrop" viewBox="0 0 400 220" fill="none" aria-hidden="true"><g opacity=".8"><path d="M52 44l14 14-14 14-14-14z" stroke="#FFB84D" stroke-width="1.5" fill="#FFB84D" fill-opacity=".14"/><circle cx="338" cy="46" r="17" stroke="#FF6F7D" stroke-opacity=".8"/><circle cx="338" cy="46" r="29" stroke="#FF6F7D" stroke-opacity=".3"/><path d="M300 178l34-58 34 58z" fill="#8C69E8" fill-opacity=".3" stroke="#8C69E8"/><path d="M64 174l28-48 28 48z" fill="#39C9B4" fill-opacity=".25" stroke="#39C9B4" stroke-dasharray="4 5"/><path d="M0 38 400 0M0 150 400 112" stroke="#FFB84D" stroke-opacity=".12"/><g fill="#FFB84D"><rect x="176" y="34" width="5" height="5" transform="rotate(25 178 36)"/><rect x="250" y="160" width="4" height="4" transform="rotate(40 252 162)"/><circle cx="120" cy="60" r="2" fill="#39C9B4"/></g></g></svg>',
   fedora: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="32" cy="44" rx="22" ry="5.4"/><path d="M16.5 44c0-15 3-24 15.5-24s15.5 9 15.5 24"/><path d="M16.8 36.4c4.2 2.2 26.2 2.2 30.4 0" stroke-width="3.2"/></svg>',
   spy: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="27" cy="27" r="15.5" opacity=".7"/><path d="m38.5 38.5 11.5 11.5"/><path d="M27 18.5a8.5 8.5 0 0 0-4.6 15.6l-1.4 6.4a1 1 0 0 0 1 1.2h9.9a1 1 0 0 0 1-1.2l-1.4-6.4A8.5 8.5 0 0 0 27 18.5z" stroke-width="2.2"/></svg>',
   masks: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 20c6-6.4 20-6.4 25 0 1.2 8-1.6 15.6-12.5 19C11.6 35.6 8.8 28 10 20z"/><path d="M32 24c5.4-5.6 17-5.6 21.5 0 1 7-1.4 13.6-10.8 16.6C33.4 37.6 31 31 32 24z" opacity=".75"/><ellipse cx="18.5" cy="25" rx="1.9" ry="2.6" fill="currentColor" stroke="none"/><ellipse cx="26.5" cy="25" rx="1.9" ry="2.6" fill="currentColor" stroke="none"/><path d="M18 32.5c2.6 2.2 5.6 2.2 8.2 0" stroke-width="2"/><ellipse cx="40.5" cy="28" rx="1.6" ry="2.2" fill="currentColor" stroke="none"/><ellipse cx="47" cy="28" rx="1.6" ry="2.2" fill="currentColor" stroke="none"/><path d="M41 34c2 1.6 4.4 1.6 6.4 0" stroke-width="1.9"/></svg>',
@@ -48,10 +51,11 @@ function toast(message) {
 }
 
 /* ------------------------------------------------------------------ views */
-function gameCard({ cls, art, latin, title, desc, players, time, href, cta, meta }) {
+function gameCard({ cls, theme, backdrop, art, latin, title, genre, desc, players, time, href, cta, meta }) {
   return `
-  <a class="game-card ${cls}" href="${href}">
+  <a class="game-card ${cls}" data-theme="${theme}" href="${href}">
     <div class="game-card-art">
+      ${backdrop || ''}
       <span class="art-orb" aria-hidden="true"></span>
       <span class="art-orb small" aria-hidden="true"></span>
       <span class="art-emblem" aria-hidden="true">${art}</span>
@@ -59,6 +63,7 @@ function gameCard({ cls, art, latin, title, desc, players, time, href, cta, meta
     </div>
     <div class="game-card-body">
       <h2>${title} <span class="fa">${players}</span></h2>
+      <span class="genre">${genre}</span>
       <p>${desc}</p>
       <div class="game-card-foot">
         <span class="meta">${ICONS.clock}${time}</span>
@@ -98,7 +103,10 @@ function viewHome() {
     <section class="games-grid" id="games" aria-label="انتخاب بازی">
       ${gameCard({
         cls: 'mafia',
+        theme: 'mafia',
+        backdrop: ICONS.skyline,
         art: ICONS.fedora,
+        genre: 'معمایی · نقش مخفی · بقا',
         latin: 'MAFIA',
         meta: 'شب‌های پرونده',
         title: 'مافیا',
@@ -110,7 +118,10 @@ function viewHome() {
       })}
       ${gameCard({
         cls: 'spy',
+        theme: 'spy',
+        backdrop: ICONS.radar,
         art: ICONS.spy,
+        genre: 'جاسوسی · استدلال اجتماعی',
         latin: 'SPYFALL',
         meta: 'واژه‌ی مخفی',
         title: 'جاسوس',
@@ -122,7 +133,10 @@ function viewHome() {
       })}
       ${gameCard({
         cls: 'pantomime',
+        theme: 'pantomime',
+        backdrop: ICONS.geometry,
         art: ICONS.masks,
+        genre: 'مهمانی · نمایش · هیجان',
         latin: 'PANTOMIME',
         meta: 'نمایش بی‌صدا',
         title: 'پانتومیم',

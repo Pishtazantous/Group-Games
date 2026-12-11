@@ -2,7 +2,7 @@
    Bump VERSION whenever the shipped files change. */
 'use strict';
 
-const VERSION = 'v7';
+const VERSION = 'v8';
 const CACHE = `group-games-${VERSION}`;
 const BASE = new URL('./', self.location).href;
 
@@ -11,6 +11,7 @@ const ASSETS = [
   'index.html',
   'manifest.webmanifest',
   'css/platform.css',
+  'css/themes.css',
   'js/hub.js',
   'mafia/theme-v2.css',
   'spyfall/css/platform-theme-v2.css',

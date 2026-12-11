@@ -220,3 +220,187 @@
 
 .page-head.center { justify-items: center; }
 .page-head.center .chip { justify-self: center; }
+
+
+/* ============================================================================
+   GENRE LAYER — party stage: indigo spotlight world, violet identity,
+   coral energy, yellow spotlights, turquoise success.
+   ============================================================================ */
+body {
+  background-color: var(--theme-bg);
+  background-image:
+    radial-gradient(66% 46% at 12% -8%, rgba(255, 184, 77, 0.2), transparent 62%),
+    radial-gradient(60% 42% at 88% -6%, rgba(255, 111, 125, 0.17), transparent 60%),
+    radial-gradient(74% 52% at 50% 110%, rgba(140, 105, 232, 0.3), transparent 66%),
+    linear-gradient(180deg, #1c1938 0%, #15142b 46%, #100f22 100%);
+  background-attachment: fixed;
+}
+body::before {
+  content: "";
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    conic-gradient(from 168deg at 18% -4%, transparent 0 10deg, rgba(255, 184, 77, 0.09) 10deg 17deg, transparent 17deg 24deg, rgba(255, 111, 125, 0.07) 24deg 31deg, transparent 31deg 360deg),
+    conic-gradient(from 16deg at 82% -6%, transparent 0 8deg, rgba(140, 105, 232, 0.12) 8deg 16deg, transparent 16deg 23deg, rgba(57, 201, 180, 0.06) 23deg 29deg, transparent 29deg 360deg),
+    radial-gradient(rgba(203, 196, 224, 0.07) 1px, transparent 1.4px);
+  background-size: auto, auto, 22px 22px;
+  opacity: 0.85;
+}
+body::after {
+  content: "●  ▲  ◆  ●  ▲";
+  position: fixed; inset-inline-start: -18px; bottom: 12%; z-index: 0;
+  color: rgba(255, 184, 77, 0.1); font-size: 30px; letter-spacing: 18px;
+  writing-mode: vertical-rl; pointer-events: none;
+}
+
+.p-header {
+  background: color-mix(in srgb, var(--theme-bg) 74%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--theme-primary) 24%, transparent);
+}
+.brand-mark {
+  background: linear-gradient(150deg, color-mix(in srgb, var(--theme-primary) 26%, transparent), rgba(255, 255, 255, 0.04) 48%, rgba(0, 0, 0, 0.24));
+  border-color: color-mix(in srgb, var(--theme-primary) 46%, transparent);
+  color: var(--theme-accent);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.2) inset, 0 28px 52px -28px rgba(0, 0, 0, 0.95), 0 0 44px -14px rgba(140, 105, 232, 0.5);
+}
+.nav a[aria-current="page"] { color: var(--theme-primary); background: var(--theme-primary-soft); border-color: color-mix(in srgb, var(--theme-primary) 32%, transparent); }
+.nav-rules { color: var(--theme-muted); }
+.nav-rules:hover { color: var(--theme-text); background: color-mix(in srgb, var(--theme-primary) 10%, transparent); }
+
+.panel {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--theme-surface-2) 86%, var(--theme-primary) 6%), color-mix(in srgb, var(--theme-surface) 94%, var(--theme-bg) 6%) 58%, var(--theme-bg));
+  border-color: color-mix(in srgb, var(--theme-border) 88%, var(--theme-primary) 12%);
+  border-radius: 24px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.055) inset, 0 32px 64px -36px rgba(0, 0, 0, 0.98);
+}
+.panel::after {
+  content: ""; position: absolute; inset-inline: 20px; top: 0; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--theme-accent) 55%, transparent), color-mix(in srgb, var(--theme-secondary) 45%, transparent), transparent);
+  pointer-events: none;
+}
+.panel-head h2 { color: var(--theme-text); }
+.panel-head .note { color: var(--theme-muted); }
+.page-head .kicker, .page-head > .chip { border-color: color-mix(in srgb, var(--theme-tertiary) 35%, transparent); }
+
+/* team cards */
+.team-editor {
+  background: color-mix(in srgb, var(--team) 8%, color-mix(in srgb, var(--theme-surface) 70%, transparent));
+  border-color: color-mix(in srgb, var(--team) 32%, transparent);
+  border-radius: 18px;
+}
+.team-editor-head .chip { background: color-mix(in srgb, var(--team) 14%, transparent); color: var(--team); border-color: color-mix(in srgb, var(--team) 30%, transparent); }
+.team-dot { box-shadow: 0 0 14px color-mix(in srgb, var(--team) 70%, transparent); }
+.team-symbol { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 9px; color: var(--team); background: color-mix(in srgb, var(--team) 13%, transparent); border: 1px solid color-mix(in srgb, var(--team) 28%, transparent); }
+.team-symbol svg { width: 16px; height: 16px; }
+.team-intro .team-symbol { position: absolute; top: 16px; inset-inline-start: 16px; }
+.team-intro { background: linear-gradient(165deg, color-mix(in srgb, var(--team) 10%, var(--theme-surface)), var(--theme-bg) 88%); }
+.team-intro h2 { padding-inline-start: 34px; }
+.score-symbol { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; color: var(--team); background: color-mix(in srgb, var(--team) 14%, transparent); }
+.score-symbol svg { width: 13px; height: 13px; }
+.score-chip { background: color-mix(in srgb, var(--theme-bg) 38%, transparent); border-color: color-mix(in srgb, var(--theme-border) 86%, transparent); }
+.score-chip.active { background: color-mix(in srgb, var(--team) 14%, transparent); border-color: color-mix(in srgb, var(--team) 48%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--team) 30%, transparent) inset; }
+.score-name { color: var(--theme-muted); }
+.score-value { color: var(--team); }
+
+/* selectors */
+.seg[aria-pressed="true"] { background: linear-gradient(180deg, color-mix(in srgb, var(--theme-primary) 74%, white), var(--theme-primary)); border-color: var(--theme-primary); color: var(--theme-primary-ink); box-shadow: 0 10px 24px -14px rgba(140, 105, 232, 0.65); }
+.cat-chip[aria-pressed="true"] { background: color-mix(in srgb, var(--theme-primary) 16%, transparent); border-color: color-mix(in srgb, var(--theme-primary) 48%, transparent); color: color-mix(in srgb, var(--theme-primary) 66%, var(--theme-text)); }
+.cat-chip small { color: color-mix(in srgb, var(--theme-muted) 80%, transparent); }
+.switch input:checked + .switch-track { background: color-mix(in srgb, var(--theme-primary) 40%, transparent); border-color: color-mix(in srgb, var(--theme-primary) 58%, transparent); }
+.switch input:checked + .switch-track::after { background: var(--theme-primary); }
+
+/* word + timer */
+.word-card {
+  background:
+    radial-gradient(80% 65% at 80% -6%, color-mix(in srgb, var(--theme-primary) 22%, transparent), transparent 62%),
+    radial-gradient(70% 55% at 12% 104%, color-mix(in srgb, var(--theme-secondary) 14%, transparent), transparent 68%),
+    linear-gradient(160deg, color-mix(in srgb, var(--theme-surface-2) 92%, var(--theme-primary) 6%), var(--theme-bg) 78%);
+  border-color: color-mix(in srgb, var(--theme-primary) 34%, transparent);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 32px 60px -30px rgba(0, 0, 0, 0.95), 0 0 54px -22px rgba(140, 105, 232, 0.45);
+}
+.word-cat { background: var(--theme-primary-soft); border-color: color-mix(in srgb, var(--theme-primary) 34%, transparent); color: color-mix(in srgb, var(--theme-primary) 70%, var(--theme-text)); }
+.word-text { color: var(--theme-text); text-shadow: 0 6px 40px rgba(140, 105, 232, 0.25); }
+.timer-value { color: var(--theme-accent); text-shadow: 0 0 44px rgba(255, 184, 77, 0.35); }
+.timer-bar > i { background: linear-gradient(90deg, var(--theme-primary), var(--theme-accent)); }
+.timer-block[data-state="warning"] .timer-value { color: var(--theme-secondary); text-shadow: 0 0 44px rgba(255, 111, 125, 0.4); }
+.timer-block[data-state="warning"] .timer-bar > i { background: linear-gradient(90deg, var(--theme-accent), var(--theme-secondary)); }
+.timer-block[data-state="critical"] .timer-value { color: #ff8d98; text-shadow: 0 0 48px rgba(255, 111, 125, 0.5); }
+.timer-block[data-state="critical"] .timer-bar > i { background: linear-gradient(90deg, var(--theme-secondary), #ff8d98); }
+
+/* actions */
+.turn-correct {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--theme-tertiary) 74%, white), var(--theme-tertiary));
+  color: #03211c;
+  border-color: color-mix(in srgb, var(--theme-tertiary) 60%, white 12%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) inset, 0 16px 34px -14px rgba(57, 201, 180, 0.6);
+}
+.turn-actions .btn-amber { background: linear-gradient(180deg, color-mix(in srgb, var(--theme-accent) 76%, white), var(--theme-accent)); color: var(--theme-accent-ink); border-color: color-mix(in srgb, var(--theme-accent) 55%, white 10%); }
+.turn-foot .btn { border-color: color-mix(in srgb, var(--theme-border) 88%, transparent); }
+
+/* correct / skip feedback */
+.word-card.feedback-correct { animation: word-correct 300ms var(--ease) both; }
+.word-card.feedback-skip { animation: word-skip 240ms var(--ease) both; }
+.active-turn:has(.feedback-correct) .turn-top .chip { animation: score-pop 320ms var(--ease-spring) both; }
+@keyframes word-correct {
+  0% { transform: translateY(4px) scale(0.985); box-shadow: 0 0 0 1px var(--theme-tertiary) inset, 0 0 60px -18px var(--theme-tertiary); }
+  45% { transform: translateY(-2px) scale(1.012); box-shadow: 0 0 0 2px color-mix(in srgb, var(--theme-tertiary) 55%, transparent) inset, 0 0 70px -14px var(--theme-tertiary); }
+  100% { transform: none; }
+}
+@keyframes word-skip {
+  0% { opacity: 0.5; transform: translateX(-8px) rotate(-0.6deg); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes score-pop { 0% { transform: scale(1); } 45% { transform: scale(1.14); } 100% { transform: scale(1); } }
+.active-turn .turn-top .chip { transition: background var(--dur-fast) var(--ease); }
+.turn-top .chip-green { background: color-mix(in srgb, var(--theme-tertiary) 14%, transparent); color: var(--theme-tertiary); border-color: color-mix(in srgb, var(--theme-tertiary) 34%, transparent); }
+
+/* handoff / reveal */
+.actor-seal {
+  background: color-mix(in srgb, var(--team) 18%, var(--theme-surface));
+  border-color: color-mix(in srgb, var(--team) 58%, transparent);
+  box-shadow: 0 26px 52px -28px rgba(0, 0, 0, 0.95), 0 0 50px -18px var(--team);
+}
+.handoff .kicker { color: var(--theme-muted); }
+.handoff-list svg { color: var(--theme-primary); }
+.panto-start .btn-primary { min-width: min(360px, 100%); }
+
+/* results / celebration */
+.end-hero { position: relative; overflow: hidden; }
+.end-hero > * { position: relative; z-index: 1; }
+.trophy {
+  background: color-mix(in srgb, var(--theme-accent) 14%, transparent);
+  border-color: color-mix(in srgb, var(--theme-accent) 46%, transparent);
+  color: var(--theme-accent);
+  box-shadow: 0 0 54px -14px rgba(255, 184, 77, 0.55);
+  animation: trophy-pop 600ms var(--ease-spring) both;
+}
+@keyframes trophy-pop { 0% { transform: scale(0.7) translateY(10px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+.confetti i {
+  position: absolute; top: -16px; inset-inline-start: var(--x);
+  width: 8px; height: 13px; border-radius: 2px; background: var(--c);
+  opacity: 0.9; transform: rotate(var(--r));
+  animation: confetti-fall 3.2s var(--d) cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+}
+@keyframes confetti-fall {
+  0% { transform: translateY(-20px) rotate(var(--r)); opacity: 0; }
+  12% { opacity: 1; }
+  100% { transform: translateY(62vh) rotate(calc(var(--r) + 320deg)); opacity: 0; }
+}
+.final-row { background: color-mix(in srgb, var(--theme-bg) 36%, transparent); border-color: color-mix(in srgb, var(--theme-border) 82%, transparent); }
+.final-row.winner { background: linear-gradient(120deg, color-mix(in srgb, var(--team) 16%, transparent), transparent 70%); border-color: color-mix(in srgb, var(--team) 50%, transparent); }
+.final-row .rank { background: color-mix(in srgb, var(--theme-primary) 10%, transparent); color: var(--theme-muted); }
+.final-row.winner .rank { background: var(--team); color: #101020; }
+.final-score { color: var(--team); }
+.end-meta .chip { border-color: color-mix(in srgb, var(--theme-border) 86%, transparent); }
+.panto-side .panel h2 { color: var(--theme-text); }
+.how-steps li { border-inline-start-color: color-mix(in srgb, var(--theme-primary) 40%, transparent); }
+.turn-stats .stat { background: color-mix(in srgb, var(--theme-bg) 36%, transparent); border-color: color-mix(in srgb, var(--theme-border) 82%, transparent); }
+.stat.good b { color: var(--theme-tertiary); }
+.stat.bad b { color: var(--theme-secondary); }
+
+@media (prefers-reduced-motion: reduce) {
+  .word-card.feedback-correct, .word-card.feedback-skip,
+  .active-turn:has(.feedback-correct) .turn-top .chip { animation: none; }
+  .confetti { display: none; }
+  .trophy { animation: none; }
+}

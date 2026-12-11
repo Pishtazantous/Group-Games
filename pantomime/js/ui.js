@@ -22,6 +22,9 @@ const I = {
   eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 12S6.2 6.4 12 6.4 21.2 12 21.2 12 17.8 17.6 12 17.6 2.8 12 2.8 12z"/><circle cx="12" cy="12" r="2.8"/></svg>',
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 10.6 8-6.4 8 6.4V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M9.6 20v-5.4h4.8V20"/></svg>',
   rules: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.8"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .9-1 1.7"/><path d="M12 16.8h.01"/></svg>',
+  star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.4 2.6 5.3 5.9.8-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.5l5.9-.8z"/></svg>',
+  zap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.2 2.8 4.8 13.4h6l-1.1 7.8 9.4-11.2h-6.2z"/></svg>',
+  heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.2S4 15.4 4 9.8a4.3 4.3 0 0 1 8-2.4 4.3 4.3 0 0 1 8 2.4c0 5.6-8 10.4-8 10.4z"/></svg>',
   refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>'
 };
 
@@ -31,6 +34,9 @@ const btn = ({ action, value = '', label, variant = 'btn-primary', iconName = ''
   <button type="button" class="btn ${variant}" data-action="${action}"${value !== '' ? ` data-value="${esc(value)}"` : ''}${disabled ? ' disabled' : ''}${extra}>
     ${iconName ? icon(iconName) : ''}<span>${label}</span>
   </button>`;
+
+const TEAM_SYMBOLS = ['star', 'zap', 'heart', 'masks'];
+const teamSymbol = index => icon(TEAM_SYMBOLS[index % TEAM_SYMBOLS.length]);
 
 const teamColor = index => teamColors(index);
 
@@ -45,7 +51,7 @@ function scoreboard(state, { compact = false } = {}) {
   <div class="panto-scores ${compact ? 'compact' : ''}">
     ${state.game.config.teams.map((team, index) => `
       <div class="score-chip ${turn && turn.teamIndex === index ? 'active' : ''}" style="--team:${teamColor(index)}">
-        <span class="score-name">${esc(team.name)}</span>
+        <span class="score-symbol" aria-hidden="true">${teamSymbol(index)}</span><span class="score-name">${esc(team.name)}</span>
         <span class="score-value">${state.game.scores[index]}</span>
       </div>`).join('')}
   </div>`;
@@ -183,6 +189,7 @@ function intro(state) {
       ${config.teams.map((team, index) => `
         <article class="panel team-intro" style="--team:${teamColor(index)}">
           <span class="team-dot" aria-hidden="true"></span>
+          <span class="team-symbol" aria-hidden="true">${teamSymbol(index)}</span>
           <h2>${esc(team.name)}</h2>
           <p class="tiny muted">${team.players.length} بازیکن</p>
           <div class="chips">${team.players.map(name => `<span class="chip">${esc(name)}</span>`).join('')}</div>
@@ -283,7 +290,7 @@ function active(state) {
     </div>
 
     ${word ? `
-      <div class="word-card active" id="secretWord">
+      <div class="word-card active ${state.feedback ? `feedback-${state.feedback}` : ''}" id="secretWord">
         <span class="word-cat">${esc(CATEGORY_NAME(word.category))} · ${DIFFICULTY_LABELS[word.difficulty]}</span>
         <strong class="word-text">${esc(word.text)}</strong>
         <span class="word-hint">فقط بازیکنِ نوبت ببیند</span>
@@ -342,6 +349,9 @@ function end(state) {
   return `
   <section class="view" id="view-root">
     <div class="end-hero">
+      <div class="confetti" aria-hidden="true">
+        ${Array.from({ length: 18 }, (_, i) => `<i style="--x:${(i * 37 + 11) % 100}%;--d:${(i % 9) * 0.28}s;--r:${(i * 47) % 360}deg;--c:${['var(--theme-primary)', 'var(--theme-accent)', 'var(--theme-secondary)', 'var(--theme-tertiary)'][i % 4]}"></i>`).join('')}
+      </div>
       <div class="trophy">${I.trophy}</div>
       <h1>${winnerLabel}</h1>
       <p class="lede" style="margin-inline:auto">${result.tie ? 'امتیاز تیم‌ها برابر شد؛ بازی مساوی تمام شد.' : `با ${result.max} امتیاز بعد از ${game.config.rounds} دور.`}</p>

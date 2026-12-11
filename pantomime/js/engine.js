@@ -16,8 +16,8 @@ export const LIMITS = {
   maxSkips: 5
 };
 
-const TEAM_COLORS = ['#54d6e8', '#f3b455', '#48d99a', '#9b87f5'];
-const TEAM_NAMES = ['تیم آبی', 'تیم طلایی', 'تیم سبز', 'تیم بنفش'];
+const TEAM_COLORS = ['#8c69e8', '#ffb84d', '#39c9b4', '#ff8d98'];
+const TEAM_NAMES = ['تیم بنفش', 'تیم طلایی', 'تیم فیروزه‌ای', 'تیم مرجانی'];
 const PLAYER_NAMES = ['بازیکن ۱', 'بازیکن ۲', 'بازیکن ۳', 'بازیکن ۴', 'بازیکن ۵', 'بازیکن ۶'];
 
 export const defaultConfig = () => ({

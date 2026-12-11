@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-theme="mafia">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -407,6 +407,7 @@ dialog::backdrop{background:rgba(6,4,3,.72);backdrop-filter:none}
   .names{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
+<link rel="stylesheet" href="../css/themes.css">
 <link rel="stylesheet" href="theme-v2.css">
 </head>
 <body>
@@ -795,7 +796,7 @@ function viewReveal() {
     <p class="hint">کارت را فقط خودت باز کن. بعد پنهانش کن و گوشی را به نفر بعد بده.</p>
 
     <div class="card-stage">
-      <button type="button" class="rolecard ${S.revealOpen ? 'open' : ''}" data-act="flip" aria-expanded="${S.revealOpen}">
+      <button type="button" class="rolecard role-${p.role} ${S.revealOpen ? 'open' : ''}" data-act="flip" aria-expanded="${S.revealOpen}">
         ${S.revealOpen
           ? `<span class="face front" role="group" aria-label="نقش تو: ${role.label}">${front}</span>`
           : `<span class="face back">
@@ -1054,6 +1055,7 @@ function render(focusScreen = false) {
 
   const html = VIEWS[S.screen] ? VIEWS[S.screen]() : viewSetup();
   view.innerHTML = `<section class="screen" id="screen" tabindex="-1">${html}</section>`;
+  document.body.dataset.scene = S.screen;
 
   if (focusScreen || S.screen !== lastScreen) {
     lastScreen = S.screen;

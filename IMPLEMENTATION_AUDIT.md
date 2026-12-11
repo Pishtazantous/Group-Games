@@ -165,13 +165,47 @@ The audit above was written before implementation. Final facts:
 | Spy UI redesign without engine changes | Original engine/controller/data modules untouched; new `spyfall/css/platform-theme-v2.css`; 49/49 checks passed |
 | Spy 10 × 50 question bank | Existing 16 × 50 = 800-word bank preserved (superset); the mismatch with the brief's 10-category target is documented in the README |
 | Pantomime from scratch | Pure engine, 10 × 20 = 200-word bank, full setup (teams/players/duration/rounds/difficulty/categories/skips/penalty), reveal, timer, turn flow, scoring guard, results, restart; 13 engine + 31 browser checks |
-| PWA / offline | Root manifest and icons regenerated, root `sw.js` v7 precaches the hub and all three games, nested Spy SW v5; 14/14 PWA checks including offline startup of all four pages |
+| PWA / offline | Root manifest and icons regenerated, root `sw.js` v8 precaches the hub and all three games, nested Spy SW v5; 14/14 PWA checks including offline startup of all four pages |
 | Responsive | Verified at 360/375/390/430/768/1024/1280/1440 across suites |
 | Honest limits | Single-device play, local privacy (not cryptographic), no bundled webfont, Mafia restyled through a theme overlay rather than a markup rewrite |
 
 **Automated verification at delivery:** Mafia full playthrough PASS · Spy 49/49 · Pantomime engine
-13/13 · Pantomime browser 31/31 · Hub 20/20 · PWA 14/14 = **127 explicit checks plus one full
+13/13 · Pantomime browser 31/31 · Hub 20/20 · PWA 14/14 = **129 explicit checks plus one full
 Mafia game, zero console errors**. Screenshots are produced in `shots/` (gitignored).
 
 
+
+
+## 14. Genre-identity pass (post-delivery redesign)
+
+The first unified pass used one dark cyan/violet language for all three games. The follow-up
+brief required three **distinct genre identities** on a shared foundation. What changed:
+
+- **Central theme layer:** new `css/themes.css` defines `[data-theme="mafia"]`,
+  `[data-theme="spy"]` and `[data-theme="pantomime"]` token sets (background, surfaces, primary,
+  secondary, accent, text, muted, border, glows, gradients) plus semantic `--theme-*` aliases.
+  Shared components in `css/platform.css` consume only those aliases; no full stylesheet is
+  duplicated per game.
+- **Theme activation:** the hub is `data-theme="platform"`; every game document declares its own
+  theme on `<html>`; each dashboard game card is scoped with its own `data-theme` so its preview,
+  buttons and illustration already carry the genre palette.
+- **Mafia:** noir cinematic re-skin with the burgundy/crimson/gold palette, night skyline and red
+  ambient light; four visually distinct role-card identities (mafia, doctor, detective, villager)
+  driven by a presentation-only `role-*` class; day/night/dawn atmospheres via a presentation-only
+  `body[data-scene]` hook; crimson/gold voting and tally states; gold timer.
+- **Spy:** intelligence-thriller re-skin with the navy/cyan/amber palette, blueprint grid, radar
+  tint, classified dossier corners and a short scan transition on the random-assignment summary;
+  agent reveal is cyan, spy reveal is an amber caution card with no category/word; horizontal
+  timer turns amber near the end.
+- **Pantomime:** stage/party re-skin with the indigo/violet/coral/yellow palette, spotlight beams
+  and geometric decorations, predefined accessible team accents and team symbols, turquoise
+  correct action, coral/yellow skip and timer, one-shot correct feedback animation, score pop and
+  a lightweight confetti celebration on the result screen.
+- **PWA:** root cache bumped to `group-games-v8` (includes `css/themes.css`), nested Spy cache to
+  `spyfall-v6`; per-game manifests now use their genre ground colour.
+
+**Verification after the genre pass:** hub 22/22 (including genre-theme wiring checks), Spy 49/49,
+Mafia full playthrough PASS, Pantomime engine 13/13 and browser 31/31, PWA 14/14 offline —
+**129 explicit checks + one full Mafia game, zero console errors**. Fresh screenshots:
+`shots/theme/` (hub, Mafia role cards, night/day, Spy agent/spy reveal, Pantomime stage and end).
 

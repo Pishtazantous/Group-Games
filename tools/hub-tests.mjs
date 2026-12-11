@@ -21,6 +21,27 @@ try {
   check('cards link to the three game documents',
     ['mafia/', 'spyfall/', 'pantomime/'].every(href => cards.includes(href)), JSON.stringify(cards));
 
+  const cardThemes = await js(`[...document.querySelectorAll('.game-card')].map(card => ({
+    theme: card.dataset.theme,
+    primary: getComputedStyle(card).getPropertyValue('--theme-primary').trim()
+  }))`);
+  check('game cards carry three distinct genre themes',
+    cardThemes.length === 3
+    && cardThemes.map(card => card.theme).sort().join(',') === 'mafia,pantomime,spy'
+    && new Set(cardThemes.map(card => card.primary)).size === 3,
+    JSON.stringify(cardThemes));
+
+  const documentThemes = [];
+  for (const page of ['mafia/', 'spyfall/', 'pantomime/']) {
+    await s.goto(BASE + page);
+    await s.wait(300);
+    documentThemes.push(await js(`document.documentElement.dataset.theme || ''`));
+  }
+  check('every game document declares its own genre theme',
+    documentThemes.join(',') === 'mafia,spy,pantomime', documentThemes.join(','));
+  await s.goto(BASE);
+  await s.wait(350);
+
   const homeH1 = await js(`document.querySelectorAll('h1').length`);
   check('home has exactly one h1', homeH1 === 1);
 
