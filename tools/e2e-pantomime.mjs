@@ -57,7 +57,19 @@ try {
       if (m.sw > m.iw + 1) fitProblems.push(`${w}x${h} step${step} width`);
     }
   }
-  check('all four steps fit 360x640 and 390x844 without scrolling', fitProblems.length === 0, fitProblems.join(', '));
+  // stress the first step with four teams and a six-player acting team
+  await s.resize(360, 640);
+  await openSetup(1);
+  await s.click('[data-action="teams:more"]');
+  await s.click('[data-action="teams:more"]');
+  for (let i = 0; i < 4; i += 1) await s.click('[data-action="team:addPlayer"][data-team="3"]');
+  await s.wait(120);
+  const stress = await js(`({ sh: document.documentElement.scrollHeight, ih: innerHeight })`);
+  if (stress.sh > stress.ih + 1) fitProblems.push(`4 teams x 6 players height ${stress.sh}>${stress.ih}`);
+  await s.click('[data-action="teams:less"]');
+  await s.click('[data-action="teams:less"]');
+  await openSetup(1);
+  check('all four steps fit 360x640 and 390x844 (including 4 teams × 6 players)', fitProblems.length === 0, fitProblems.join(', '));
   await s.resize(390, 844);
 
   /* ---------- teams step ---------- */
@@ -207,9 +219,12 @@ try {
   const selectedNames = await js(`[...document.querySelectorAll('.cat-chip[aria-pressed="true"]')].map(c => c.dataset.value)`);
   await s.click('[data-action="game:start"]');
   await s.click('[data-action="game:begin"]');
+  await s.resize(360, 640);
   await s.click('[data-action="game:ready"]');
-  check('turn mode shows a category chooser before the word',
-    (await has('.category-picker')) && !(await has('.word-text')));
+  const chooserFit = await js(`({ sh: document.documentElement.scrollHeight, ih: innerHeight })`);
+  check('turn mode shows a fitting category chooser before the word',
+    (await has('.category-picker')) && !(await has('.word-text')) && chooserFit.sh <= chooserFit.ih + 1,
+    `chooser ${chooserFit.sh}/${chooserFit.ih}`);
   const optionValues = await js(`[...document.querySelectorAll('.category-option')].map(b => b.dataset.value)`);
   check('the chooser only offers the selected categories',
     optionValues.length === selectedNames.length && optionValues.every(id => selectedNames.includes(id)),
@@ -224,6 +239,32 @@ try {
   await s.click('[data-action="game:beginTurn"]');
   await s.wait(250);
   check('the turn timer starts after the private reveal', (await has('.active-turn')) && /^[0-9:]+$/.test(await s.text('#timerValue')));
+
+  /* ---------- difficulty filter narrows the turn-mode chooser ---------- */
+  await resetGame();
+  await s.click('[data-action="setup:step"][data-value="3"]');
+  await s.click('[data-action="config:difficulty"][data-value="3"]');
+  await s.click('[data-action="setup:step"][data-value="4"]');
+  await chooseMode('turn');
+  await s.click('[data-action="game:start"]');
+  await s.click('[data-action="game:begin"]');
+  await s.click('[data-action="game:ready"]');
+  const hardChoices = await js(`(async () => {
+    const data = await import('./js/data.js');
+    const app = await import('./js/app.js');
+    const config = app.__test.state.game.config;
+    const selected = new Set(config.categories);
+    const eligible = new Set(data.ALL_WORDS.filter(w => selected.has(w.category) && w.difficulty === 3).map(w => w.category));
+    const options = [...document.querySelectorAll('.category-option')].map(button => button.dataset.value);
+    return { options, eligible: [...eligible] };
+  })()`);
+  check('the difficulty filter only offers categories that have matching words',
+    hardChoices.options.length === hardChoices.eligible.length && hardChoices.options.length > 0
+    && hardChoices.options.every(id => hardChoices.eligible.includes(id)),
+    JSON.stringify(hardChoices));
+  await s.click('.category-option');
+  const hardWord = await js(`(async () => { const g = (await import('./js/app.js')).__test.state.game; return g.currentWord.difficulty; })()`);
+  check('the word drawn after filtering matches the selected difficulty', hardWord === 3, String(hardWord));
 
   /* ---------- responsive setup ---------- */
   await resetGame();

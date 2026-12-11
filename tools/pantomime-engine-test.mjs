@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { CATEGORIES, ALL_WORDS, TOTAL_WORDS } from '../pantomime/js/data.js';
 import {
   createGame, validateConfig, normalizeConfig, startTurn, recordCorrect, recordSkip,
-  finishTurn, nextTurn, currentTurn, beginChoice, chooseCategory, LIMITS, defaultConfig
+  finishTurn, nextTurn, currentTurn, beginChoice, chooseCategory, availableCategories, LIMITS, defaultConfig
 } from '../pantomime/js/engine.js';
 
 const results = [];
@@ -34,6 +34,8 @@ check('default config is valid and defaults to all categories', () => {
 check('category mode is validated and normalized', () => {
   assert.equal(normalizeConfig({ categoryMode: 'bogus' }).categoryMode, 'all');
   assert.equal(normalizeConfig({ categoryMode: 'turn' }).categoryMode, 'turn');
+  assert.equal(normalizeConfig({ categories: ['food'] }).categoryMode, 'turn', 'legacy narrowed pool migrates to turn mode');
+  assert.equal(normalizeConfig({ categories: CATEGORIES.map(category => category.id) }).categoryMode, 'all');
 });
 
 check('validation rejects zero categories and bad team count', () => {
@@ -182,6 +184,18 @@ check('all mode draws from all categories even if a subset was saved', () => {
     teamCount: 2, rounds: 3, duration: 30, categoryMode: 'all',
     categories: ['food']
   });
+  // A difficulty filter can empty some categories; the chooser must only offer useful ones.
+  const hard = createGame({
+    teamCount: 2, rounds: 1, duration: 30, categoryMode: 'turn',
+    difficulty: 3, categories: ['movies', 'animals']
+  });
+  assert.deepEqual(availableCategories(hard).map(category => category.id), ['movies']);
+  assert.equal(beginChoice(hard), true);
+  assert.equal(chooseCategory(hard, 'animals'), false);
+  assert.equal(hard.phase, 'choosing', 'a failed choice must not strand the turn');
+  finishTurn(hard, 'no-words');
+  assert.equal(hard.phase, 'turnEnd', 'an empty turn can be finished safely');
+
   const seen = new Set();
   for (let i = 0; i < 24; i += 1) {
     if (game.phase === 'ready') startTurn(game);

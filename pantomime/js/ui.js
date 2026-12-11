@@ -89,9 +89,9 @@ function setup(state) {
         </div>
       </div>
 
-      <div class="team-tabs" role="tablist" aria-label="انتخاب تیم">${teamTabs}</div>
+      <div class="team-tabs" data-count="${config.teams.length}" role="group" aria-label="انتخاب تیم">${teamTabs}</div>
 
-      <section class="team-editor wizard-team ${activeTeam >= 0 ? 'is-active' : ''}" style="--team:${teamColor(activeTeam)}" aria-label="ویرایش ${esc(team.name)}">
+      <section class="team-editor wizard-team" style="--team:${teamColor(activeTeam)}" aria-label="ویرایش ${esc(team.name)}">
         <div class="team-editor-head">
           <span class="team-dot" aria-hidden="true"></span>
           <label class="sr-only" for="team-name-${activeTeam}">نام تیم ${activeTeam + 1}</label>
@@ -194,7 +194,7 @@ function setup(state) {
   <section class="view setup-wizard" id="view-root">
     <div class="page-head wizard-head">
       <h1>تنظیمات پانتومیم</h1>
-      <p class="muted small">سه مرحله‌ی کوتاه؛ بدون اسکرول بین بخش‌ها. همه‌چیز تا شروع قابل تغییر است.</p>
+      <p class="muted small">چهار مرحله‌ی کوتاه؛ بدون اسکرول بین بخش‌ها. همه‌چیز تا شروع قابل تغییر است.</p>
     </div>
 
     <nav class="setup-steps" aria-label="مراحل تنظیمات">${progress}</nav>
@@ -280,7 +280,7 @@ function category(state) {
   const { game } = state;
   const turn = currentTurn(game);
   const team = game.config.teams[turn.teamIndex];
-  const options = CATEGORIES.filter(entry => game.config.categories.includes(entry.id));
+  const options = state.categoryChoices || [];
   return `
   <section class="view category-view" id="view-root">
     <div class="page-head center wizard-head">
@@ -294,7 +294,7 @@ function category(state) {
         <button type="button" class="category-option" data-action="category:choose" data-value="${entry.id}">
           <span class="category-option-mark" aria-hidden="true">${I.star}</span>
           <span class="category-option-name">${esc(entry.name)}</span>
-          <small>${entry.words.length} واژه</small>
+          <small>${entry.count} واژه</small>
         </button>`).join('')}
     </div>
 

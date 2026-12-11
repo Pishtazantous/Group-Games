@@ -2,7 +2,7 @@
  * Pantomime controller — configuration, team setup, turn flow, scoring,
  * timestamp-based timer and results. All rules live in engine.js.
  */
-import { defaultConfig, normalizeConfig, validateConfig, createGame, startTurn, beginChoice, chooseCategory, recordCorrect, recordSkip, finishTurn, nextTurn, currentTurn, totalTurns } from './engine.js';
+import { defaultConfig, normalizeConfig, validateConfig, createGame, startTurn, beginChoice, chooseCategory, availableCategories, recordCorrect, recordSkip, finishTurn, nextTurn, currentTurn, totalTurns } from './engine.js';
 import { views } from './ui.js';
 import * as timer from './timer.js';
 
@@ -15,6 +15,7 @@ const state = {
   screen: 'setup',
   setupStep: 1,
   activeTeam: 0,
+  categoryChoices: [],
   config: loadConfig(),
   game: null,
   errors: [],
@@ -250,7 +251,20 @@ const actions = {
     if (state.screen === 'handoff') render({ focusScreen: true });
   },
   'game:ready': () => {
-    state.screen = state.game && state.game.phase === 'choosing' ? 'category' : 'reveal';
+    if (state.game && state.game.phase === 'choosing') {
+      state.categoryChoices = availableCategories(state.game);
+      if (!state.categoryChoices.length) {
+        finishTurn(state.game, 'no-words');
+        state.screen = 'turnEnd';
+        render({ focusScreen: true });
+        toast('برای دسته‌های انتخابی واژه‌ای باقی نمانده است.');
+        return;
+      }
+      state.screen = 'category';
+      render({ focusScreen: true });
+      return;
+    }
+    state.screen = 'reveal';
     render({ focusScreen: true });
   },
   'category:choose': value => {

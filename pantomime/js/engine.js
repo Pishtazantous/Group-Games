@@ -71,6 +71,10 @@ export function normalizeConfig(raw) {
   }
   if (raw.categoryMode === 'turn') config.categoryMode = 'turn';
   else if (raw.categoryMode === 'all') config.categoryMode = 'all';
+  else if (Array.isArray(raw.categories) && raw.categories.length > 0 && raw.categories.length < CATEGORIES.length) {
+    // Legacy configs with a narrowed pool: keep their pool meaningful via per-turn choice.
+    config.categoryMode = 'turn';
+  }
   if (Number.isInteger(Number(raw.skips))) {
     config.skips = Math.min(LIMITS.maxSkips, Math.max(0, Number(raw.skips)));
   }
@@ -200,15 +204,25 @@ export function beginChoice(state) {
 }
 
 /** @returns {boolean} true when a word was drawn from the chosen category. */
+export function availableCategories(state) {
+  const { config } = state;
+  const counts = new Map();
+  for (const word of ALL_WORDS) {
+    if (!config.categories.includes(word.category)) continue;
+    if (config.difficulty !== 'all' && word.difficulty !== config.difficulty) continue;
+    if (state.usedWordIds.has(word.id)) continue;
+    counts.set(word.category, (counts.get(word.category) || 0) + 1);
+  }
+  return CATEGORIES
+    .filter(category => counts.has(category.id))
+    .map(category => ({ id: category.id, name: category.name, count: counts.get(category.id) }));
+}
+
 export function chooseCategory(state, categoryId) {
   if (state.phase !== 'choosing') return false;
   if (!state.config.categories.includes(categoryId)) return false;
   const word = drawWord(state, categoryId);
-  if (!word) {
-    state.phase = 'turnEnd';
-    state.turn.finished = true;
-    return false;
-  }
+  if (!word) return false;
   state.chosenCategory = categoryId;
   state.phase = 'playing';
   state.currentWord = word;
@@ -252,7 +266,7 @@ export function recordSkip(state) {
 }
 
 export function finishTurn(state, reason = 'manual') {
-  if (state.phase !== 'playing') return state.turn;
+  if (!['playing', 'choosing'].includes(state.phase)) return state.turn;
   state.phase = 'turnEnd';
   state.turn.finished = true;
   state.turn.endedAt = Date.now();

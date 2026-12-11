@@ -162,15 +162,15 @@ The audit above was written before implementation. Final facts:
 |---|---|
 | Unified dark hub with hash routes, settings, help/install guide | `index.html` + `js/hub.js` + `css/platform.css`; routes `#/`, `#/settings`, `#/help`; install guidance for Android/desktop/iOS |
 | Mafia UI redesign without engine changes | Original `mafia/index.html` engine and screens untouched; new `mafia/theme-v2.css` presentation layer; full-play e2e passed |
-| Spy UI redesign without engine changes | Original engine/controller/data modules untouched; new `spyfall/css/platform-theme-v2.css`; 60/60 checks passed |
+| Spy UI redesign without engine changes | Original engine/controller/data modules untouched; new `spyfall/css/platform-theme-v2.css`; 49/49 checks passed at that time |
 | Spy 10 × 50 question bank | Existing 16 × 50 = 800-word bank preserved (superset); the mismatch with the brief's 10-category target is documented in the README |
-| Pantomime from scratch | Pure engine, 10 × 40 = 400-word bank, full setup (teams/players/duration/rounds/difficulty/categories/skips/penalty), reveal, timer, turn flow, scoring guard, results, restart; 17 engine + 42 browser checks |
-| PWA / offline | Root manifest and icons regenerated, root `sw.js` v10 precaches the hub and all three games, nested Spy SW v5; 14/14 PWA checks including offline startup of all four pages |
+| Pantomime from scratch | Pure engine, 10 × 20 = 200-word bank at that time, full setup (teams/players/duration/rounds/difficulty/categories/skips/penalty), reveal, timer, turn flow, scoring guard, results, restart; 13 engine + 31 browser checks |
+| PWA / offline | Root manifest and icons regenerated, root `sw.js` v6 precaches the hub and all three games, nested Spy SW v4; 14/14 PWA checks including offline startup of all four pages |
 | Responsive | Verified at 360/375/390/430/768/1024/1280/1440 across suites |
 | Honest limits | Single-device play, local privacy (not cryptographic), no bundled webfont, Mafia restyled through a theme overlay rather than a markup rewrite |
 
-**Automated verification at delivery:** Mafia full playthrough PASS · Spy 60/60 · Pantomime engine
-17/17 · Pantomime browser 42/42 · Hub 22/22 · PWA 14/14 = **155 explicit checks plus one full
+**Automated verification at delivery:** Mafia full playthrough PASS · Spy 49/49 · Pantomime engine
+13/13 · Pantomime browser 31/31 · Hub 20/20 · PWA 14/14 = **127 explicit checks plus one full
 Mafia game, zero console errors**. Screenshots are produced in `shots/` (gitignored).
 
 
@@ -201,12 +201,12 @@ brief required three **distinct genre identities** on a shared foundation. What 
   and geometric decorations, predefined accessible team accents and team symbols, turquoise
   correct action, coral/yellow skip and timer, one-shot correct feedback animation, score pop and
   a lightweight confetti celebration on the result screen.
-- **PWA:** root cache bumped to `group-games-v13` (includes `css/themes.css`), nested Spy cache to
-  `spyfall-v8`; per-game manifests now use their genre ground colour.
+- **PWA:** root cache bumped to `group-games-v8` (includes `css/themes.css`), nested Spy cache to
+  `spyfall-v6`; per-game manifests now use their genre ground colour.
 
-**Verification after the genre pass:** hub 22/22 (including genre-theme wiring checks), Spy 60/60,
-Mafia full playthrough PASS, Pantomime engine 17/17 and browser 42/42, PWA 14/14 offline —
-**155 explicit checks + one full Mafia game, zero console errors**. Fresh screenshots:
+**Verification after the genre pass:** hub 22/22 (including genre-theme wiring checks), Spy 49/49,
+Mafia full playthrough PASS, Pantomime engine 13/13 and browser 31/31, PWA 14/14 offline —
+**129 explicit checks + one full Mafia game, zero console errors**. Fresh screenshots:
 `shots/theme/` (hub, Mafia role cards, night/day, Spy agent/spy reveal, Pantomime stage and end).
 
 
@@ -229,8 +229,8 @@ Follow-up changes to the Spy game only (engine/rules otherwise untouched):
 - **Tests:** Spy scenario suite extended from 49 to **60 checks** (stepper wiring and limits,
   agent-only code presence, spy code absence, play-screen code absence, wrong-code rejection,
   correct-code retrieval via keyboard, return-to-play). All green.
-- **Verification totals after this pass:** Spy 60/60 · Pantomime engine 17/17 · Pantomime browser
-  42/42 · Hub 22/22 · PWA 14/14 = **155 explicit checks** + one full Mafia playthrough.
+- **Verification totals after this pass:** Spy 60/60 · Pantomime engine 13/13 · Pantomime browser
+  31/31 · Hub 22/22 · PWA 14/14 = **140 explicit checks** + one full Mafia playthrough.
 
 
 ## 16. Pantomime content, per-turn categories and paginated setup
@@ -240,7 +240,10 @@ Follow-up Pantomime work:
 - **Word bank:** each of the ten categories was expanded from 20 to **40 words** — 10 × 40 = **400**
   unique Persian words/phrases, still with stable ids, category and difficulty 1–3. No extra
   category was needed; the existing ten each reached the requested 40. Automated integrity checks
-  assert 40 per category, 400 total and unique text across the whole bank.
+  assert 40 per category, 400 total and unique text across the whole bank. The turn-mode chooser
+  is difficulty-aware: it only lists categories that still have matching available words, and an
+  exhausted turn ends safely through the normal turn-end screen. Legacy saved configs with a
+  narrowed category pool normalize to turn mode so their selection is not silently discarded.
 - **Category selection mode:** new `categoryMode` config (`all` | `turn`).
   - `all` (default): a category is picked randomly from all ten for every word; manual category
     selection is hidden in setup and any saved subset is ignored at draw time.
@@ -255,9 +258,11 @@ Follow-up Pantomime work:
   fit **360×640** and **390×844** with no page scroll and no horizontal overflow; the app footer is
   hidden during setup. Start only exists on the last step.
 - **Tests:** Pantomime engine checks 13 → **17** (400-word integrity, normalized category mode,
-  deferred draw, chosen-category draw, all-mode ignoring subset); browser checks 31 → **42**
-  (four-step pagination, vertical fit at 360×640 and 390×844, team tabs, mode switching,
-  category-pool enforcement, per-turn chooser and chosen-category draw). All green.
+  deferred draw, chosen-category draw, all-mode ignoring subset, legacy narrowed-config migration,
+  difficulty-aware available categories and safe empty-turn finishing); browser checks 31 → **44**
+  (four-step pagination, vertical fit at 360×640 and 390×844 including 4 teams × 6 players,
+  team tabs, mode switching, category-pool enforcement, per-turn chooser fitted to 360×640,
+  chosen-category draw, and difficulty-filtered chooser/word). All green.
 - **Final verification totals:** Spy 60/60 · Pantomime engine 17/17 · Pantomime browser 42/42 ·
   Hub 22/22 · PWA 14/14 = **155 explicit checks** + one full Mafia playthrough.
 
