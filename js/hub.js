@@ -51,6 +51,57 @@ function toast(message) {
 }
 
 /* ------------------------------------------------------------------ views */
+const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
+const faNum = value => String(value).replace(/\d/g, digit => FA_DIGITS[digit]);
+
+const GAMES = [
+  {
+    cls: 'mafia',
+    theme: 'mafia',
+    backdrop: ICONS.skyline,
+    art: ICONS.fedora,
+    genre: 'معمایی · نقش مخفی · بقا',
+    latin: 'MAFIA',
+    meta: 'شب‌های پرونده',
+    title: 'مافیا',
+    players: '۶ تا ۱۲ نفر',
+    desc: 'نقش پنهان بگیرید. مافیا در تاریکی می‌کشد، شهر در روز قضاوت می‌کند و پزشک و کارآگاه وسط معرکه‌اند.',
+    time: '۳۰ تا ۶۰ دقیقه',
+    href: 'mafia/',
+    cta: 'باز کردن پرونده'
+  },
+  {
+    cls: 'spy',
+    theme: 'spy',
+    backdrop: ICONS.radar,
+    art: ICONS.spy,
+    genre: 'جاسوسی · استدلال اجتماعی',
+    latin: 'SPYFALL',
+    meta: 'واژه‌ی مخفی',
+    title: 'جاسوس',
+    players: '۳ تا ۱۲ نفر',
+    desc: 'همه یک واژه و موضوع را می‌دانند، جز جاسوس‌ها. با سؤال‌های غیرمستقیم واژه را پنهان نگه دارید و جاسوس‌ها را پیدا کنید.',
+    time: '۱۵ تا ۳۰ دقیقه',
+    href: 'spyfall/',
+    cta: 'شروع پرس‌وجو'
+  },
+  {
+    cls: 'pantomime',
+    theme: 'pantomime',
+    backdrop: ICONS.geometry,
+    art: ICONS.masks,
+    genre: 'مهمانی · نمایش · هیجان',
+    latin: 'PANTOMIME',
+    meta: 'نمایش بی‌صدا',
+    title: 'پانتومیم',
+    players: '۲ تا ۴ تیم',
+    desc: 'بدون حرف زدن، با دست و بدن واژه را نشان بدهید و تیمتان را به امتیاز برسانید. مسابقه‌ی خنده و اشاره‌های عجیب.',
+    time: '۱۵ دقیقه',
+    href: 'pantomime/',
+    cta: 'شروع نمایش'
+  }
+];
+
 function gameCard({ cls, theme, backdrop, art, latin, title, genre, desc, players, time, href, cta, meta }) {
   return `
   <a class="game-card ${cls}" data-theme="${theme}" href="${href}">
@@ -71,6 +122,42 @@ function gameCard({ cls, theme, backdrop, art, latin, title, genre, desc, player
       </div>
     </div>
   </a>`;
+}
+
+function gamesCarousel() {
+  const slides = GAMES.map((game, index) => `
+    <li class="game-slide ${index === 0 ? 'is-active' : ''}" data-title="${game.title}"
+      role="group" aria-roledescription="اسلاید" aria-label="بازی ${faNum(index + 1)} از ${faNum(GAMES.length)}: ${game.title}">
+      ${gameCard(game)}
+    </li>`).join('');
+
+  const dots = GAMES.map((game, index) => `
+    <button type="button" class="game-dot ${index === 0 ? 'is-active' : ''}" data-action="games:goto" data-value="${index}"
+      aria-label="نمایش بازی ${game.title}" ${index === 0 ? 'aria-current="true"' : ''}></button>`).join('');
+
+  return `
+  <section class="games-carousel" id="games" data-index="0" aria-label="انتخاب بازی">
+    <div class="games-carousel-head">
+      <h2>انتخاب بازی</h2>
+      <p class="games-carousel-status" id="gamesStatus" aria-live="polite">${GAMES[0].title} · ${faNum(1)} از ${faNum(GAMES.length)}</p>
+    </div>
+
+    <div class="games-viewport">
+      <ul class="games-track">${slides}</ul>
+    </div>
+
+    <div class="games-carousel-nav">
+      <button type="button" class="carousel-btn" data-action="games:prev" aria-label="بازی قبلی" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        <span>بازی قبلی</span>
+      </button>
+      <div class="games-dots" role="group" aria-label="انتخاب مستقیم بازی">${dots}</div>
+      <button type="button" class="carousel-btn" data-action="games:next" aria-label="بازی بعدی">
+        <span>بازی بعدی</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+    </div>
+  </section>`;
 }
 
 function viewHome() {
@@ -100,53 +187,7 @@ function viewHome() {
       </div>
     </div>
 
-    <section class="games-grid" id="games" aria-label="انتخاب بازی">
-      ${gameCard({
-        cls: 'mafia',
-        theme: 'mafia',
-        backdrop: ICONS.skyline,
-        art: ICONS.fedora,
-        genre: 'معمایی · نقش مخفی · بقا',
-        latin: 'MAFIA',
-        meta: 'شب‌های پرونده',
-        title: 'مافیا',
-        players: '۶ تا ۱۲ نفر',
-        desc: 'نقش پنهان بگیرید. مافیا در تاریکی می‌کشد، شهر در روز قضاوت می‌کند و پزشک و کارآگاه وسط معرکه‌اند.',
-        time: '۳۰ تا ۶۰ دقیقه',
-        href: 'mafia/',
-        cta: 'باز کردن پرونده'
-      })}
-      ${gameCard({
-        cls: 'spy',
-        theme: 'spy',
-        backdrop: ICONS.radar,
-        art: ICONS.spy,
-        genre: 'جاسوسی · استدلال اجتماعی',
-        latin: 'SPYFALL',
-        meta: 'واژه‌ی مخفی',
-        title: 'جاسوس',
-        players: '۳ تا ۱۲ نفر',
-        desc: 'همه یک واژه و موضوع را می‌دانند، جز جاسوس‌ها. با سؤال‌های غیرمستقیم واژه را پنهان نگه دارید و جاسوس‌ها را پیدا کنید.',
-        time: '۱۵ تا ۳۰ دقیقه',
-        href: 'spyfall/',
-        cta: 'شروع پرس‌وجو'
-      })}
-      ${gameCard({
-        cls: 'pantomime',
-        theme: 'pantomime',
-        backdrop: ICONS.geometry,
-        art: ICONS.masks,
-        genre: 'مهمانی · نمایش · هیجان',
-        latin: 'PANTOMIME',
-        meta: 'نمایش بی‌صدا',
-        title: 'پانتومیم',
-        players: '۲ تا ۴ تیم',
-        desc: 'بدون حرف زدن، با دست و بدن واژه را نشان بدهید و تیمتان را به امتیاز برسانید. مسابقه‌ی خنده و اشاره‌های عجیب.',
-        time: '۱۵ دقیقه',
-        href: 'pantomime/',
-        cta: 'شروع نمایش'
-      })}
-    </section>
+    ${gamesCarousel()}
 
     <section class="section" aria-label="ویژگی‌های پلتفرم">
       <div class="section-head">
@@ -341,6 +382,102 @@ function render() {
   bindViewEvents();
 }
 
+/* ------------------------------------------------------------------ games carousel */
+let gamesIndex = 0;
+
+function updateGamesCarousel() {
+  const carousel = document.getElementById('games');
+  if (!carousel) return;
+  const track = carousel.querySelector('.games-track');
+  const viewport = carousel.querySelector('.games-viewport');
+  const slides = [...carousel.querySelectorAll('.game-slide')];
+  if (!track || !viewport || !slides.length) return;
+
+  const last = slides.length - 1;
+  gamesIndex = Math.min(last, Math.max(0, gamesIndex));
+
+  // Slide the active card into view: centered between neighbours, flush at the ends.
+  const rtl = getComputedStyle(track).direction === 'rtl';
+  const slideWidth = slides[0].getBoundingClientRect().width;
+  const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+  const step = slideWidth + gap;
+  const viewWidth = viewport.clientWidth;
+  const trackWidth = slides.length * slideWidth + (slides.length - 1) * gap;
+  const offset = Math.min(
+    Math.max(0, trackWidth - viewWidth),
+    Math.max(0, gamesIndex * step - (viewWidth - slideWidth) / 2)
+  );
+  track.style.transform = `translateX(${rtl ? offset : -offset}px)`;
+
+  carousel.dataset.index = String(gamesIndex);
+  slides.forEach((slide, index) => {
+    const active = index === gamesIndex;
+    slide.classList.toggle('is-active', active);
+    const link = slide.querySelector('a.game-card');
+    if (link) {
+      if (active) link.removeAttribute('tabindex');
+      else link.setAttribute('tabindex', '-1');
+    }
+    slide.classList.toggle('is-clickable', !active);
+  });
+
+  const prev = carousel.querySelector('[data-action="games:prev"]');
+  const next = carousel.querySelector('[data-action="games:next"]');
+  if (prev) prev.disabled = gamesIndex <= 0;
+  if (next) next.disabled = gamesIndex >= last;
+
+  carousel.querySelectorAll('[data-action="games:goto"]').forEach(dot => {
+    const active = Number(dot.dataset.value) === gamesIndex;
+    dot.classList.toggle('is-active', active);
+    if (active) dot.setAttribute('aria-current', 'true');
+    else dot.removeAttribute('aria-current');
+  });
+
+  const status = carousel.querySelector('.games-carousel-status');
+  if (status) {
+    status.textContent = `${slides[gamesIndex].dataset.title} · ${faNum(gamesIndex + 1)} از ${faNum(slides.length)}`;
+  }
+}
+
+function bindGamesCarousel() {
+  const carousel = document.getElementById('games');
+  if (!carousel) return;
+
+  carousel.querySelectorAll('[data-action]').forEach(button => {
+    button.addEventListener('click', () => {
+      const action = button.dataset.action;
+      if (action === 'games:prev') gamesIndex -= 1;
+      else if (action === 'games:next') gamesIndex += 1;
+      else if (action === 'games:goto') gamesIndex = Number(button.dataset.value) || 0;
+      else return;
+      updateGamesCarousel();
+    });
+  });
+
+  // A peeking side card jumps to its game instead of opening it.
+  carousel.querySelectorAll('.game-slide').forEach((slide, index) => {
+    slide.addEventListener('click', event => {
+      if (index === gamesIndex) return;
+      event.preventDefault();
+      gamesIndex = index;
+      updateGamesCarousel();
+    });
+  });
+
+  carousel.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === 'ArrowLeft') gamesIndex += 1;
+    else if (event.key === 'ArrowRight') gamesIndex -= 1;
+    else if (event.key === 'Home') gamesIndex = 0;
+    else if (event.key === 'End') gamesIndex = GAMES.length - 1;
+    else return;
+    event.preventDefault();
+    updateGamesCarousel();
+  });
+
+  updateGamesCarousel();
+}
+
 function bindViewEvents() {
   VIEW.querySelectorAll('[data-install]').forEach(button => {
     button.addEventListener('click', () => startInstall());
@@ -359,7 +496,14 @@ function bindViewEvents() {
   }
   const clear = document.getElementById('clearData');
   if (clear) clear.addEventListener('click', clearLocalData);
+  bindGamesCarousel();
 }
+
+let carouselResizeTimer = 0;
+window.addEventListener('resize', () => {
+  window.clearTimeout(carouselResizeTimer);
+  carouselResizeTimer = window.setTimeout(updateGamesCarousel, 120);
+});
 
 function clearLocalData() {
   const dialog = document.getElementById('confirmDialog');

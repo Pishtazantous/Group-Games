@@ -21,6 +21,68 @@ try {
   check('cards link to the three game documents',
     ['mafia/', 'spyfall/', 'pantomime/'].every(href => cards.includes(href)), JSON.stringify(cards));
 
+  /* ---------- horizontal game selector (next / previous) ---------- */
+  const layout = await js(`(() => {
+    const slides = [...document.querySelectorAll('.game-slide')];
+    const rect = slides.map(el => el.getBoundingClientRect());
+    return {
+      slides: slides.length,
+      track: !!document.querySelector('.games-track'),
+      horizontal: rect.length === 3 && rect[0].left > rect[1].left && rect[1].left > rect[2].left,
+      active: document.querySelectorAll('.game-slide.is-active').length,
+      index: document.getElementById('games')?.dataset.index,
+      status: document.getElementById('gamesStatus')?.textContent || ''
+    };
+  })()`);
+  check('games are laid out horizontally in one sliding row',
+    layout.slides === 3 && layout.track && layout.horizontal, JSON.stringify(layout));
+  check('exactly one game is shown at a time and it is the first',
+    layout.active === 1 && layout.index === '0' && layout.status.includes('مافیا'), JSON.stringify(layout));
+  check('previous is disabled on the first game',
+    await js(`document.querySelector('[data-action="games:prev"]').disabled === true`));
+
+  await s.click('[data-action="games:next"]');
+  await s.wait(500);
+  check('next shows the second game',
+    (await js(`document.getElementById('games').dataset.index`)) === '1'
+    && (await js(`document.getElementById('gamesStatus').textContent`)).includes('جاسوس'),
+    await js(`document.getElementById('gamesStatus').textContent`));
+
+  await s.click('[data-action="games:next"]');
+  await s.wait(500);
+  check('next reaches the last game and stops there',
+    (await js(`document.getElementById('games').dataset.index`)) === '2'
+    && (await js(`document.getElementById('gamesStatus').textContent`)).includes('پانتومیم')
+    && (await js(`document.querySelector('[data-action="games:next"]').disabled === true`)));
+
+  await s.click('[data-action="games:prev"]');
+  await s.wait(500);
+  check('previous shows the game before it',
+    (await js(`document.getElementById('games').dataset.index`)) === '1'
+    && (await js(`document.querySelector('[data-action="games:prev"]').disabled === false`)));
+
+  await s.click('[data-action="games:goto"][data-value="0"]');
+  await s.wait(500);
+  check('dot buttons jump straight to a game',
+    (await js(`document.getElementById('games').dataset.index`)) === '0'
+    && (await js(`document.querySelector('[data-action="games:goto"][data-value="0"]').getAttribute('aria-current')`)) === 'true');
+
+  await js(`document.querySelector('[data-action="games:next"]').focus()`);
+  await s.eval(`document.querySelector('.games-carousel').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }))`);
+  await s.wait(400);
+  check('arrow key moves to the next game', (await js(`document.getElementById('games').dataset.index`)) === '1');
+  await s.eval(`document.querySelector('.games-carousel').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))`);
+  await s.wait(400);
+  check('the opposite arrow moves back', (await js(`document.getElementById('games').dataset.index`)) === '0');
+
+  const tabbable = await js(`[...document.querySelectorAll('.game-slide a.game-card')].filter(a => a.getAttribute('tabindex') !== '-1').length`);
+  check('only the visible game card is in the tab order', tabbable === 1, `${tabbable} tabbable`);
+  await js(`document.querySelectorAll('.game-slide')[1].querySelector('a').click()`);
+  await s.wait(450);
+  check('clicking a peeking card shows that game instead of opening it',
+    (await js(`document.getElementById('games').dataset.index`)) === '1'
+    && (await js(`location.pathname`)) === '/', await js(`document.getElementById('games').dataset.index`));
+
   const cardThemes = await js(`[...document.querySelectorAll('.game-card')].map(card => ({
     theme: card.dataset.theme,
     primary: getComputedStyle(card).getPropertyValue('--theme-primary').trim()

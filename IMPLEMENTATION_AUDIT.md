@@ -287,4 +287,27 @@ Follow-up Pantomime settings refinement:
   category pool/chooser, paginated full-pool restoration). All green.
 - **Final verification totals:** Spy 60/60 · Pantomime engine 18/18 · Pantomime browser 50/50 ·
   Hub 22/22 · PWA 14/14 = **164 explicit checks** + one full Mafia playthrough. Final root cache
-  `group-games-v17`, nested Spy cache `spyfall-v8`.
+  `group-games-v18`, nested Spy cache `spyfall-v8`.
+
+
+## 18. Horizontal game selector on the hub
+
+Follow-up hub refinement:
+
+- **Horizontal layout:** the three game cards now live in one horizontal sliding row
+  (\`.games-track\`) inside a clipped viewport instead of a static 3-column grid. The active card
+  is centred between its neighbours — with a peek of the adjacent card on the free side — and
+  snaps flush to the edge at the first and last game.
+- **Next / previous controls:** «بازی قبلی» and «بازی بعدی» step through the row and disable at
+  the ends; dot buttons jump straight to a game (44 px targets, `aria-current`), the arrow keys
+  (and Home/End) move through the row, and the status pill announces «بازی · ۱ از ۳» live.
+- **Interaction:** only the visible card is in the tab order (the others are `tabindex="-1"`);
+  clicking a peeking card brings it to the centre instead of opening it, so the peek is a real
+  control, not decoration. Sliding uses a transform with the RTL direction taken from the
+  computed style, and re-centres on resize.
+- **Tests:** hub checks 22 → **33** (horizontal ordering, one active game, previous/next stepping
+  and end stops, dot jumps, keyboard arrows, tab order, peek click, plus the existing route/theme/
+  settings/install/manifest/overflow checks). All green.
+- **Final verification totals:** Spy 60/60 · Pantomime engine 18/18 · Pantomime browser 50/50 ·
+  Hub 33/33 · PWA 14/14 = **175 explicit checks** + one full Mafia playthrough. Root cache
+  `group-games-v18`.
