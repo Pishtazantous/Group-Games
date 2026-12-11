@@ -1,0 +1,202 @@
+# SPYFALL — بازی جاسوس
+
+A complete, presentation-ready **Persian pass-and-play social deduction game** delivered as a
+single-device Progressive Web App. Vanilla HTML/CSS/JS with native ES modules, no framework,
+no build step, no external assets or services.
+
+- **Players:** 3–12, numbered only (بازیکن ۱ … بازیکن ۱۲ — no names, no avatars)
+- **Mode:** pass-and-play on one shared phone
+- **Language / direction:** Persian, RTL
+- **Randomised:** category, secret word, spy players
+- **Chosen by the user:** player count, duration (5–10 minutes), spy count (1–3)
+- **Word bank:** 10 categories × 50 words = 500 unique words, no repeats within a session
+- **Offline:** installable PWA with a local service worker; works offline after the first visit
+
+---
+
+## Screens
+
+| # | Screen | File / view |
+| --- | --- | --- |
+| 01 | خانه | `home` |
+| 02 | تنظیم بازی | `setup` |
+| 03 | خلاصه‌ی آماده‌سازی | `summary` |
+| 04 | تحویل دستگاه | `handoff` |
+| 05 | نمایش نقش | `reveal` |
+| 06 | بازی | `play` |
+| 07 | اتهام | `accuse` |
+| 08 | رأی‌گیری | `vote` (handoff / ballot / result) |
+| 09 | حدس واژه | `guess` (handoff / player / words / wrong / denied) |
+| 10 | پایان بازی | `end` |
+| 11 | قوانین | `rules` |
+
+Plus two private sub-flows on top of the play screen:
+
+- **یادآوری واژه** for agents, gated by a player-number confirmation (`remind`).
+- **اقدام محرمانه / حدس واژه** for spies, gated by the same handoff + player-number check.
+
+## Folder structure
+
+```
+spyfall/
+├── index.html                  app shell (only markup, no logic)
+├── manifest.webmanifest        installable PWA manifest
+├── service-worker.js           app-shell cache, offline fallback, cache cleanup
+├── README.md
+├── css/
+│   ├── tokens.css              colour, type, space, shape, motion tokens
+│   ├── base.css                reset, typography, app shell, utilities
+│   ├── components.css          buttons, cards, tiles, chips, dialogs, privacy
+│   └── screens.css             per-screen composition + responsive rules
+├── data/
+│   └── word-bank.js            10 categories × 50 words with stable ids
+├── icons/
+│   ├── icon-192.png
+│   ├── icon-512.png
+│   ├── icon-maskable-512.png
+│   └── apple-touch-icon.png
+└── js/
+    ├── app.js                  controller: state, navigation, actions, privacy, PWA boot
+    ├── ui.js                   pure view templates + icon set
+    ├── game-engine.js          roles, turns, votes, elimination, results
+    ├── game-config.js          user configuration + validation
+    ├── random-engine.js        crypto-backed random ints, Fisher–Yates, sampling
+    ├── word-history.js         session Set, no-repeat draw, exhaustion
+    ├── timer.js                countdown with pause/resume and state callbacks
+    ├── format.js               time formatting
+    └── word-bank.js (in data/) 500-word dataset
+```
+
+## Design system
+
+- **Palette (CSS custom properties, `tokens.css`):** paper `#F5F3EC`, surface `#FFFFFF`,
+  secondary surface `#E9E5D9`, primary green `#28594D`, secondary green `#3E7765`,
+  text `#263C35`, muted `#5E6B65`, amber `#D99B4A`, coral `#D96C55`, border `#DEDCD2`,
+  disabled `#A8AEA9`. No purple/blue, no gradients.
+- **Type:** Vazirmatn → Vazir → IRANSans → Segoe UI → Tahoma → Arial. Body 16px/1.85,
+  headings 700. Persian text never receives letter-spacing; Latin digits are used for the
+  timer and numeric controls, with tabular numerals.
+- **Shape:** pill buttons, 16–22px card radii. Depth is reserved for the secret card and
+  dialogs; the rest separates by tone and 1px borders.
+- **Space:** 4/8/12/16/24/32/40/48 px tokens; content column `min(100% − 32px, 560px)`.
+- **Touch:** every interactive control is at least 44×44 px.
+- **Motion:** 140–280ms, one screen-in transition, one card-open moment, a timer pulse only
+  for the critical state; all disabled under `prefers-reduced-motion`.
+- **Contrast:** primary text 12.5:1, muted 5.2:1 on the paper ground, white on green 7.9:1,
+  coral-on-white 4.9:1. Focus rings are always visible.
+
+## Game rules implemented
+
+- **Agents** see the category and the secret word. **Spies** see the category only.
+- Spies are teammates but never learn each other's identities.
+- **Turn indicator:** the current player advances with «بازیکن بعدی»; a new round starts when the
+  turn wraps back to the first living player.
+- **Accusation:** choose a living player → confirm → every living player votes secretly,
+  one device handoff per voter. Majority is a strict majority of living players.
+- **Elimination:** the most-voted player is removed; their role is revealed. Agents win only
+  when every spy is eliminated; eliminating one spy never ends a multi-spy game.
+- **Word guess:** a living spy may use the private action once per spy. Correct → spies win;
+  incorrect → the spy stays in the game and play resumes. Limiting each spy to one guess keeps
+  the 50-word list from being brute-forced and is stated in the rules screen.
+- **Timer:** the selected 5–10 minutes. Warning at 60s, critical at 15s, expiry → spies win
+  (only possible while a spy remains, because the game ends as soon as the last spy is caught).
+- The timer pauses during accusations, voting and private handoffs so pass-and-play
+  bookkeeping does not burn the discussion time.
+
+## Word bank & session history
+
+`data/word-bank.js` exports `CATEGORIES` (10 × 50) and a flat `WORD_INDEX`.
+`js/word-history.js` keeps a `Set` of used word ids for the session:
+
+1. categories that still have unused words are considered,
+2. one category is picked at random,
+3. one unused word from it is picked,
+4. its id is added to the set.
+
+Play Again keeps the set; New Session clears it. When all 500 words are used, setup replaces the
+start button with a clear message and a «شروع نشست جدید» action.
+
+## Privacy model
+
+- Roles and words live **only** in the page module state. Nothing secret is written to
+  `localStorage`, `IndexedDB`, cookies, the URL, the service-worker cache or the console.
+- Closed role cards contain no secret in the DOM; the secret is injected only after the tap.
+- After «پنهان‌سازی و تحویل دستگاه» the secret is removed from the DOM before the next handoff.
+- On `visibilitychange` to hidden: the timer pauses, the open secret is cleared from state,
+  the screen DOM is emptied, and on return a full-screen privacy overlay requires an explicit
+  «ادامه». If the app was on a role reveal, continuing returns to the handoff screen.
+- This is a local prototype, not a tamper-proof system; the phone stays in the players' hands.
+
+## PWA / offline
+
+- Manifest: `name`, `short_name: SPYFALL`, `start_url: ./`, `scope: ./`, `display: standalone`,
+  `theme_color: #28594D`, `background_color: #F5F3EC`, `dir: rtl`, 192/512/maskable icons.
+- `service-worker.js` precaches the app shell (HTML, 4 CSS files, 8 JS modules, word bank,
+  manifest, icons), uses network-first navigation with a cached fallback, cache-first static
+  assets, versioned cache names, cleanup of old `spyfall-*` caches.
+- The install button appears on Home when the browser fires `beforeinstallprompt`.
+- **Android/desktop:** install button or browser menu → «نصب برنامه / افزودن به صفحه اصلی».
+- **iOS Safari:** Share → «افزودن به صفحه خانه» (documented here; iOS has no install prompt).
+
+## Run locally
+
+ES modules require an HTTP origin (not `file://`). From the repository root:
+
+```bash
+python -m http.server 8787
+# http://127.0.0.1:8787/spyfall/
+```
+
+Deploying on GitHub Pages works unchanged; the site root service worker and this game's own
+service worker both cache the app, and all paths are relative.
+
+## QA
+
+Requires Node 22+ and Chrome/Edge (override with `CHROME=/path/to/chrome`).
+
+```bash
+node tools/v3-tests.mjs     # 44 scenario checks against http://127.0.0.1:8787/spyfall/
+node tools/v3-drive.mjs     # walks every screen and writes shots/v3/*.png
+```
+
+The tests drive the real UI for configuration, reveal, play, accusation, voting, private
+actions, Play Again/New Session and privacy; they import the modules for state assertions and
+for the timer-expiry and exhausted-session cases. Latest run: **44/44 checks passed, zero
+console errors**, including offline navigation, no horizontal overflow at 360/375/390/430/768/1280,
+and one accessible name on every button.
+
+## Known limitations
+
+- **Single device only.** No backend, so no online multiplayer; pass-and-play is the mode.
+- **Session history is in memory.** A refresh ends the session and word history (deliberate:
+  persisting it would persist game metadata; roles/words are never persisted).
+- **Social secrecy.** The app hides secrets between turns but cannot stop a neighbour looking
+  over a shoulder; handoff screens ask players to close their eyes.
+- **One guess per spy** is a balance rule added on top of the brief (which only said a wrong
+  guess returns to play). It is shown in the rules screen.
+- **No image-generation tool was available**, so the visual target was built directly from the
+  brief's palette and typography and verified from real screenshots at the reference widths
+  rather than from a generated comp. See `../shots/v3/`.
+- The service worker caches only public app-shell assets; no secret is ever cached.
+
+## Definition-of-done checklist
+
+| Requirement | Status |
+| --- | --- |
+| 11 required screens implemented and consistent | **PASS** |
+| Persian + RTL throughout | **PASS** |
+| No name/nickname fields; numbered players only | **PASS** |
+| Player count 3–12 chosen by user | **PASS** |
+| Duration 5–10 chosen by user | **PASS** |
+| Spy count 1–3, dynamic by player count, chosen by user | **PASS** |
+| Only category, word and spies randomised (crypto + Fisher–Yates) | **PASS** |
+| Exactly 10 categories × 50 unique words = 500 | **PASS** (asserted by test) |
+| No repeated word within a session | **PASS** |
+| Multiple spies, no mutual identities, one escape does not end game | **PASS** |
+| Pass-and-play handoff, secrets cleared between turns | **PASS** |
+| Every button functional; end-to-end flow tested | **PASS** |
+| PWA install, manifest, icons, offline, cache cleanup | **PASS** |
+| Responsive at 360/375/390/430/768/1280 | **PASS** |
+| No critical JS errors | **PASS** |
+| README complete | **PASS** |
+| Full 44-check scenario suite | **PASS** |

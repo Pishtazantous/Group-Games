@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>spyfall icon</title>
+<style>html,body{margin:0;height:100%;background:#28594D;overflow:hidden}svg{display:block;width:100%;height:100%}</style>
+</head>
+<body>
+<svg id="art" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+  const params = new URLSearchParams(location.search);
+  const scale = parseFloat(params.get('scale') || '1');
+  document.getElementById('art').innerHTML = `
+    <rect width="1024" height="1024" fill="#28594D"/>
+    <g transform="translate(512 512) scale(${scale}) translate(-512 -512)">
+      <circle cx="512" cy="512" r="352" fill="none" stroke="#F5F3EC" stroke-width="12" opacity=".3"/>
+      <circle cx="512" cy="512" r="300" fill="#F5F3EC"/>
+      <g fill="#28594D">
+        <circle cx="512" cy="458" r="96"/>
+        <path d="M466 528h92l-16 118a24 24 0 0 1-60 0z"/>
+      </g>
+    </g>`;
+</script>
+</body></html>

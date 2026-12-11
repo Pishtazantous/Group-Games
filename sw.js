@@ -2,7 +2,7 @@
    Bump VERSION whenever the shipped files change. */
 'use strict';
 
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `group-games-${VERSION}`;
 const BASE = new URL('./', self.location).href;
 
@@ -24,6 +24,20 @@ const ASSETS = [
   'spyfall/',
   'spyfall/index.html',
   'spyfall/manifest.webmanifest',
+  'spyfall/service-worker.js',
+  'spyfall/css/tokens.css',
+  'spyfall/css/base.css',
+  'spyfall/css/components.css',
+  'spyfall/css/screens.css',
+  'spyfall/data/word-bank.js',
+  'spyfall/js/app.js',
+  'spyfall/js/format.js',
+  'spyfall/js/game-config.js',
+  'spyfall/js/game-engine.js',
+  'spyfall/js/random-engine.js',
+  'spyfall/js/timer.js',
+  'spyfall/js/ui.js',
+  'spyfall/js/word-history.js',
   'spyfall/icons/icon-192.png',
   'spyfall/icons/icon-512.png',
   'spyfall/icons/icon-maskable-512.png',

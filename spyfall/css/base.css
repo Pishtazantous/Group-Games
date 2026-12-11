@@ -1,0 +1,187 @@
+/* ============================================================
+   SPYFALL — reset, typography, app shell
+   ============================================================ */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  padding-bottom: env(safe-area-inset-bottom);
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, p, ul, ol, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--green-2); text-underline-offset: 3px; }
+img, svg { display: block; max-width: 100%; }
+[hidden] { display: none !important; }
+
+h1 {
+  font-size: var(--text-h1);
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: var(--text-h2);
+  font-weight: 700;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+h3 {
+  font-size: var(--text-h3);
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+p { text-wrap: pretty; }
+
+.lede {
+  color: var(--muted);
+  font-size: 0.98rem;
+  line-height: 1.95;
+  max-width: 46ch;
+}
+
+.muted { color: var(--muted); }
+.small { font-size: var(--text-small); }
+.tiny { font-size: var(--text-tiny); line-height: 1.75; }
+.strong { font-weight: 700; }
+.center { text-align: center; }
+
+/* Numbers read as data, not prose */
+.num,
+.clock,
+.timer-value {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+:focus-visible {
+  outline: 2px solid var(--green-2);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+::selection { background: var(--green-soft); color: var(--green-ink); }
+
+/* ---------- app shell ---------- */
+.app {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.screen {
+  width: min(100% - 32px, var(--content));
+  margin-inline: auto;
+  flex: 1;
+  padding: var(--s5) 0 var(--s7);
+  animation: screen-in var(--dur-slow) var(--ease) both;
+}
+
+.screen:focus { outline: none; }
+
+@keyframes screen-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- screen header (back + title) ---------- */
+.screen-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  margin-bottom: var(--s4);
+  min-height: 44px;
+}
+
+.screen-head .grow { flex: 1; min-width: 0; }
+.screen-head h1,
+.screen-head h2 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.screen-head .kicker { display: block; }
+
+.back-btn {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--green);
+  border-radius: var(--r-pill);
+  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+.back-btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
+.back-btn svg { width: 20px; height: 20px; }
+
+.kicker {
+  font-size: var(--text-tiny);
+  font-weight: 500;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+/* ---------- utilities ---------- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.stack > * + * { margin-top: var(--s3); }
+.stack-lg > * + * { margin-top: var(--s5); }
+.mt-2 { margin-top: var(--s2); }
+.mt-3 { margin-top: var(--s3); }
+.mt-4 { margin-top: var(--s4); }
+.mt-5 { margin-top: var(--s5); }
+.mt-6 { margin-top: var(--s6); }
+
+.divider {
+  height: 1px;
+  border: 0;
+  background: var(--border);
+  margin: var(--s5) 0;
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

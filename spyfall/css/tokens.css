@@ -1,0 +1,76 @@
+/* ============================================================
+   SPYFALL — design tokens
+   One light, family-friendly world: warm paper ground, deep
+   emerald as the authority colour, amber for secrets, coral for
+   danger. Everything below references these roles only.
+   ============================================================ */
+:root {
+  /* Colour roles */
+  --bg: #F5F3EC;
+  --surface: #FFFFFF;
+  --surface-2: #E9E5D9;
+  --surface-3: #F0EDE4;
+
+  --green: #28594D;
+  --green-2: #3E7765;
+  --green-soft: #E4ECE7;
+  --green-ink: #1D443B;
+
+  --text: #263C35;
+  --muted: #5E6B65;
+  --muted-2: #78837D;
+
+  --amber: #D99B4A;
+  --amber-soft: #F7E9D2;
+  --amber-ink: #7D5416;
+
+  --coral: #D96C55;
+  --coral-soft: #F8E3DD;
+  --coral-ink: #8F3A28;
+
+  --border: #DEDCD2;
+  --border-strong: #CBC7B9;
+  --disabled: #A8AEA9;
+  --disabled-bg: #E7E4DB;
+
+  /* Type */
+  --font: "Vazirmatn", "Vazir", "IRANSansX", "IRANSans", "Segoe UI", Tahoma, Arial, sans-serif;
+  --text-body: 1rem;
+  --text-small: 0.875rem;
+  --text-tiny: 0.78rem;
+  --text-h1: clamp(1.9rem, 7.4vw, 2.5rem);
+  --text-h2: clamp(1.35rem, 5vw, 1.6rem);
+  --text-h3: 1.05rem;
+  --text-display: clamp(3.4rem, 15vw, 4.6rem);
+  --leading-body: 1.85;
+  --leading-tight: 1.35;
+
+  /* Space */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 40px;
+  --s8: 48px;
+
+  /* Shape */
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 22px;
+  --r-pill: 999px;
+
+  /* Depth — only things that truly float */
+  --shadow-card: 0 22px 44px -34px rgba(38, 60, 53, 0.45);
+  --shadow-pop: 0 28px 64px -28px rgba(38, 60, 53, 0.32);
+  --ring: 0 0 0 3px rgba(62, 119, 101, 0.28);
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --dur-fast: 140ms;
+  --dur: 200ms;
+  --dur-slow: 280ms;
+
+  --content: 560px;
+}

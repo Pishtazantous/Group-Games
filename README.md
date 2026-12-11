@@ -1,188 +1,137 @@
-# دورهمی — Mafia & Spyfall
+# دورهمی — Mafia & SPYFALL
 
-Two pass-and-play social-deduction games for a single phone, fully in Persian (RTL).
-Vanilla HTML/CSS/JS, no build step, no dependencies, no backend, installable as a PWA and
-playable offline after the first visit.
+Two Persian pass-and-play social-deduction games on one shared phone. Vanilla HTML/CSS/JS,
+no build step, no backend, installable as PWAs and playable offline after the first visit.
 
-| Game | Players | Entry point |
-| --- | --- | --- |
-| مافیا (Mafia) | 6–12 | [`mafia/index.html`](mafia/index.html) |
-| جاسوس (Spyfall) | 3–12 | [`spyfall/index.html`](spyfall/index.html) |
-| Hub / launcher | — | [`index.html`](index.html) |
+| Game | Players | Entry point | Implementation |
+| --- | --- | --- | --- |
+| مافیا (Mafia) | 6–12 | [`mafia/index.html`](mafia/index.html) | single self-contained HTML file |
+| اسپایفال (SPYFALL) | 3–12 | [`spyfall/index.html`](spyfall/index.html) | modular ES modules + CSS files |
+| Hub / launcher | — | [`index.html`](index.html) | single HTML file |
 
-## What is in here
+SPYFALL has its own detailed documentation, QA results and definition-of-done checklist:
+[`spyfall/README.md`](spyfall/README.md).
+
+## Structure
 
 ```
 .
-├── index.html                  hub: game picker, install instructions
+├── index.html                  hub / launcher
 ├── manifest.webmanifest        hub manifest
-├── sw.js                       one service worker for the whole site (scope ./)
+├── sw.js                       site service worker (hub + Mafia + SPYFALL shell)
 ├── .nojekyll                   keeps GitHub Pages from running Jekyll
-├── icons/                      hub icons (192, 512, maskable, apple-touch)
+├── icons/                      hub icons
 ├── mafia/
-│   ├── index.html              complete game: markup + CSS + JS in one file
+│   ├── index.html              complete Mafia game (markup + CSS + JS in one file)
 │   ├── manifest.webmanifest
 │   └── icons/
 ├── spyfall/
-│   ├── index.html              complete game: markup + CSS + JS in one file
+│   ├── index.html              app shell
 │   ├── manifest.webmanifest
-│   └── icons/
+│   ├── service-worker.js       app-shell cache, offline fallback, cleanup
+│   ├── README.md
+│   ├── css/                    tokens, base, components, screens
+│   ├── data/word-bank.js       10 categories × 50 words with stable ids
+│   ├── icons/                  192 / 512 / maskable / apple-touch
+│   └── js/                     app, ui, game-engine, config, random, history, timer, format
 ├── .github/workflows/deploy.yml
 └── tools/                      local verification only (not shipped behaviour)
-    ├── icons.html              SVG icon masters, rendered with headless Chrome
-    ├── make_icons.py           resizes masters into the PWA icon set
-    ├── browser.mjs             tiny CDP driver (Node 22+, no dependencies)
-    ├── check-data.mjs          asserts 10 categories × 50 unique words
-    ├── check-pwa.mjs           offline + service-worker assertions
-    ├── check-layout.mjs        overflow check at 390 / 768 / 1280
-    ├── check-spyfall-flow.mjs  reveal → accuse → guess → end, no console errors
-    ├── e2e-mafia.mjs           full Mafia game, including a reload
-    ├── shots-mafia.mjs         screenshots for Mafia
-    └── shots-spyfall.mjs       screenshots + flow walk-through for Spyfall
+    ├── browser.mjs             tiny CDP driver, Node 22+, no dependencies
+    ├── v3-tests.mjs            44 SPYFALL scenario checks
+    ├── v3-drive.mjs            screenshots for every SPYFALL screen
+    ├── e2e-mafia.mjs           full Mafia game including a reload
+    ├── shots-mafia.mjs         Mafia screenshots
+    ├── check-layout.mjs        overflow check at 360–1280
+    ├── icons.html              icon masters (Mafia / hub)
+    ├── spyfall-icon.html       icon masters (SPYFALL)
+    └── make_icons.py           resizes masters into the PWA icon sets
 ```
 
 ## Run locally
 
-Service workers need a secure context; `localhost` counts.
+SPYFALL uses native ES modules, so it must be served over HTTP; `localhost` is a secure
+context, which also satisfies the service worker.
 
 ```bash
 python -m http.server 8787
-# open http://127.0.0.1:8787/
+# hub:      http://127.0.0.1:8787/
+# Mafia:    http://127.0.0.1:8787/mafia/
+# SPYFALL:  http://127.0.0.1:8787/spyfall/
 ```
-
-Opening `index.html` via `file://` still plays both games, but the service worker and the
-install prompt will not be available (browser restriction).
 
 ## Deploy on GitHub Pages
 
-### Option A — GitHub Actions (recommended)
-
-1. Create a repository and push this folder to `main`.
+1. Push this repository to `main`.
 2. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
-3. Push to `main`. `.github/workflows/deploy.yml` verifies the static files, uploads the whole
-   repository as the Pages artifact and deploys it.
-4. The site lands at `https://<user>.github.io/<repo>/`. All asset paths in the pages are
-   relative, so the subpath works without changes.
+3. `.github/workflows/deploy.yml` verifies the static files, uploads the repository as the
+   Pages artifact and deploys it. `.nojekyll` is included.
+4. Everything is relative-path based, so it works under `https://<user>.github.io/<repo>/`.
 
-### Option B — manual deployment
-
-```bash
-git subtree push --prefix . origin gh-pages
-```
-
-or copy the folder to a `gh-pages` branch and enable Pages from that branch. Keep `.nojekyll`
-in the published root.
-
-### After deploying
-
-Open the site once on each device. The service worker precaches the hub, both games, all three
-manifests and the icon set, so later visits work offline. Bump `VERSION` in `sw.js` whenever
-you change shipped files, otherwise devices keep the old cache.
+Manual alternative: push the folder to a `gh-pages` branch and enable Pages from that branch.
 
 ## PWA configuration
 
-- Each game has its own manifest (`start_url: "./"`, `scope: "./"`, `display: standalone`,
-  `dir: rtl`, `lang: fa`, theme/background colours matching the game) so it can be installed
-  as its own app.
-- One service worker at the site root is registered from the hub and from both games:
-  `register('../sw.js', { scope: '../' })`. The scope stays inside the worker's directory, so
-  no `Service-Worker-Allowed` header is needed.
-- Navigations are network-first with a cached fallback per game; other GET requests are
-  cache-first with a background refresh.
-- Icons: 192×192 and 512×512 `any`, plus a 512×512 `maskable` with the artwork inside the
-  safe zone.
+- Each app has its own manifest (`start_url ./`, `scope ./`, `display standalone`, `dir rtl`,
+  matching theme/background colours, 192 + 512 + maskable icons), so each can be installed
+  separately from its own page.
+- The site root `sw.js` precaches the hub, Mafia and the SPYFALL shell. SPYFALL additionally
+  registers its own `spyfall/service-worker.js` with a `/spyfall/` scope and its own versioned
+  cache. Both are safe to coexist; the nested worker takes over inside its scope.
+- Bump the cache version in either worker after changing shipped files.
+- Icons are regenerated from the masters in `tools/` (headless Chrome → Pillow).
 
-### Regenerating icons
+## Mafia (خلاصه)
 
-```bash
-# masters are rendered from tools/icons.html with headless Chrome; see commands in git history
-python tools/make_icons.py
-```
+- 6–8 players → 2 mafia, 9–11 → 3, 12 → 4; doctor and detective always present, rest villagers.
+- Night: mafia kill → doctor save (self-save allowed) → detective investigation (private).
+- Dawn announces a save anonymously or reveals the victim's role; day has a discussion timer
+  (1/2/3 minutes) and a secret sequential vote; ties eliminate nobody.
+- Mafia win at parity; villagers win when every mafia is out.
+- Single file, all state in `localStorage['mafia.state.v1']` so a refresh resumes the game.
 
-## Game rules as implemented
+## SPYFALL (خلاصه)
 
-### Mafia
+- Users pick player count (3–12), duration (5–10 min) and spy count (1–3, dynamic by player count).
+  Category, secret word and spy identities are the only randomised values.
+- Agents see category + word; spies see category only and never learn each other's identities.
+- 500 words in 10 categories, no repeats within a session; Play Again keeps history,
+  New Session clears it.
+- Accusation → secret sequential vote → majority eliminates and reveals a role. Agents win when
+  all spies are caught. A living spy may make one private word guess; correct wins, wrong
+  returns to play. Timer expiry wins for the spies.
+- Privacy: secrets are never persisted, closed cards contain no secret in the DOM, the screen
+  is wiped and overlaid when the app goes to the background, and handoffs require an explicit
+  continue. This is a local prototype, not tamper-proof.
+- Full details: [`spyfall/README.md`](spyfall/README.md).
 
-- 6–8 players → 2 mafia, 9–11 → 3, 12 → 4. Doctor and detective are always present, the rest
-  are villagers.
-- **Night order:** mafia choose a victim → doctor saves one player (self-save allowed) →
-  detective investigates one player privately. Dead special roles are skipped.
-- **Dawn:** a save is announced anonymously ("nobody died"); a kill reveals the victim's role.
-- **Day:** discussion timer (1/2/3 minutes), then every living player votes secretly in turn.
-  The most-voted player is eliminated; a tie eliminates nobody.
-- **Win:** mafia win when their count is greater than or equal to the remaining players;
-  villagers win when every mafia is out.
-
-### Spyfall
-
-- One spy, the rest are agents who see the secret **word** and its **category**.
-- Ten categories with **50 words each** (places, food, objects, jobs, animals, sports,
-  countries, cities, clothes, vehicles). Players pick any combination in setup; each round draws
-  one category from that selection and one word from it.
-- The word list is never shown on the shared play screen. It appears only inside the spy's private
-  guess screen (behind a hand-off), where the 50 words of the round's category are searchable.
-- The play screen is deliberately minimal: a large timer, a pause control, the accusation and
-  private-action buttons, and an end link. No chat log, no turn tracker, no location grid.
-- Timer 4/6/8/10 minutes, default 8 (the usual length for the tabletop game). Accusations pause
-  the clock; the clock resumes after the vote.
-- Optional **spy hint**: the spy's card shows only the category name («غذاها»), never the word.
-- **Accusation:** pick a suspect, every player votes yes/no in turn. A majority reveals the
-  suspect. If it is the spy, agents win; if not, 60 seconds are removed and play continues.
-- **Private action:** the spy guesses the word from the round's category list. A correct guess wins
-  immediately; a wrong guess loses. Guarded by a hand-off screen and a confirmation.
-- **Timeout:** if the clock reaches zero, the spy wins.
-
-## State and privacy
-
-- State is persisted in `localStorage` under `mafia.state.v1` and `spyfall.state.v1`; a refresh
-  or an accidental tab close resumes the same screen. Timers store an absolute `endsAt`, so
-  they keep running across reloads.
-- Role cards are only rendered when revealed, so a screen reader cannot read a hidden role, and
-  there is no back navigation into a previous player's reveal.
-- Everything is client-side. No requests are made after the first load except fetching the
-  page itself.
-
-## Known limitations (by design)
-
-- **No online multiplayer.** There is no backend and no external API, so true remote play is
-  impossible. The closest feasible mode is the implemented pass-and-play on one device.
-- **Single-file delivery has a hard limit.** All markup, CSS and game logic live inside each
-  game's `index.html`, but a browser will not install a PWA from a `data:` manifest or register
-  a `blob:` service worker. The three small companion files (`manifest.webmanifest`, `sw.js`,
-  icons) are therefore required for installability and offline play. Without them the game
-  still runs, just not offline or installable.
-- **Pass-and-play secrecy is social.** The app hides every card between turns, but it cannot
-  stop a neighbour from looking at the screen. Night hand-off screens ask everyone to close
-  their eyes.
-- **Spyfall offers one category per round.** The word list in the guess screen is the round's
-  category (50 words), not all 500, so the spy cannot browse every category at once.
-- The advanced **Sheriff / Joker** variants described in some Persian rules articles are not
-  implemented. The game follows the base rules: one spy, a majority accusation, and the spy's
-  one-shot word guess.
-
-## Accessibility
-
-- Every screen is reachable by keyboard; focus moves to the new screen on navigation and is
-  restored to the pressed control when the same screen re-renders.
-- Real `<button>`/`<form>`/`<dialog>` elements, visible focus rings, 44–52 px touch targets,
-  ARIA labels on icon-only controls, `aria-pressed` on selections, `aria-expanded` on role
-  cards, live regions for screen changes and toasts.
-- Contrast: body text on the dark grounds is above 7:1; muted text stays above 4.5:1.
-- `prefers-reduced-motion` removes entrance and card animations.
-- The layout uses `env(safe-area-inset-bottom)` and does not disable pinch-zoom.
-
-## Verification tools
-
-The `tools/` scripts are development aids, not part of the games. They need Node 22+ and a
-Chrome/Edge binary (override with `CHROME=/path/to/chrome`).
+## Verification
 
 ```bash
-node tools/shots-mafia.mjs      # walks a full Mafia round, writes shots/*.png
-node tools/shots-spyfall.mjs    # walks reveal → play → accusation → guess → end
+node tools/v3-tests.mjs      # SPYFALL: 44/44 checks, drives the real UI
+node tools/v3-drive.mjs      # screenshots → shots/v3/
+node tools/e2e-mafia.mjs     # full Mafia game + reload persistence
+node tools/check-layout.mjs  # hub pages: no horizontal overflow
 ```
 
-Both fail loudly on missing controls and print any console errors.
+Latest SPYFALL run: **44/44 checks passed, zero console errors**, including 3- and 12-player
+setups, spy-count rules, role secrecy, no-repeat words, Play Again/New Session, majority and
+no-majority votes, multi-spy elimination, correct/incorrect guesses, timer expiry, privacy
+overlay, exhausted session, offline load, responsive widths and accessible names.
+
+## Known limitations
+
+- **Single-device only.** No backend and no external services, so online multiplayer is out of
+  scope by design.
+- **Pass-and-play secrecy is social.** The app hides every card between turns but cannot stop a
+  neighbour from looking over a shoulder.
+- **SPYFALL session history is in memory.** A refresh ends the session (roles and words are
+  never persisted, by design).
+- **SPYFALL allows one word guess per spy** to keep the 50-word list from being brute-forced;
+  this is documented in its rules screen.
+- **Mafia** keeps its state in `localStorage`; clearing site data resets a game in progress.
+- No external fonts or icon libraries; the Persian stack falls back to Tahoma/Arial if Vazir
+  is not installed.
 
 ## License
 
-MIT — do whatever you want with it, attribution appreciated.
+MIT.
