@@ -83,39 +83,90 @@ try {
     (await js(`document.querySelectorAll('.wizard-team').length`)) === 1
     && (await js(`document.querySelector('.team-tab[data-value="1"]').classList.contains('is-active')`)));
 
-  /* ---------- timing + rule steps persist ---------- */
+  /* ---------- stepper settings step by the promised increments ---------- */
   await openSetup(2);
-  await s.click('[data-action="config:duration"][data-value="45"]');
-  await s.click('[data-action="config:rounds"][data-value="2"]');
+  const durationValue = () => s.text('[data-setting="duration"] .step-value b');
+  const roundsValue = () => s.text('[data-setting="rounds"] .step-value b');
+  const durationBefore = Number(await durationValue());
+  await s.click('[data-action="config:duration:inc"]');
+  const durationAfter = Number(await durationValue());
+  check('duration increases by exactly 30 seconds per press', durationAfter === durationBefore + 30, `${durationBefore} → ${durationAfter}`);
+  const roundsBefore = Number(await roundsValue());
+  await s.click('[data-action="config:rounds:dec"]');
+  const roundsAfter = Number(await roundsValue());
+  check('rounds decrease by exactly one per press', roundsAfter === roundsBefore - 1, `${roundsBefore} → ${roundsAfter}`);
+  // leave a non-default, deterministic pair for the reload assertion
+  if ((await roundsValue()) !== '2') await s.click('[data-action="config:rounds:dec"]');
   await s.wait(300);
   await openSetup(2);
-  check('duration and round choices persist across reloads',
-    await js(`document.querySelector('[data-action="config:duration"][data-value="45"]').getAttribute('aria-pressed') === 'true'
-      && document.querySelector('[data-action="config:rounds"][data-value="2"]').getAttribute('aria-pressed') === 'true'`));
+  check('stepper duration and round choices persist across reloads',
+    (await durationValue()) === String(durationAfter) && (await roundsValue()) === '2',
+    `${await durationValue()}s / ${await roundsValue()} rounds`);
   check('no secret word is stored in localStorage',
     await js(`Object.keys(localStorage).every(key => !/word|secret/i.test(key))`));
+
+  await s.click('[data-action="setup:step"][data-value="3"]');
+  const difficultyValue = () => s.text('[data-setting="difficulty"] .step-value b');
+  await s.click('[data-action="config:difficulty:inc"]');
+  await s.click('[data-action="config:difficulty:inc"]');
+  await s.click('[data-action="config:difficulty:inc"]');
+  check('difficulty offers four options through the step buttons',
+    (await difficultyValue()) === 'سخت' && (await js(`document.querySelector('[data-action="config:difficulty:inc"]').disabled`)) === true);
+  await s.click('[data-action="config:skips:inc"]');
+  check('skip allowance can be increased with its button', (await s.text('[data-setting="skips"] .step-value b')) === '4');
+  await s.click('[data-action="config:skips:dec"]');
+  for (let i = 0; i < 3; i += 1) await s.click('[data-action="config:difficulty:dec"]');
+  check('difficulty can step back to all categories', (await difficultyValue()) === 'همه');
 
   /* ---------- category mode + guard on the last step ---------- */
   await openSetup(4);
   check('the start action lives on the last step', (await has('[data-action="game:start"]')) === true);
   await chooseMode('turn');
-  check('turn mode exposes the category pool', (await js(`document.querySelectorAll('.cat-chip').length`)) === 10);
+  const categoryTotal = await js(`(async () => (await import('./js/data.js')).CATEGORIES.length)()`);
+  const selectedTotal = () => js(`(async () => (await import('./js/app.js')).__test.state.config.categories.length)()`);
+  const visibleSelected = () => js(`document.querySelectorAll('.cat-chip[aria-pressed="true"]').length`);
+  const visibleUnselected = () => js(`document.querySelectorAll('.cat-chip[aria-pressed="false"]').length`);
+  const nextPageDisabled = () => js(`document.querySelector('[data-action="config:categoryPage"][data-value="1"]').disabled`);
+  const prevPageDisabled = () => js(`document.querySelector('[data-action="config:categoryPage"][data-value="-1"]').disabled`);
+  check('turn mode paginates the category pool without scrolling',
+    (await js(`document.querySelectorAll('.cat-chip').length`)) === Math.min(6, categoryTotal)
+    && (await has('.category-pager'))
+    && (await js(`document.documentElement.scrollHeight <= innerHeight + 1`)));
   await chooseMode('all');
   check('all-categories mode hides manual category selection', (await js(`document.querySelectorAll('.cat-chip').length`)) === 0);
   await chooseMode('turn');
-  for (let i = 0; i < 9; i += 1) await s.click('.cat-chip[aria-pressed="true"]');
-  check('categories can be narrowed down', (await js(`document.querySelectorAll('.cat-chip[aria-pressed="true"]').length`)) === 1);
-  await js(`document.querySelector('.cat-chip[aria-pressed="true"]').click()`);
-  await s.wait(300);
-  check('at least one category always stays selected',
-    (await js(`document.querySelectorAll('.cat-chip[aria-pressed="true"]').length`)) === 1);
+
+  // narrow down through every page, then the last selected category must stay locked
+  for (let guard = 0; guard < 40; guard += 1) {
+    if ((await selectedTotal()) <= 1) break;
+    if ((await visibleSelected()) > 0) {
+      await s.click('.cat-chip[aria-pressed="true"]');
+      continue;
+    }
+    if (await nextPageDisabled()) break;
+    await s.click('[data-action="config:categoryPage"][data-value="1"]');
+  }
+  check('categories can be narrowed down to one', (await selectedTotal()) === 1);
+  while (!(await prevPageDisabled())) await s.click('[data-action="config:categoryPage"][data-value="-1"]');
+  for (let guard = 0; guard < 20 && (await visibleSelected()) === 0; guard += 1) {
+    if (await nextPageDisabled()) break;
+    await s.click('[data-action="config:categoryPage"][data-value="1"]');
+  }
+  if ((await visibleSelected()) > 0) await s.click('.cat-chip[aria-pressed="true"]');
+  check('at least one category always stays selected', (await selectedTotal()) === 1);
 
   // restore the full pool and default all-mode for the main flow
-  for (let i = 0; i < 10; i += 1) {
-    const unpressed = await js(`document.querySelectorAll('.cat-chip[aria-pressed="false"]').length`);
-    if (unpressed === 0) break;
-    await s.click('.cat-chip[aria-pressed="false"]');
+  while (!(await prevPageDisabled())) await s.click('[data-action="config:categoryPage"][data-value="-1"]');
+  for (let guard = 0; guard < 40; guard += 1) {
+    if ((await selectedTotal()) === categoryTotal) break;
+    if ((await visibleUnselected()) > 0) {
+      await s.click('.cat-chip[aria-pressed="false"]');
+      continue;
+    }
+    if (await nextPageDisabled()) break;
+    await s.click('[data-action="config:categoryPage"][data-value="1"]');
   }
+  check('the full category pool can be restored page by page', (await selectedTotal()) === categoryTotal);
   await chooseMode('all');
 
   // rules dialog
@@ -212,11 +263,10 @@ try {
   await s.wait(200);
   await s.click('[data-action="setup:step"][data-value="4"]');
   await chooseMode('turn');
-  if ((await js(`document.querySelectorAll('.cat-chip[aria-pressed="true"]').length`)) === 10) {
+  if ((await js(`document.querySelectorAll('.cat-chip[aria-pressed="false"]').length`)) === 0) {
     await js(`document.querySelectorAll('.cat-chip')[0].click()`);
     await s.wait(250);
   }
-  const selectedNames = await js(`[...document.querySelectorAll('.cat-chip[aria-pressed="true"]')].map(c => c.dataset.value)`);
   await s.click('[data-action="game:start"]');
   await s.click('[data-action="game:begin"]');
   await s.resize(360, 640);
@@ -225,12 +275,19 @@ try {
   check('turn mode shows a fitting category chooser before the word',
     (await has('.category-picker')) && !(await has('.word-text')) && chooserFit.sh <= chooserFit.ih + 1,
     `chooser ${chooserFit.sh}/${chooserFit.ih}`);
-  const optionValues = await js(`[...document.querySelectorAll('.category-option')].map(b => b.dataset.value)`);
-  check('the chooser only offers the selected categories',
-    optionValues.length === selectedNames.length && optionValues.every(id => selectedNames.includes(id)),
-    `${optionValues.length} options / ${selectedNames.length} selected`);
+  const visibleOptions = await js(`[...document.querySelectorAll('.category-option')].map(b => b.dataset.value)`);
+  const chooserData = await js(`(async () => {
+    const state = (await import('./js/app.js')).__test.state;
+    return { selected: state.game.config.categories, choices: state.categoryChoices.map(choice => choice.id) };
+  })()`);
+  check('the chooser still only offers the selected categories across its pages',
+    chooserData.choices.length === chooserData.selected.length
+    && chooserData.choices.every(id => chooserData.selected.includes(id))
+    && visibleOptions.length <= 6
+    && (await has('.category-pager')),
+    `${chooserData.choices.length} choices / ${visibleOptions.length} on this page`);
 
-  const chosen = optionValues[0];
+  const chosen = visibleOptions[0];
   await s.click(`[data-action="category:choose"][data-value="${chosen}"]`);
   await s.wait(300);
   const turnGame = await js(`(async () => { const g = (await import('./js/app.js')).__test.state.game; return { wordCategory: g.currentWord.category, chosen: g.chosenCategory }; })()`);
@@ -243,7 +300,7 @@ try {
   /* ---------- difficulty filter narrows the turn-mode chooser ---------- */
   await resetGame();
   await s.click('[data-action="setup:step"][data-value="3"]');
-  await s.click('[data-action="config:difficulty"][data-value="3"]');
+  for (let i = 0; i < 3; i += 1) await s.click('[data-action="config:difficulty:inc"]');
   await s.click('[data-action="setup:step"][data-value="4"]');
   await chooseMode('turn');
   await s.click('[data-action="game:start"]');
@@ -255,8 +312,8 @@ try {
     const config = app.__test.state.game.config;
     const selected = new Set(config.categories);
     const eligible = new Set(data.ALL_WORDS.filter(w => selected.has(w.category) && w.difficulty === 3).map(w => w.category));
-    const options = [...document.querySelectorAll('.category-option')].map(button => button.dataset.value);
-    return { options, eligible: [...eligible] };
+    const choices = app.__test.state.categoryChoices.map(choice => choice.id);
+    return { options: choices, eligible: [...eligible], visible: document.querySelectorAll('.category-option').length };
   })()`);
   check('the difficulty filter only offers categories that have matching words',
     hardChoices.options.length === hardChoices.eligible.length && hardChoices.options.length > 0

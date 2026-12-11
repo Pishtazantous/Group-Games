@@ -45,6 +45,42 @@ function timerText(ms) {
   return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
 }
 
+const settingStepper = ({ setting, label, meta, action, display, unit, index, total }) => {
+  const canDec = index > 0;
+  const canInc = index < total - 1;
+  const ticks = Array.from({ length: total }, (_, tick) =>
+    `<span class="${tick <= index ? 'is-on' : ''}"></span>`).join('');
+  return `
+    <div class="setting-block setting-stepper-block" data-setting="${setting}">
+      <div class="setting-head">
+        <span class="setting-label">${label}</span>
+        <span class="setting-meta">${meta}</span>
+      </div>
+      <div class="setting-stepper" role="group" aria-label="${label}">
+        <button type="button" class="step-btn" data-action="${action}:dec" aria-label="کاهش ${label}" ${canDec ? '' : 'disabled'}>${I.minus}</button>
+        <output class="step-value" aria-live="polite" aria-atomic="true"><b>${display}</b><span>${unit}</span></output>
+        <button type="button" class="step-btn" data-action="${action}:inc" aria-label="افزایش ${label}" ${canInc ? '' : 'disabled'}>${I.plus}</button>
+      </div>
+      <div class="step-track" aria-hidden="true">${ticks}</div>
+    </div>`;
+};
+
+export const CATEGORY_PAGE_SIZE = 6;
+
+const categoryPageWindow = (total, page) => {
+  const pages = Math.max(1, Math.ceil(total / CATEGORY_PAGE_SIZE));
+  const current = Math.min(Math.max(0, Number(page) || 0), pages - 1);
+  const start = current * CATEGORY_PAGE_SIZE;
+  return { pages, current, start, end: Math.min(total, start + CATEGORY_PAGE_SIZE) };
+};
+
+const categoryPager = ({ action, pages, current, start, end, total, label }) => pages > 1 ? `
+  <div class="category-pager" role="group" aria-label="${label}">
+    <button type="button" class="pager-btn" data-action="${action}" data-value="-1" ${current <= 0 ? 'disabled' : ''}>قبلی</button>
+    <span class="pager-copy">${start + 1}–${end} از ${total} · صفحه ${current + 1} از ${pages}</span>
+    <button type="button" class="pager-btn" data-action="${action}" data-value="1" ${current >= pages - 1 ? 'disabled' : ''}>بعدی</button>
+  </div>` : '';
+
 function scoreboard(state, { compact = false } = {}) {
   const turn = currentTurn(state.game);
   return `
@@ -73,7 +109,8 @@ function setup(state) {
       <span class="team-tab-copy"><b>${esc(entry.name)}</b><small>${entry.players.length} بازیکن</small></span>
     </button>`).join('');
 
-  const categories = CATEGORIES.map(category => `
+  const categoryWindow = categoryPageWindow(CATEGORIES.length, state.categoryPage);
+  const categories = CATEGORIES.slice(categoryWindow.start, categoryWindow.end).map(category => `
     <button type="button" class="cat-chip" data-action="config:category" data-value="${category.id}" aria-pressed="${config.categories.includes(category.id)}">
       ${esc(category.name)} <small>${category.words.length}</small>
     </button>`).join('');
@@ -112,40 +149,60 @@ function setup(state) {
       <p class="wizard-note">با تب‌های بالا بین تیم‌ها جابه‌جا شوید. هر تیم دست‌کم یک بازیکن دارد.</p>
     </section>`;
 
+  const durationIndex = Math.max(0, LIMITS.durations.indexOf(config.duration));
+  const roundIndex = Math.max(0, LIMITS.rounds.indexOf(config.rounds));
+  const difficultyIndex = Math.max(0, LIMITS.difficultyOptions.indexOf(config.difficulty));
+  const difficultyLabel = config.difficulty === 'all' ? 'همه' : DIFFICULTY_LABELS[config.difficulty];
+
   const timeStep = `
     <section class="panel wizard-panel" aria-labelledby="timeTitle">
-      <div class="panel-head"><h2 id="timeTitle">زمان و دورها</h2><span class="note">تا قبل از شروع قابل تغییر است</span></div>
-      <div class="setting-block">
-        <span class="setting-label">زمان هر نوبت</span>
-        <div class="seg-row" role="group" aria-label="زمان هر نوبت">
-          ${LIMITS.durations.map(seconds => `<button type="button" class="seg" data-action="config:duration" data-value="${seconds}" aria-pressed="${config.duration === seconds}">${seconds} ثانیه</button>`).join('')}
-        </div>
-      </div>
-      <div class="setting-block">
-        <span class="setting-label">تعداد دورها</span>
-        <div class="seg-row" role="group" aria-label="تعداد دورها">
-          ${LIMITS.rounds.map(round => `<button type="button" class="seg" data-action="config:rounds" data-value="${round}" aria-pressed="${config.rounds === round}">${round} دور</button>`).join('')}
-        </div>
-      </div>
+      <div class="panel-head"><h2 id="timeTitle">زمان و دورها</h2><span class="note">با دکمه‌های کم و زیاد تنظیم کن</span></div>
+      ${settingStepper({
+        setting: 'duration',
+        label: 'زمان هر نوبت',
+        meta: 'هر فشار ۳۰ ثانیه',
+        action: 'config:duration',
+        display: config.duration,
+        unit: 'ثانیه',
+        index: durationIndex,
+        total: LIMITS.durations.length
+      })}
+      ${settingStepper({
+        setting: 'rounds',
+        label: 'تعداد دورها',
+        meta: 'هر فشار یک دور',
+        action: 'config:rounds',
+        display: config.rounds,
+        unit: 'دور',
+        index: roundIndex,
+        total: LIMITS.rounds.length
+      })}
       <p class="wizard-note">در هر دور، هر تیم یک نوبت دارد و بازیکنِ نمایش بین اعضای تیم می‌چرخد.</p>
     </section>`;
 
   const scoreStep = `
     <section class="panel wizard-panel" aria-labelledby="scoreTitle">
       <div class="panel-head"><h2 id="scoreTitle">سختی و امتیاز</h2><span class="note">قواعد امتیازدهی</span></div>
-      <div class="setting-block">
-        <span class="setting-label">سطح سختی</span>
-        <div class="seg-row" role="group" aria-label="سطح سختی">
-          <button type="button" class="seg" data-action="config:difficulty" data-value="all" aria-pressed="${config.difficulty === 'all'}">همه</button>
-          ${[1, 2, 3].map(level => `<button type="button" class="seg" data-action="config:difficulty" data-value="${level}" aria-pressed="${config.difficulty === level}">${DIFFICULTY_LABELS[level]}</button>`).join('')}
-        </div>
-      </div>
-      <div class="setting-block">
-        <span class="setting-label">رد کردن واژه در هر نوبت</span>
-        <div class="seg-row" role="group" aria-label="تعداد رد کردن مجاز">
-          ${[0, 1, 2, 3, 4, 5].map(count => `<button type="button" class="seg" data-action="config:skips" data-value="${count}" aria-pressed="${config.skips === count}">${count}</button>`).join('')}
-        </div>
-      </div>
+      ${settingStepper({
+        setting: 'difficulty',
+        label: 'سطح سختی',
+        meta: '۴ گزینه',
+        action: 'config:difficulty',
+        display: difficultyLabel,
+        unit: 'سطح',
+        index: difficultyIndex,
+        total: LIMITS.difficultyOptions.length
+      })}
+      ${settingStepper({
+        setting: 'skips',
+        label: 'رد کردن واژه',
+        meta: config.skips === 0 ? 'غیرفعال' : 'در هر نوبت',
+        action: 'config:skips',
+        display: config.skips,
+        unit: 'بار',
+        index: config.skips,
+        total: LIMITS.maxSkips + 1
+      })}
       <label class="switch-row">
         <span class="switch"><input type="checkbox" data-action="config:penalty" ${config.penalty ? 'checked' : ''}><span class="switch-track" aria-hidden="true"></span></span>
         <span><b>جریمه‌ی رد</b><small>هر رد، یک امتیاز کم می‌کند</small></span>
@@ -171,6 +228,15 @@ function setup(state) {
         <div class="setting-block">
           <span class="setting-label">دسته‌های قابل انتخاب در نوبت</span>
           <div class="cat-grid" role="group" aria-label="دسته‌های قابل انتخاب">${categories}</div>
+          ${categoryPager({
+            action: 'config:categoryPage',
+            pages: categoryWindow.pages,
+            current: categoryWindow.current,
+            start: categoryWindow.start,
+            end: categoryWindow.end,
+            total: CATEGORIES.length,
+            label: 'صفحه‌بندی دسته‌های واژه'
+          })}
           <p class="wizard-note">دست‌کم یک دسته باید فعال بماند؛ انتخاب نهایی را بازیکنِ نوبت انجام می‌دهد.</p>
         </div>` : `
         <div class="mode-summary">
@@ -281,6 +347,8 @@ function category(state) {
   const turn = currentTurn(game);
   const team = game.config.teams[turn.teamIndex];
   const options = state.categoryChoices || [];
+  const choiceWindow = categoryPageWindow(options.length, state.choicePage);
+  const visibleOptions = options.slice(choiceWindow.start, choiceWindow.end);
   return `
   <section class="view category-view" id="view-root">
     <div class="page-head center wizard-head">
@@ -290,13 +358,23 @@ function category(state) {
     </div>
 
     <div class="category-picker" role="group" aria-label="انتخاب دسته">
-      ${options.map(entry => `
+      ${visibleOptions.map(entry => `
         <button type="button" class="category-option" data-action="category:choose" data-value="${entry.id}">
           <span class="category-option-mark" aria-hidden="true">${I.star}</span>
           <span class="category-option-name">${esc(entry.name)}</span>
           <small>${entry.count} واژه</small>
         </button>`).join('')}
     </div>
+
+    ${categoryPager({
+      action: 'category:page',
+      pages: choiceWindow.pages,
+      current: choiceWindow.current,
+      start: choiceWindow.start,
+      end: choiceWindow.end,
+      total: options.length,
+      label: 'صفحه‌بندی انتخاب دسته'
+    })}
 
     <p class="tiny muted center category-privacy">بعد از انتخاب، واژه فقط در صفحه‌یخصوصی بازیکن نمایش داده می‌شود.</p>
   </section>`;

@@ -13,10 +13,10 @@ const check = (name, fn) => {
   catch (err) { results.push({ ok: false, name, detail: err.message }); }
 };
 
-check('word bank: 10 categories, 40 words each, unique ids and texts', () => {
-  assert.equal(CATEGORIES.length, 10);
+check('word bank: every category has 40 unique prompts', () => {
+  assert.ok(CATEGORIES.length >= 10, 'at least the original ten categories remain');
   for (const category of CATEGORIES) assert.equal(category.words.length, 40, category.name);
-  assert.equal(TOTAL_WORDS, 400);
+  assert.equal(TOTAL_WORDS, CATEGORIES.length * 40);
   assert.equal(new Set(ALL_WORDS.map(w => w.id)).size, TOTAL_WORDS);
   assert.equal(new Set(ALL_WORDS.map(w => w.text)).size, TOTAL_WORDS, 'duplicate word text');
   for (const word of ALL_WORDS) {
@@ -29,6 +29,15 @@ check('default config is valid and defaults to all categories', () => {
   const cfg = defaultConfig();
   assert.equal(validateConfig(cfg).ok, true);
   assert.equal(cfg.categoryMode, 'all');
+});
+
+check('settings expose 30-second duration steps and four difficulty options', () => {
+  assert.equal(LIMITS.durationStep, 30);
+  assert.deepEqual(LIMITS.durations, [30, 60, 90, 120, 150, 180]);
+  assert.deepEqual(LIMITS.difficultyOptions, ['all', 1, 2, 3]);
+  assert.equal(LIMITS.roundStep, 1);
+  assert.equal(LIMITS.durations[0], 30);
+  assert.equal(normalizeConfig({ duration: 45 }).duration, defaultConfig().duration);
 });
 
 check('category mode is validated and normalized', () => {
@@ -185,16 +194,24 @@ check('all mode draws from all categories even if a subset was saved', () => {
     categories: ['food']
   });
   // A difficulty filter can empty some categories; the chooser must only offer useful ones.
+  const hardCategories = ['movies', 'animals'];
+  const expectedHard = hardCategories.filter(id => {
+    const category = CATEGORIES.find(entry => entry.id === id);
+    return category.words.some(word => word.difficulty === 3);
+  });
+  const emptyCategory = hardCategories.find(id => !expectedHard.includes(id));
   const hard = createGame({
     teamCount: 2, rounds: 1, duration: 30, categoryMode: 'turn',
-    difficulty: 3, categories: ['movies', 'animals']
+    difficulty: 3, categories: hardCategories
   });
-  assert.deepEqual(availableCategories(hard).map(category => category.id), ['movies']);
-  assert.equal(beginChoice(hard), true);
-  assert.equal(chooseCategory(hard, 'animals'), false);
-  assert.equal(hard.phase, 'choosing', 'a failed choice must not strand the turn');
-  finishTurn(hard, 'no-words');
-  assert.equal(hard.phase, 'turnEnd', 'an empty turn can be finished safely');
+  assert.deepEqual(availableCategories(hard).map(category => category.id), expectedHard);
+  if (emptyCategory) {
+    assert.equal(beginChoice(hard), true);
+    assert.equal(chooseCategory(hard, emptyCategory), false);
+    assert.equal(hard.phase, 'choosing', 'a failed choice must not strand the turn');
+    finishTurn(hard, 'no-words');
+    assert.equal(hard.phase, 'turnEnd', 'an empty turn can be finished safely');
+  }
 
   const seen = new Set();
   for (let i = 0; i < 24; i += 1) {

@@ -2,8 +2,9 @@
  * Pantomime controller — configuration, team setup, turn flow, scoring,
  * timestamp-based timer and results. All rules live in engine.js.
  */
-import { defaultConfig, normalizeConfig, validateConfig, createGame, startTurn, beginChoice, chooseCategory, availableCategories, recordCorrect, recordSkip, finishTurn, nextTurn, currentTurn, totalTurns } from './engine.js';
-import { views } from './ui.js';
+import { CATEGORIES } from './data.js';
+import { LIMITS, defaultConfig, normalizeConfig, validateConfig, createGame, startTurn, beginChoice, chooseCategory, availableCategories, recordCorrect, recordSkip, finishTurn, nextTurn, currentTurn, totalTurns } from './engine.js';
+import { views, CATEGORY_PAGE_SIZE } from './ui.js';
 import * as timer from './timer.js';
 
 const VIEW = document.getElementById('view');
@@ -16,6 +17,8 @@ const state = {
   setupStep: 1,
   activeTeam: 0,
   categoryChoices: [],
+  categoryPage: 0,
+  choicePage: 0,
   config: loadConfig(),
   game: null,
   errors: [],
@@ -167,6 +170,15 @@ function syncTeamCount() {
 }
 
 /* ------------------------------------------------------------------ actions */
+function stepConfig(key, options, direction) {
+  const currentIndex = options.findIndex(option => option === state.config[key]);
+  const nextIndex = Math.min(options.length - 1, Math.max(0, currentIndex + direction));
+  if (currentIndex < 0 || nextIndex === currentIndex) return;
+  state.config[key] = options[nextIndex];
+  saveConfig();
+  render();
+}
+
 const actions = {
   'teams:more': () => {
     if (state.config.teams.length >= 4) return;
@@ -196,6 +208,7 @@ const actions = {
     const step = Number(value);
     if (![1, 2, 3, 4].includes(step)) return;
     state.setupStep = step;
+    if (step === 4) state.categoryPage = 0;
     state.errors = [];
     render({ focusScreen: true });
   },
@@ -217,18 +230,33 @@ const actions = {
     saveConfig();
     render();
   },
-  'config:duration': value => { state.config.duration = Number(value); saveConfig(); render(); },
-  'config:rounds': value => { state.config.rounds = Number(value); saveConfig(); render(); },
-  'config:difficulty': value => {
-    state.config.difficulty = value === 'all' ? 'all' : Number(value);
-    saveConfig();
-    render();
-  },
-  'config:skips': value => { state.config.skips = Number(value); saveConfig(); render(); },
+  'config:duration:dec': () => stepConfig('duration', LIMITS.durations, -1),
+  'config:duration:inc': () => stepConfig('duration', LIMITS.durations, 1),
+  'config:rounds:dec': () => stepConfig('rounds', LIMITS.rounds, -1),
+  'config:rounds:inc': () => stepConfig('rounds', LIMITS.rounds, 1),
+  'config:difficulty:dec': () => stepConfig('difficulty', LIMITS.difficultyOptions, -1),
+  'config:difficulty:inc': () => stepConfig('difficulty', LIMITS.difficultyOptions, 1),
+  'config:skips:dec': () => stepConfig('skips', Array.from({ length: LIMITS.maxSkips + 1 }, (_, index) => index), -1),
+  'config:skips:inc': () => stepConfig('skips', Array.from({ length: LIMITS.maxSkips + 1 }, (_, index) => index), 1),
   'config:categoryMode': value => {
     if (!['all', 'turn'].includes(value)) return;
     state.config.categoryMode = value;
+    state.categoryPage = 0;
     saveConfig();
+    render();
+  },
+  'config:categoryPage': value => {
+    const pages = Math.max(1, Math.ceil(CATEGORIES.length / CATEGORY_PAGE_SIZE));
+    const next = Math.min(pages - 1, Math.max(0, state.categoryPage + Number(value)));
+    if (next === state.categoryPage) return;
+    state.categoryPage = next;
+    render();
+  },
+  'category:page': value => {
+    const pages = Math.max(1, Math.ceil(state.categoryChoices.length / CATEGORY_PAGE_SIZE));
+    const next = Math.min(pages - 1, Math.max(0, state.choicePage + Number(value)));
+    if (next === state.choicePage) return;
+    state.choicePage = next;
     render();
   },
   'config:category': (value, el) => {
@@ -253,6 +281,7 @@ const actions = {
   'game:ready': () => {
     if (state.game && state.game.phase === 'choosing') {
       state.categoryChoices = availableCategories(state.game);
+      state.choicePage = 0;
       if (!state.categoryChoices.length) {
         finishTurn(state.game, 'no-words');
         state.screen = 'turnEnd';
@@ -285,6 +314,8 @@ const actions = {
     state.screen = 'setup';
     state.setupStep = 1;
     state.activeTeam = 0;
+    state.categoryPage = 0;
+    state.choicePage = 0;
     state.errors = [];
     render({ focusScreen: true });
   },

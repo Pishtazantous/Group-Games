@@ -266,3 +266,25 @@ Follow-up Pantomime work:
 - **Final verification totals:** Spy 60/60 · Pantomime engine 17/17 · Pantomime browser 42/42 ·
   Hub 22/22 · PWA 14/14 = **155 explicit checks** + one full Mafia playthrough.
 
+
+
+## 17. Pantomime setting steppers
+
+Follow-up Pantomime settings refinement:
+
+- **Stepper controls instead of option grids:** duration, rounds, difficulty and skip allowance are
+  now adjusted with large increase/decrease buttons. Duration advances in **30-second steps** from
+  30 to 180 s; rounds and skips advance by one; difficulty steps through all **four options**
+  (همه / آسان / متوسط / سخت) with the same two buttons. Controls expose an aria-live value,
+  disabled limits and a visual step track. The four-option difficulty stepper is bounded at both ends.
+- **Layout:** each control is a stage-styled card with a big value, unit and step count; the wizard
+  still fits 360×640 and 390×844 without page scroll. Category pools and the per-turn chooser are
+  paginated in pages of six with previous/next controls so longer banks and long Persian category
+  names never force vertical or horizontal scrolling.
+- **Tests:** Pantomime engine checks 17 → **18** (30-second duration step, four difficulty options,
+  legacy 45-second config normalization); browser checks 44 → **50** (duration +30 press, rounds
+  −1 press, difficulty four-option stepping, skip allowance stepping, persistence, paginated
+  category pool/chooser, paginated full-pool restoration). All green.
+- **Final verification totals:** Spy 60/60 · Pantomime engine 18/18 · Pantomime browser 50/50 ·
+  Hub 22/22 · PWA 14/14 = **164 explicit checks** + one full Mafia playthrough. Final root cache
+  `group-games-v17`, nested Spy cache `spyfall-v8`.
