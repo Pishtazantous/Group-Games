@@ -1,5 +1,9 @@
 # SPYFALL — بازی جاسوس
 
+> بخشی از **پلتفرم دورهمی** (`../`). این سند جزئیات بازی جاسوس را نگه می‌دارد؛
+> طراحی فعلی، تم تیره‌ی سه‌بعدی مشترک پلتفرم است (`css/platform-theme-v2.css`)
+> و از خانه‌ی پلتفرم یا دکمه‌ی «بازگشت به دورهمی» قابل دسترسی است.
+
 A complete, presentation-ready **Persian pass-and-play social deduction game** delivered as a
 single-device Progressive Web App. Vanilla HTML/CSS/JS with native ES modules, no framework,
 no build step, no external assets or services.
@@ -73,21 +77,21 @@ spyfall/
 
 ## Design system
 
-- **Palette (CSS custom properties, `tokens.css`):** paper `#F5F3EC`, surface `#FFFFFF`,
-  secondary surface `#E9E5D9`, primary green `#28594D`, secondary green `#3E7765`,
-  text `#263C35`, muted `#5E6B65`, amber `#D99B4A`, coral `#D96C55`, border `#DEDCD2`,
-  disabled `#A8AEA9`. No purple/blue, no gradients.
+- **Palette (shared platform tokens, overridden in `css/platform-theme-v2.css`):**
+  ground `#070B14`, surfaces `#0F1727`/`#142034`/`#1B2A44`, interactive cyan `#54D6E8`,
+  violet `#9B87F5`, amber `#F3B455`, coral `#F06A5B`, success `#48D99A`, text `#EDF3FF`,
+  muted `#93A4BD`. Cream dossier paper (`#F4ECD9`) is kept as the physical-object accent.
 - **Type:** Vazirmatn → Vazir → IRANSans → Segoe UI → Tahoma → Arial. Body 16px/1.85,
-  headings 700. Persian text never receives letter-spacing; Latin digits are used for the
+  headings 800. Persian text never receives letter-spacing; Latin digits are used for the
   timer and numeric controls, with tabular numerals.
-- **Shape:** pill buttons, 16–22px card radii. Depth is reserved for the secret card and
-  dialogs; the rest separates by tone and 1px borders.
+- **Shape:** pill buttons, 20–24px card radii; layered gradients, inset highlights and soft
+  shadows create one clear depth hierarchy (no WebGL).
 - **Space:** 4/8/12/16/24/32/40/48 px tokens; content column `min(100% − 32px, 560px)`.
 - **Touch:** every interactive control is at least 44×44 px.
-- **Motion:** 140–280ms, one screen-in transition, one card-open moment, a timer pulse only
+- **Motion:** 140–340ms, one screen-in transition, one card-open moment, a timer pulse only
   for the critical state; all disabled under `prefers-reduced-motion`.
-- **Contrast:** primary text 12.5:1, muted 5.2:1 on the paper ground, white on green 7.9:1,
-  coral-on-white 4.9:1. Focus rings are always visible.
+- **Contrast:** high-contrast tokens (cyan/violet on navy, cream dossier with dark ink);
+  focus rings are always visible and color is never the only state signal.
 
 ## Game rules implemented
 

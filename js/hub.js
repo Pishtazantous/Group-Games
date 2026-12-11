@@ -1,0 +1,429 @@
+/**
+ * DOURHAMI hub — hash-routed dashboard, settings and help.
+ * Game documents are separate pages that share css/platform.css.
+ */
+const VIEW = document.getElementById('view');
+const INSTALL_BTN = document.getElementById('installBtn');
+const TOAST = document.getElementById('toast');
+
+const APP_VERSION = '2.0.0';
+const SETTINGS_KEY = 'dourhami.settings.v1';
+const DEFAULT_SETTINGS = { sound: true };
+
+const ICONS = {
+  fedora: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="32" cy="44" rx="22" ry="5.4"/><path d="M16.5 44c0-15 3-24 15.5-24s15.5 9 15.5 24"/><path d="M16.8 36.4c4.2 2.2 26.2 2.2 30.4 0" stroke-width="3.2"/></svg>',
+  spy: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="27" cy="27" r="15.5" opacity=".7"/><path d="m38.5 38.5 11.5 11.5"/><path d="M27 18.5a8.5 8.5 0 0 0-4.6 15.6l-1.4 6.4a1 1 0 0 0 1 1.2h9.9a1 1 0 0 0 1-1.2l-1.4-6.4A8.5 8.5 0 0 0 27 18.5z" stroke-width="2.2"/></svg>',
+  masks: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 20c6-6.4 20-6.4 25 0 1.2 8-1.6 15.6-12.5 19C11.6 35.6 8.8 28 10 20z"/><path d="M32 24c5.4-5.6 17-5.6 21.5 0 1 7-1.4 13.6-10.8 16.6C33.4 37.6 31 31 32 24z" opacity=".75"/><ellipse cx="18.5" cy="25" rx="1.9" ry="2.6" fill="currentColor" stroke="none"/><ellipse cx="26.5" cy="25" rx="1.9" ry="2.6" fill="currentColor" stroke="none"/><path d="M18 32.5c2.6 2.2 5.6 2.2 8.2 0" stroke-width="2"/><ellipse cx="40.5" cy="28" rx="1.6" ry="2.2" fill="currentColor" stroke="none"/><ellipse cx="47" cy="28" rx="1.6" ry="2.2" fill="currentColor" stroke="none"/><path d="M41 34c2 1.6 4.4 1.6 6.4 0" stroke-width="1.9"/></svg>',
+  install: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="m8 10 4 4 4-4"/><path d="M5 19h14"/></svg>',
+  arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5"/><path d="m11 18-6-6 6-6"/></svg>',
+  users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.4"/><path d="M3.5 19.5c.6-3.2 2.8-4.8 5.5-4.8s4.9 1.6 5.5 4.8"/><path d="M15.5 5.4a3.2 3.2 0 0 1 0 6.2"/><path d="M17.2 14.9c2 .4 3.3 1.9 3.7 4.3"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.8"/><path d="M12 7v5.3l3.2 1.9"/></svg>',
+  offline: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.8a13 13 0 0 1 16 0"/><path d="M7 12.4a8.6 8.6 0 0 1 10 0"/><path d="M9.8 16a4.3 4.3 0 0 1 4.4 0"/><path d="M12 19.4h.01"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.4 19 6v6c0 4.1-3 6.9-7 8.6-4-1.7-7-4.5-7-8.6V6z"/><path d="m8.8 12.1 2.2 2.2 4.2-4.3"/></svg>',
+  device: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.6" width="11" height="18.8" rx="2.6"/><path d="M10.5 18.6h3"/></svg>',
+  spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.2 6.2L20.4 12l-6.2 2.2L12 20.4 9.8 14.2 3.6 12l6.2-2.8z"/></svg>'
+};
+
+let deferredPrompt = null;
+let settings = loadSettings();
+
+function loadSettings() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+    return { ...DEFAULT_SETTINGS, ...(raw && typeof raw === 'object' ? raw : {}) };
+  } catch {
+    return { ...DEFAULT_SETTINGS };
+  }
+}
+function saveSettings() {
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* ignore */ }
+}
+
+function toast(message) {
+  if (!TOAST) return;
+  TOAST.textContent = message;
+  TOAST.classList.add('is-visible');
+  window.clearTimeout(toast._t);
+  toast._t = window.setTimeout(() => TOAST.classList.remove('is-visible'), 2400);
+}
+
+/* ------------------------------------------------------------------ views */
+function gameCard({ cls, art, latin, title, desc, players, time, href, cta, meta }) {
+  return `
+  <a class="game-card ${cls}" href="${href}">
+    <div class="game-card-art">
+      <span class="art-orb" aria-hidden="true"></span>
+      <span class="art-orb small" aria-hidden="true"></span>
+      <span class="art-emblem" aria-hidden="true">${art}</span>
+      <span class="art-slab"><b>${latin}</b><span>${meta}</span></span>
+    </div>
+    <div class="game-card-body">
+      <h2>${title} <span class="fa">${players}</span></h2>
+      <p>${desc}</p>
+      <div class="game-card-foot">
+        <span class="meta">${ICONS.clock}${time}</span>
+        <span class="game-card-cta">${cta} ${ICONS.arrow}</span>
+      </div>
+    </div>
+  </a>`;
+}
+
+function viewHome() {
+  return `
+  <section class="view" id="view-root">
+    <div class="hero">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <span class="hero-kicker">${ICONS.spark} سه بازی گروهی · یک دستگاه · بدون اینترنت</span>
+          <h1>یک شب، سه بازی،<br><em>یک گوشی.</em></h1>
+          <p class="hero-lede">دورهمی جمعی از بازی‌های مافیای مخفی، جاسوس و پانتومیم است. نقش‌ها را مخفیانه ببینید، گوشی را دست‌به‌دست بدهید و بازی را روی همین دستگاه جلو ببرید.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#games">${ICONS.spark} انتخاب بازی</a>
+            <a class="btn btn-ghost" href="#/help">راهنمای بازی‌ها</a>
+          </div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="hero-plate">
+            <span class="plate-glow"></span>
+            <span class="plate-ring"></span>
+            <span class="plate-token token-a">${ICONS.fedora}</span>
+            <span class="plate-token token-b">${ICONS.spy}</span>
+            <span class="plate-token token-c">${ICONS.masks}</span>
+            <span class="plate-caption">ONE PHONE · THREE GAMES</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="games-grid" id="games" aria-label="انتخاب بازی">
+      ${gameCard({
+        cls: 'mafia',
+        art: ICONS.fedora,
+        latin: 'MAFIA',
+        meta: 'شب‌های پرونده',
+        title: 'مافیا',
+        players: '۶ تا ۱۲ نفر',
+        desc: 'نقش پنهان بگیرید. مافیا در تاریکی می‌کشد، شهر در روز قضاوت می‌کند و پزشک و کارآگاه وسط معرکه‌اند.',
+        time: '۳۰ تا ۶۰ دقیقه',
+        href: 'mafia/',
+        cta: 'باز کردن پرونده'
+      })}
+      ${gameCard({
+        cls: 'spy',
+        art: ICONS.spy,
+        latin: 'SPYFALL',
+        meta: 'واژه‌ی مخفی',
+        title: 'جاسوس',
+        players: '۳ تا ۱۲ نفر',
+        desc: 'همه یک واژه و موضوع را می‌دانند، جز جاسوس‌ها. با سؤال‌های غیرمستقیم واژه را پنهان نگه دارید و جاسوس‌ها را پیدا کنید.',
+        time: '۱۵ تا ۳۰ دقیقه',
+        href: 'spyfall/',
+        cta: 'شروع پرس‌وجو'
+      })}
+      ${gameCard({
+        cls: 'pantomime',
+        art: ICONS.masks,
+        latin: 'PANTOMIME',
+        meta: 'نمایش بی‌صدا',
+        title: 'پانتومیم',
+        players: '۲ تا ۴ تیم',
+        desc: 'بدون حرف زدن، با دست و بدن واژه را نشان بدهید و تیمتان را به امتیاز برسانید. مسابقه‌ی خنده و اشاره‌های عجیب.',
+        time: '۱۵ دقیقه',
+        href: 'pantomime/',
+        cta: 'شروع نمایش'
+      })}
+    </section>
+
+    <section class="section" aria-label="ویژگی‌های پلتفرم">
+      <div class="section-head">
+        <h2>یک پلتفرم، سه حالت بازی</h2>
+        <p>طراحی‌شده برای گوشی، دورهمی و بدون اینترنت</p>
+      </div>
+      <div class="feature-grid">
+        <div class="feature">
+          <span class="feature-ico">${ICONS.shield}</span>
+          <div><b>نقش‌ها مخفی می‌مانند</b><span>کارت‌ها فقط در نوبت خودشان نمایش داده می‌شوند و بعد پاک می‌شوند.</span></div>
+        </div>
+        <div class="feature">
+          <span class="feature-ico">${ICONS.device}</span>
+          <div><b>گوشی دست‌به‌دست</b><span>همه روی یک دستگاه بازی می‌کنند؛ صفحه‌ی تحویل، حریم بازی را حفظ می‌کند.</span></div>
+        </div>
+        <div class="feature">
+          <span class="feature-ico">${ICONS.offline}</span>
+          <div><b>بدون اینترنت</b><span>بعد از اولین بازدید نصب کنید؛ همه‌ی بازی‌ها آفلاین اجرا می‌شوند.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="panel" style="display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap">
+        <div>
+          <h2 style="font-size:1.2rem">دورهمی را نصب کنید</h2>
+          <p class="muted small" style="margin-top:4px">روی صفحه‌ی خانه‌تان بماند و بدون اینترنت باز شود.</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button type="button" class="btn btn-primary" data-install>${ICONS.install} نصب برنامه</button>
+          <a class="btn btn-ghost" href="#/help">راهنمای نصب</a>
+        </div>
+      </div>
+    </section>
+  </section>`;
+}
+
+function viewSettings() {
+  return `
+  <section class="view" id="view-root">
+    <div class="page-head">
+      <a class="btn btn-ghost btn-sm back" href="#/">${ICONS.arrow} بازگشت به خانه</a>
+      <h1 style="font-size:clamp(1.7rem,3.6vw,2.4rem)">تنظیمات</h1>
+      <p class="muted">تنظیمات مشترک پلتفرم. تنظیمات هر بازی داخل همان بازی هم قابل تغییر است.</p>
+    </div>
+
+    <div class="card-grid" style="grid-template-columns:1fr">
+      <section class="panel" aria-labelledby="prefsTitle">
+        <h2 id="prefsTitle" style="font-size:1.1rem;margin-bottom:6px">ترجیحات</h2>
+        <div class="setting-row">
+          <div class="copy"><b>صدای بازی‌ها</b><span>افکت‌های کوتاه مافیا و جاسوس. صدای پانتومیم جداگانه کنترل می‌شود.</span></div>
+          <label class="switch">
+            <input type="checkbox" id="soundSwitch" ${settings.sound ? 'checked' : ''}>
+            <span class="switch-track" aria-hidden="true"></span>
+            <span class="sr-only">صدای بازی‌ها</span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <div class="copy"><b>نصب روی دستگاه</b><span>دورهمی را مثل یک برنامه نصب کنید و آفلاین باز کنید.</span></div>
+          <button type="button" class="btn btn-primary btn-sm" data-install>${ICONS.install} نصب</button>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="dataTitle">
+        <h2 id="dataTitle" style="font-size:1.1rem;margin-bottom:6px">داده‌ها</h2>
+        <div class="setting-row">
+          <div class="copy"><b>پاک‌کردن داده‌های محلی</b><span>تنظیمات، بازی نیمه‌تمام مافیا و آخرین تنظیمات بازی‌ها پاک می‌شوند. نقش‌ها و واژه‌های جاسوس هرگز ذخیره نمی‌شوند.</span></div>
+          <button type="button" class="btn btn-danger btn-sm" id="clearData">پاک کن</button>
+        </div>
+        <div class="setting-row">
+          <div class="copy"><b>نسخه برنامه</b><span class="tiny" style="direction:ltr;display:block;color:var(--muted)">v${APP_VERSION}</span></div>
+          <span class="chip chip-green">آفلاین آماده</span>
+        </div>
+      </section>
+    </div>
+  </section>`;
+}
+
+function viewHelp() {
+  return `
+  <section class="view" id="view-root">
+    <div class="page-head">
+      <a class="btn btn-ghost btn-sm back" href="#/">${ICONS.arrow} بازگشت به خانه</a>
+      <h1 style="font-size:clamp(1.7rem,3.6vw,2.4rem)">راهنما و نصب</h1>
+      <p class="muted">قواعد کوتاه هر بازی، نصب روی دستگاه و اجرای آفلاین.</p>
+    </div>
+
+    <section class="section" style="margin-top:0" aria-labelledby="gamesHelp">
+      <div class="section-head"><h2 id="gamesHelp">قواعد کوتاه بازی‌ها</h2></div>
+      <div class="help-grid">
+        <article class="help-card">
+          <h3>${ICONS.fedora} مافیا</h3>
+          <p>۶ تا ۱۲ نفر. هر نفر مخفیانه یک نقش می‌گیرد: مافیا، پزشک، کارآگاه یا شهروند.</p>
+          <ul>
+            <li>شب: مافیا یک نفر را حذف می‌کند، پزشک نجات می‌دهد، کارآگاه بازجویی می‌کند.</li>
+            <li>روز: نتیجه اعلام می‌شود، بحث می‌کنید و مخفیانه رأی می‌دهید.</li>
+            <li>برد: مافیا با برابر شدن تعداد، شهر با حذف همه‌ی مافیاها برنده می‌شود.</li>
+          </ul>
+        </article>
+        <article class="help-card">
+          <h3>${ICONS.spy} جاسوس</h3>
+          <p>۳ تا ۱۲ نفر با ۱ تا ۳ جاسوس. موضوع و واژه‌ی مخفی تصادفی انتخاب می‌شوند.</p>
+          <ul>
+            <li>مأمورها موضوع و واژه را می‌بینند؛ جاسوس‌ها هیچ‌کدام را نمی‌دانند.</li>
+            <li>به نوبت سؤال غیرمستقیم بپرسید و جاسوس را پیدا کنید.</li>
+            <li>جاسوس اگر واژه را شفاهی درست بگوید، دکمه‌ی «ثبت برد جاسوس» را بزنید.</li>
+            <li>با اتمام زمان یا لو نرفتن جاسوس‌ها، جاسوس برنده است.</li>
+          </ul>
+        </article>
+        <article class="help-card">
+          <h3>${ICONS.masks} پانتومیم</h3>
+          <p>۲ تا ۴ تیم. بازیکن نوبت‌دار واژه را تنها می‌بیند و با اشاره و حرکت نشان می‌دهد.</p>
+          <ul>
+            <li>حرف زدن و نوشتن ممنوع است؛ فقط دست و بدن.</li>
+            <li>تیم در زمان مشخص حدس می‌زند؛ دکمه‌ی «درست» امتیاز می‌دهد.</li>
+            <li>«رد کن» با محدودیت تعداد، به واژه‌ی بعدی می‌برد.</li>
+            <li>بعد از دورهای تعیین‌شده، تیم با بیشترین امتیاز برنده است.</li>
+          </ul>
+        </article>
+        <article class="help-card">
+          <h3>${ICONS.shield} حریم بازی</h3>
+          <p>همه روی یک گوشی بازی می‌کنید. صفحه‌ی تحویل قبل از هر نقش می‌گوید گوشی را به چه کسی بدهید.</p>
+          <ul>
+            <li>کارت هر بازیکن فقط بعد از لمس او باز می‌شود.</li>
+            <li>با پنهان‌سازی یا رفتن به پس‌زمینه، اطلاعات پاک می‌شود.</li>
+            <li>هیچ نقشی در حافظه یا آدرس صفحه ذخیره نمی‌شود.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="installHelp">
+      <div class="section-head"><h2 id="installHelp">نصب روی دستگاه</h2><p>PWA بدون فروشگاه برنامه</p></div>
+      <div class="help-grid">
+        <article class="help-card">
+          <h3>${ICONS.install} اندروید و رایانه</h3>
+          <ol>
+            <li>صفحه را در Chrome یا Edge باز کنید.</li>
+            <li>دکمه‌ی «نصب برنامه» را در نوار بالا بزنید یا از منوی مرورگر «نصب برنامه» را انتخاب کنید.</li>
+            <li>پس از نصب، دورهمی مثل یک برنامه باز می‌شود و آفلاین کار می‌کند.</li>
+          </ol>
+        </article>
+        <article class="help-card">
+          <h3>${ICONS.device} آیفون و آیپد</h3>
+          <ol>
+            <li>صفحه را در Safari باز کنید.</li>
+            <li>دکمه‌ی اشتراک‌گذاری (مربع با فلش) را بزنید.</li>
+            <li>«افزودن به صفحه خانه» را انتخاب کنید.</li>
+            <li>سپس آیکن دورهمی را از صفحه‌ی خانه باز کنید؛ بازی‌ها آفلاین اجرا می‌شوند.</li>
+          </ol>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="panel">
+        <h2 style="font-size:1.15rem">آفلاین و به‌روزرسانی</h2>
+        <p class="muted small" style="margin-top:6px;max-width:64ch">همه‌ی دارایی‌های برنامه بعد از اولین بارگذاری در حافظه‌ی مرورگر ذخیره می‌شوند؛ به‌همین‌دلیل بدون اینترنت هم بازی‌ها باز می‌شوند. وقتی نسخه‌ی جدید منتشر شود، در بازدید بعدی به‌طور خودکار جایگزین می‌شود. برای دریافت مطمئن نسخه‌ی جدید، یک‌بار صفحه را ببندید و دوباره باز کنید.</p>
+      </div>
+    </section>
+  </section>`;
+}
+
+const ROUTES = {
+  '': { render: viewHome, title: 'دورهمی — پلتفرم بازی‌های مهمانی', nav: 'home' },
+  '/': { render: viewHome, title: 'دورهمی — پلتفرم بازی‌های مهمانی', nav: 'home' },
+  '/help': { render: viewHelp, title: 'راهنما و نصب — دورهمی', nav: 'help' },
+  '/settings': { render: viewSettings, title: 'تنظیمات — دورهمی', nav: 'settings' }
+};
+
+function currentPath() {
+  const hash = window.location.hash || '#/';
+  const path = hash.replace(/^#/, '');
+  return path === '' ? '/' : path;
+}
+
+function render() {
+  const path = currentPath();
+  const route = ROUTES[path] || ROUTES['/'];
+  VIEW.innerHTML = route.render();
+  document.title = route.title;
+  document.querySelectorAll('[data-nav]').forEach(el => {
+    const active = el.dataset.nav === route.nav;
+    if (active) el.setAttribute('aria-current', 'page');
+    else el.removeAttribute('aria-current');
+  });
+  VIEW.focus({ preventScroll: true });
+  window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+  if (window.location.hash === '#games') {
+    window.setTimeout(() => document.getElementById('games')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+  }
+  bindViewEvents();
+}
+
+function bindViewEvents() {
+  VIEW.querySelectorAll('[data-install]').forEach(button => {
+    button.addEventListener('click', () => startInstall());
+  });
+  const sound = document.getElementById('soundSwitch');
+  if (sound) {
+    sound.addEventListener('change', () => {
+      settings.sound = sound.checked;
+      saveSettings();
+      try {
+        localStorage.setItem('mafia.sound', settings.sound ? '1' : '0');
+        localStorage.setItem('spyfall.sound', settings.sound ? '1' : '0');
+      } catch { /* ignore */ }
+      toast(settings.sound ? 'صدای بازی‌ها روشن شد' : 'صدای بازی‌ها خاموش شد');
+    });
+  }
+  const clear = document.getElementById('clearData');
+  if (clear) clear.addEventListener('click', clearLocalData);
+}
+
+function clearLocalData() {
+  const dialog = document.getElementById('confirmDialog');
+  if (!dialog) return;
+  const finish = () => {
+    try {
+      ['mafia.state.v1', 'mafia.sound', 'spyfall.state.v2', 'spyfall.sound',
+        'dourhami.settings.v1', 'pantomime.config.v1', 'pantomime.wordHistory.v1']
+        .forEach(key => localStorage.removeItem(key));
+      settings = { ...DEFAULT_SETTINGS };
+      saveSettings();
+    } catch { /* ignore */ }
+    dialog.close();
+    render();
+    toast('داده‌های محلی پاک شد');
+  };
+  const onClick = event => {
+    const target = event.target.closest('[data-confirm]');
+    if (!target) return;
+    dialog.removeEventListener('click', onClick);
+    if (target.dataset.confirm === 'yes') finish();
+    else dialog.close();
+  };
+  dialog.addEventListener('click', onClick);
+  dialog.showModal();
+}
+
+function startInstall() {
+  const dialog = document.getElementById('installDialog');
+  const now = document.getElementById('installNow');
+  if (now) now.hidden = !deferredPrompt;
+  if (dialog) dialog.showModal();
+}
+
+function runNativeInstall() {
+  if (!deferredPrompt) return;
+  const prompt = deferredPrompt;
+  deferredPrompt = null;
+  const now = document.getElementById('installNow');
+  if (now) now.hidden = true;
+  prompt.prompt();
+  prompt.userChoice.finally(() => {
+    document.getElementById('installDialog')?.close();
+    INSTALL_BTN.hidden = true;
+  });
+}
+
+/* ------------------------------------------------------------------ boot */
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  deferredPrompt = event;
+  INSTALL_BTN.hidden = false;
+});
+
+window.addEventListener('appinstalled', () => {
+  INSTALL_BTN.hidden = true;
+  toast('دورهمی روی دستگاه نصب شد');
+});
+
+INSTALL_BTN.addEventListener('click', startInstall);
+document.getElementById('installNow')?.addEventListener('click', runNativeInstall);
+
+document.querySelectorAll('dialog').forEach(dialog => {
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) dialog.close();
+    if (event.target.closest('[data-close-dialog]')) dialog.close();
+  });
+});
+
+if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
+  INSTALL_BTN.hidden = true;
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+
+window.addEventListener('hashchange', render);
+render();

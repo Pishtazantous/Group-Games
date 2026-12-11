@@ -1,0 +1,211 @@
+/* ============================================================================
+   MAFIA — presentation layer v2
+   Loaded after the game's own stylesheet. It only changes tokens and visual
+   surfaces: the engine, screens, state and behaviour remain untouched.
+   ============================================================================ */
+:root {
+  --ink: #070b14;
+  --surface: #0f1727;
+  --surface-2: #142034;
+  --surface-3: #1b2a44;
+  --text: #edf3ff;
+  --muted: #93a4bd;
+  --amber: #f3b455;
+  --amber-soft: rgba(243, 180, 85, 0.14);
+  --amber-line: rgba(243, 180, 85, 0.3);
+  --danger: #f06a5b;
+  --sage: #48d99a;
+  --steel: #54d6e8;
+  --paper: #f2ead9;
+  --paper-ink: #1b160e;
+  --radius: 20px;
+  --font: "Vazirmatn", "Vazir", "IRANSansX", "IRANSans", "Segoe UI", Tahoma, Arial, sans-serif;
+  --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+body {
+  background-color: var(--ink);
+  background-image:
+    radial-gradient(100% 62% at 88% -8%, rgba(243, 180, 85, 0.16), transparent 62%),
+    radial-gradient(85% 60% at 6% 104%, rgba(240, 106, 91, 0.12), transparent 64%),
+    linear-gradient(180deg, #070b14 0%, #0a0f1c 52%, #060a12 100%);
+  background-attachment: fixed;
+  font-family: var(--font);
+}
+
+body::before { display: none; }
+.grain { opacity: 0.03; }
+
+/* ---------------------------------------------------------------- chrome */
+.topbar {
+  background: rgba(7, 11, 20, 0.74);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border-bottom: 1px solid rgba(158, 190, 232, 0.14);
+}
+.brand svg { color: var(--amber); filter: drop-shadow(0 0 10px rgba(243, 180, 85, 0.5)); }
+.brand b { font-weight: 800; }
+.brand span { border-color: rgba(158, 190, 232, 0.2); }
+.icon-btn, .text-btn { border-radius: 999px; }
+.icon-btn:hover, .text-btn:hover { background: rgba(255, 255, 255, 0.06); }
+
+main { width: min(100% - 32px, 780px); }
+:focus-visible { outline-color: var(--amber); }
+
+/* ---------------------------------------------------------------- type */
+h1 { font-weight: 800; }
+.kicker { color: var(--amber); font-weight: 700; letter-spacing: 0; }
+.lede { color: var(--muted); }
+.hint, .tiny { color: var(--muted); }
+
+/* ---------------------------------------------------------------- surfaces */
+.panel {
+  position: relative;
+  background: linear-gradient(160deg, rgba(27, 42, 68, 0.6), rgba(15, 23, 39, 0.92));
+  border: 1px solid rgba(158, 190, 232, 0.14);
+  border-radius: 22px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset,
+    0 28px 54px -34px rgba(0, 0, 0, 0.95), 0 2px 6px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+}
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0.07), transparent 36%);
+  mix-blend-mode: screen;
+  opacity: 0.55;
+}
+.panel > * { position: relative; z-index: 1; }
+.divider { background: rgba(158, 190, 232, 0.12); }
+
+/* ---------------------------------------------------------------- buttons */
+.btn {
+  border-radius: 999px;
+  border-color: rgba(158, 190, 232, 0.2);
+  background: linear-gradient(180deg, var(--surface-3), var(--surface-2));
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 10px 24px -18px rgba(0, 0, 0, 0.9);
+  transition: transform 140ms var(--ease), filter 140ms var(--ease), box-shadow 140ms var(--ease);
+}
+.btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.btn:active { transform: translateY(1px) scale(0.996); }
+.btn-primary {
+  background: linear-gradient(180deg, #ffd084, var(--amber));
+  color: #241604;
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.45) inset, 0 12px 30px -12px rgba(243, 180, 85, 0.6);
+}
+.btn-primary:hover { background: linear-gradient(180deg, #ffdb9d, #f7bf68); }
+.btn-ghost { background: rgba(255, 255, 255, 0.03); border-color: rgba(158, 190, 232, 0.18); }
+.btn-danger {
+  background: linear-gradient(180deg, #ff8b7c, var(--danger));
+  color: #210706;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 12px 30px -14px rgba(240, 106, 91, 0.55);
+}
+.btn[disabled] { background: rgba(120, 140, 170, 0.12); color: #5c6b83; box-shadow: none; }
+
+/* ---------------------------------------------------------------- inputs */
+.input {
+  background: rgba(7, 11, 20, 0.55);
+  border-color: rgba(158, 190, 232, 0.16);
+  border-radius: 14px;
+  min-height: 50px;
+}
+.input:focus { border-color: var(--amber); background: rgba(10, 16, 28, 0.8); }
+.stepper button {
+  border-radius: 14px;
+  border-color: rgba(158, 190, 232, 0.2);
+  background: rgba(255, 255, 255, 0.03);
+}
+.stepper button:hover { border-color: var(--amber-line); background: rgba(255, 255, 255, 0.06); }
+.segmented { background: rgba(7, 11, 20, 0.5); border: 1px solid rgba(158, 190, 232, 0.14); border-radius: 16px; }
+.segmented span { border-radius: 12px; }
+.segmented input:checked + span { background: var(--amber); color: #241604; box-shadow: var(--glow-amber, 0 0 30px -12px rgba(243, 180, 85, 0.6)); }
+.names .input { min-height: 50px; }
+
+/* ---------------------------------------------------------------- chips, avatars */
+.chip { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(158, 190, 232, 0.16); border-radius: 999px; }
+.chip.mafia { background: var(--amber-soft); color: #ffc670; border-color: rgba(243, 180, 85, 0.3); }
+.chip.doctor { color: #9fe8c2; background: rgba(72, 217, 154, 0.12); border-color: rgba(72, 217, 154, 0.26); }
+.chip.detective { color: #9adfee; background: rgba(84, 214, 232, 0.12); border-color: rgba(84, 214, 232, 0.26); }
+.chip.villager { color: #c6d3e8; }
+.avatar {
+  background: linear-gradient(150deg, var(--surface-3), var(--surface));
+  border: 1px solid rgba(158, 190, 232, 0.18);
+  color: var(--amber);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset;
+}
+.target {
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(158, 190, 232, 0.12);
+  border-radius: 14px;
+  transition: all 140ms var(--ease);
+}
+.target:hover { background: rgba(255, 255, 255, 0.07); border-color: rgba(158, 190, 232, 0.26); transform: translateY(-1px); }
+.target.selected, .target[aria-pressed="true"] {
+  border-color: var(--amber);
+  background: var(--amber-soft);
+  box-shadow: 0 0 26px -14px rgba(243, 180, 85, 0.7);
+}
+.status .phase::before { box-shadow: 0 0 12px var(--amber); background: var(--amber); }
+.timer { color: var(--text); text-shadow: 0 0 36px rgba(243, 180, 85, 0.25); }
+.bar { background: rgba(255, 255, 255, 0.08); }
+.bar > i { background: linear-gradient(90deg, #d99b4a, var(--amber)); }
+
+/* ---------------------------------------------------------------- pass / role card */
+.pass {
+  background: linear-gradient(160deg, rgba(27, 42, 68, 0.6), rgba(15, 23, 39, 0.92));
+  border: 1px solid rgba(158, 190, 232, 0.14);
+  box-shadow: 0 28px 54px -36px rgba(0, 0, 0, 0.95);
+  border-radius: 24px;
+}
+.card-stage { perspective: 1400px; }
+.rolecard { filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.55)); }
+.rolecard .back {
+  background: linear-gradient(160deg, #1e2f4b, #0d1626 70%);
+  border-color: rgba(243, 180, 85, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 30px 60px -32px rgba(0, 0, 0, 0.95);
+}
+.rolecard .back .seal { border-color: rgba(243, 180, 85, 0.55); background: rgba(243, 180, 85, 0.06); }
+.rolecard .front {
+  background: linear-gradient(160deg, #fbf5e8, var(--paper));
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 32px 60px -30px rgba(0, 0, 0, 0.9);
+}
+.rc-icon { background: rgba(27, 22, 14, 0.08); }
+
+/* ---------------------------------------------------------------- notices, tally, roster */
+.notice { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(158, 190, 232, 0.12); }
+.notice.danger { background: rgba(240, 106, 91, 0.12); border-color: rgba(240, 106, 91, 0.22); }
+.notice.ok { background: rgba(72, 217, 154, 0.1); border-color: rgba(72, 217, 154, 0.22); }
+.tally-row.top .bar > i { background: linear-gradient(90deg, #d99b4a, var(--amber)); }
+.tally-row.out .bar > i { background: linear-gradient(90deg, #d95c4a, var(--danger)); }
+.roster-row { border-color: rgba(158, 190, 232, 0.1); }
+.end-hero .mark { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(158, 190, 232, 0.16); color: var(--amber); }
+
+/* ---------------------------------------------------------------- dialogs, toast */
+dialog {
+  background: linear-gradient(165deg, #1b2a44, #0d1626 72%);
+  border: 1px solid rgba(158, 190, 232, 0.24);
+  box-shadow: 0 40px 90px -34px rgba(0, 0, 0, 0.95);
+  color: var(--text);
+  border-radius: 22px;
+}
+dialog::backdrop { background: rgba(3, 6, 12, 0.68); backdrop-filter: blur(3px); }
+#toast span { background: rgba(10, 17, 30, 0.96); color: var(--text); border: 1px solid rgba(158, 190, 232, 0.22); }
+
+/* ---------------------------------------------------------------- home hero tweaks */
+.setup-grid { align-items: start; }
+.hero-steps { border-color: rgba(243, 180, 85, 0.24); }
+.hero-steps b { color: var(--text); }
+
+/* ---------------------------------------------------------------- scrollbar */
+* { scrollbar-color: rgba(158, 190, 232, 0.3) transparent; scrollbar-width: thin; }
+
+@media (max-width: 720px) {
+  .panel { border-radius: 20px; }
+  .rolecard .face { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn, .target { transition-duration: 0.001ms; }
+}

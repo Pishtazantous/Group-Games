@@ -1,0 +1,112 @@
+// Unified hub checks — routes, settings, install guidance, responsive shell.
+// Usage: node tools/hub-tests.mjs   (server on http://127.0.0.1:8787)
+import { launch } from './browser.mjs';
+
+const BASE = process.env.BASE_URL || 'http://127.0.0.1:8787/';
+const results = [];
+const check = (name, pass, detail = '') => {
+  results.push({ name, pass, detail });
+  console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? ` — ${detail}` : ''}`);
+};
+
+const s = await launch({ width: 390, height: 844 });
+const js = expression => s.eval(expression);
+
+try {
+  await s.goto(BASE);
+  await s.wait(500);
+
+  const cards = await js(`[...document.querySelectorAll('.game-card')].map(a => a.getAttribute('href'))`);
+  check('home shows three game cards', cards.length === 3, JSON.stringify(cards));
+  check('cards link to the three game documents',
+    ['mafia/', 'spyfall/', 'pantomime/'].every(href => cards.includes(href)), JSON.stringify(cards));
+
+  const homeH1 = await js(`document.querySelectorAll('h1').length`);
+  check('home has exactly one h1', homeH1 === 1);
+
+  // Help route
+  await js(`location.hash = '#/help'`);
+  await s.wait(450);
+  const helpText = await s.text('#view');
+  check('#/help route renders the install guide', helpText.includes('افزودن به صفحه خانه'));
+  check('help covers all three games',
+    helpText.includes('مافیا') && helpText.includes('جاسوس') && helpText.includes('پانتومیم'));
+  check('help route marks its nav item current',
+    await js(`document.querySelector('[data-nav="help"]').getAttribute('aria-current') === 'page'`));
+
+  // Browser back returns to home
+  await js(`history.back()`);
+  await s.wait(500);
+  check('browser back returns to the dashboard', (await s.text('h1')).includes('یک شب'));
+
+  // Settings route + sound preference
+  await js(`location.hash = '#/settings'`);
+  await s.wait(450);
+  check('#/settings route renders', (await s.text('#view')).includes('تنظیمات'));
+  await js(`document.getElementById('soundSwitch').click()`);
+  await s.wait(350);
+  const stored = await js(`JSON.stringify({ hub: localStorage.getItem('dourhami.settings.v1'), mafia: localStorage.getItem('mafia.sound'), spy: localStorage.getItem('spyfall.sound') })`);
+  const parsed = JSON.parse(stored);
+  check('sound preference is stored for the whole platform',
+    parsed.hub?.includes('"sound":false') && parsed.mafia === '0' && parsed.spy === '0', stored);
+  await s.goto(BASE + '#/settings');
+  await s.wait(500);
+  check('sound preference survives a reload',
+    await js(`document.getElementById('soundSwitch').checked === false`));
+
+  // Clear local data with confirmation
+  await js(`localStorage.setItem('mafia.state.v1', '{"test":1}'); localStorage.setItem('pantomime.config.v1', '{"test":1}')`);
+  await s.click('#clearData');
+  check('clear-data confirmation dialog opens', await js(`document.getElementById('confirmDialog').open`));
+  await s.click('[data-confirm="yes"]');
+  const cleared = await js(`JSON.stringify({ mafia: localStorage.getItem('mafia.state.v1'), panto: localStorage.getItem('pantomime.config.v1'), hub: localStorage.getItem('dourhami.settings.v1') })`);
+  check('confirmed clear removes local data', JSON.parse(cleared).mafia === null && JSON.parse(cleared).panto === null, cleared);
+
+  // Install fallback (headless Chrome has no beforeinstallprompt)
+  await s.goto(BASE);
+  await s.wait(400);
+  await s.click('#installBtn');
+  const installOpen = await js(`document.getElementById('installDialog').open`);
+  const installText = installTextSafe(await s.text('#installDialog'));
+  check('install button falls back to platform instructions', installOpen && installText.includes('Safari') && installText.includes('اندروید'));
+
+  // Accessibility basics
+  const unnamed = await js(`[...document.querySelectorAll('button')].filter(b => !(b.textContent.trim() || b.getAttribute('aria-label'))).length`);
+  check('every button has an accessible name', unnamed === 0, `${unnamed} unnamed`);
+  check('single main landmark', await js(`document.querySelectorAll('main').length === 1`));
+
+  // Manifest metadata and icon availability
+  const manifest = await js(`fetch('manifest.webmanifest').then(r => r.json())`);
+  const iconStatuses = await js(`Promise.all(${JSON.stringify(manifest.icons.map(i => i.src))}.map(src => fetch(src).then(r => r.status)))`);
+  check('manifest is Persian, RTL, standalone and relative',
+    manifest.lang === 'fa' && manifest.dir === 'rtl' && manifest.display === 'standalone'
+    && manifest.start_url === './' && manifest.scope === './', JSON.stringify({ lang: manifest.lang, dir: manifest.dir, start: manifest.start_url }));
+  check('manifest declares 192/512/maskable icons and all load',
+    manifest.icons.length === 3 && iconStatuses.every(status => status === 200), iconStatuses.join(','));
+
+  const absolute = await js(`[...document.querySelectorAll('[src],[href]')].map(el => el.getAttribute('src') || el.getAttribute('href')).filter(v => v && v.startsWith('/') && !v.startsWith('//'))`);
+  check('hub uses relative asset paths only', absolute.length === 0, JSON.stringify(absolute));
+
+  // Responsive: no horizontal overflow on the dashboard
+  const overflows = [];
+  for (const width of [360, 390, 768, 1024, 1440]) {
+    await s.resize(width, 900);
+    await s.goto(BASE);
+    await s.wait(350);
+    const overflow = await js(`document.documentElement.scrollWidth > document.documentElement.clientWidth + 1`);
+    if (overflow) overflows.push(width);
+  }
+  check('no horizontal overflow at 360/390/768/1024/1440', overflows.length === 0, overflows.join(','));
+
+  check('no console errors across routes', s.errors.length === 0, s.errors.slice(0, 2).join(' | '));
+} catch (error) {
+  check('hub suite ran without an exception', false, error.message);
+} finally {
+  await s.close();
+}
+
+function installTextSafe(text) { return text || ''; }
+
+const failed = results.filter(r => !r.pass);
+console.log(`\n${results.length - failed.length}/${results.length} hub checks passed`);
+if (failed.length) process.exitCode = 1;

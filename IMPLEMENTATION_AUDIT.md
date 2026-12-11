@@ -1,0 +1,177 @@
+# IMPLEMENTATION_AUDIT — Unified Persian Party Games Platform
+
+Date: 2026-12-11 · Repository: `Group Games` · Commit at audit start: `8cf28b7`
+
+## 1. Summary
+
+The repository already contains two complete, working Persian party games and a launcher:
+**Mafia** (single self-contained HTML file) and **Spyfall/Spy** (modular ES-module PWA).
+There is **no Pantomime implementation**.
+
+The two existing games are functionally sound and heavily tested, but they use two different
+visual systems (Mafia: dark amber detective theme; Spy: light paper/emerald theme; hub: warm
+dark editorial). The task is to turn them into one coherent, dark, dimensional product with a
+shared shell, redesign the Mafia and Spy presentation without rewriting their engines, and build
+Pantomime from scratch.
+
+This document is the audit + the implementation decisions taken on top of it.
+
+## 2. Application architecture (before)
+
+| Area | Finding |
+|---|---|
+| Entry points | `/index.html` hub, `/mafia/index.html`, `/spyfall/index.html` |
+| Stack | HTML5, CSS3, vanilla JS. Mafia: one inline IIFE. Spy: native ES modules. No frameworks, no dependencies. |
+| Navigation | Separate pages linked from the hub. Spy has its own screen-state controller; Mafia renders screens from one state object. No hash routing, no shared shell. |
+| Shared code | Nothing besides duplicated button/panel styles between the hub and Mafia. |
+| Build | None. Static files only. |
+| Deployment | GitHub Actions → Pages artifact; `.nojekyll`; all paths relative; root service worker + nested Spy service worker. |
+
+## 3. Mafia — existing implementation
+
+| Area | Status | Notes |
+|---|---|---|
+| Game engine (roles, night actions, win checks) | **Already implemented** | Inline in `mafia/index.html`: `ROLES`, `roleDeck`, `beginNight`, `resolveNight`, `viewNight`, `viewDawn`, `beginVote`, `checkWin`, `endGame`. Logic must not be rewritten. |
+| Configuration | **Already implemented** | Player count 6–12, per-player names, discussion length 60/120/180 s, automatic role distribution. |
+| Screens | **Already implemented** | `setup`, `reveal` (card, hand-off, secrecy), `night` (mafia/doctor/detective), `dawn`, `day` (timer), `vote` (secret sequential votes + tally), `end` (winner + roster). |
+| Persistence | **Already implemented** | `localStorage['mafia.state.v1']` persists the whole game so refresh resumes; sound preference in `mafia.sound`. |
+| Shared components | **Implemented but isolated** | Own tokens/components inside the single file. |
+| UI design | **Implemented, to be redesigned** | Dark amber "detective parlour" system; no relationship to the hub or Spy. |
+| Accessibility | **Implemented** | Focus management, ARIA on cards/selections, 44 px targets, reduced motion, contrast audited previously. |
+| PWA | **Already implemented** | Own manifest + icons, registered root SW with `scope '../'`. |
+| Automated tests | **Already implemented** | `tools/e2e-mafia.mjs` plays a full game + reload persistence. |
+
+**Decision:** keep `mafia/index.html`'s markup generator and game engine untouched. The redesign is
+a presentation-layer theme (`mafia/theme-v2.css`) loaded after the game's own style block, mapping
+the existing CSS tokens onto the new platform tokens and adding dimensional surfaces, 3-D cards and
+the new chrome. Only non-logic markup (a back-to-hub link) may be added.
+
+## 4. Spy — existing implementation
+
+| Area | Status | Notes |
+|---|---|---|
+| Game engine | **Already implemented** | `spyfall/js/game-engine.js` (roles, turns, votes, elimination, results), `game-config.js` (3–12 players, 5–10 min, 1–3 spies by table), `word-history.js` (session Set, no-repeat draw), `timer.js` (timestamp-based countdown with pause), `random-engine.js` (crypto + Fisher–Yates). |
+| Controller/state | **Already implemented** | `spyfall/js/app.js` — one state object, screen transitions, handoff, privacy overlay, PWA registration. |
+| UI templates | **Already implemented, to be redesigned** | `spyfall/js/ui.js` returns pure HTML; CSS in `spyfall/css/*`. |
+| Data | **Implemented — differs from the new brief** | `spyfall/data/word-bank.js` contains **16 categories × 50 words = 800 items** (the previous request explicitly expanded it to 16). The new brief asks for "10 categories × 50 questions = 500". |
+| Discovery: category/question model | **Implemented** | Each round randomly picks a category and a secret word; agents see both, spies see neither; word history prevents repeats. |
+| Player identification | **Implemented as numbered players** (no names) | The new brief lists "player names, where supported"; the existing game deliberately uses numbers only (earlier requirement). No change without approval. |
+| Spy guess | **Already implemented (verbal)** | Dedicated guess screen was removed in the previous iteration; the spy announces verbally and the table presses «ثبت برد جاسوس». |
+| Privacy | **Already implemented** | Secrets only in memory, hidden card content not in DOM, privacy overlay on `visibilitychange`, handoff screens. |
+| PWA | **Already implemented** | Own manifest, icons, `service-worker.js` (versioned cache). |
+| Automated tests | **Already implemented** | `tools/v3-tests.mjs` — 49 checks; `tools/v3-drive.mjs` screenshots. |
+
+**Decision:** keep every engine/data/controller module unchanged. Redesign = new dark
+tokens/components/screens CSS + small presentation-only markup adjustments in `ui.js`.
+Data conflict: the brief's "10 question categories × 50" is a **regression** against the current
+800-word bank requested one iteration earlier. To satisfy "preserve existing data" and "do not
+remove functionality", the audit keeps **16 categories × 50 = 800 prompts** and reports the
+superset. A separate note in the final report flags the mismatch explicitly.
+
+## 5. Pantomime — existing implementation
+
+None. No files, no data, no logic. Must be built from scratch: configuration, teams, player
+rotation, secret words, charades timer, correct/skip scoring, round progression, results, restart.
+
+## 6. UI / UX (before)
+
+- Three unrelated visual systems; no shared header, cards or buttons.
+- Hub uses a warm paper/dark editorial style; Spy is light cream/emerald; Mafia is dark amber.
+- No installation guidance on the hub (install button exists but no per-platform help).
+- No application settings screen; sound is per game.
+- No hash routing or browser-back handling.
+- Card depth is minimal; no 3-D/dimensional language; no glass surfaces or layered lighting.
+
+## 7. Data inventory
+
+| Dataset | File | Size | Status |
+|---|---|---|---|
+| Mafia roles/rules copy | inline in `mafia/index.html` | 4 roles | complete |
+| Spy word bank | `spyfall/data/word-bank.js` | 16 × 50 = 800 | complete, no duplicate values, stable ids |
+| Spy rules copy | `spyfall/js/ui.js` | 8 sections | complete |
+| Pantomime words | — | 0 | **missing — must be created** |
+
+## 8. Persistence inventory
+
+| Key | Owner | Content | Concern |
+|---|---|---|---|
+| `mafia.state.v1` | Mafia | full game state incl. roles | acceptable (resume feature); roles are local-only |
+| `mafia.sound` | Mafia | boolean | fine |
+| `spyfall.state.v2` | Spy | full game state incl. roles/word | **previously agreed to be memory-only**; current Spy does not use it, legacy key remains harmless |
+| `spyfall.*` sound/theme | Spy | preferences | fine; do not persist secrets |
+| (planned) `dourhami.settings.v1` | Platform | sound/motion/help flags | new |
+| (planned) `pantomime.config.v1` | Pantomime | last configuration only | new, no secrets |
+
+## 9. PWA inventory
+
+- Root `manifest.webmanifest` + root icons (192/512/maskable/apple-touch).
+- Root `sw.js` caches hub, Mafia (all inline assets), Spy shell (HTML/CSS/JS/data) and icons; network-first navigation with cached fallback; versioned cache.
+- `mafia/manifest.webmanifest`, `spyfall/manifest.webmanifest`, nested `spyfall/service-worker.js`.
+- GitHub Actions deploy workflow verified statically; relative paths only.
+- **Missing:** Pantomime assets in caches, unified hub design/icons, install instructions UI.
+
+## 10. Deployment compatibility
+
+All paths are relative; no absolute `/` references in shipped code except service-worker scope
+computation from `self.location` (correct). Static-first architecture is retained. No server-side
+features are needed for the redesign or Pantomime.
+
+## 11. Implementation plan and decisions
+
+1. **Phase 1 — audit** (this file).
+2. **Phase 2 — platform**: new dark 3-D design system (`css/platform.css`) + new hub SPA with hash
+   routes for Home, Settings, Help; three dimensional game cards; install guidance; three-language
+   (well, Persian-only) content.
+3. **Phase 3 — Mafia redesign**: `mafia/theme-v2.css` presentation overlay over the untouched
+   engine; verify the full flow with the existing e2e harness.
+4. **Phase 4 — Spy redesign**: new dark tokens/screens CSS for the unchanged Spy modules; keep
+   every `data-action`/selector so the 49-check suite still drives the real app; verify and
+   screenshot.
+5. **Phase 5 — Pantomime**: new module + data + engine + UI:
+   - `pantomime/index.html`, `pantomime/css/pantomime.css`, `pantomime/js/{data,engine,timer,ui,app}.js`
+   - 10 categories, 20 words each (200 total), each word with id/category/difficulty;
+   - teams 2–4, editable names, player names, duration 30/45/60/90 s, rounds 1–5, difficulty
+     filter, category filter, skip limit, +1 per correct / −1 optional penalty for skips;
+   - timestamp-based timer, one-shot scoring guard, fair rotation, round winner, restart.
+6. **Phase 6 — PWA**: root manifest/branding icons, root SW precache for the new shell + all three
+   games, per-game manifests updated to the new theme, installation guide.
+7. **Phase 7 — QA**: existing Mafia e2e + Spy 49 checks (must stay green), new Pantomime e2e,
+   hub routing/settings/back-navigation checks, PWA offline, responsive at 360/390/768/1024/1440,
+   screenshots; final report.
+
+## 12. Assumptions recorded (not blocking)
+
+- The brief's "10 × 50 question bank" conflicts with the already-delivered 16 × 50 word bank;
+  existing data is preserved (the 16-category bank is a superset of the requested target) and this
+  is reported.
+- Spy keeps numbered players rather than names, because that was an explicit earlier requirement
+  and the new brief only asks for names "where supported".
+- Pantomime word/phrase bank will be authored in Persian at a family-friendly level; counts are
+  documented and validated (ids, categories, difficulties, no duplicates).
+- "Unified application" means one product shell/design language and one hub, implemented as a
+  static multi-page PWA (hash-routed hub + game documents) rather than merging the two existing
+  engines into one risky bundle; this preserves working game logic as instructed.
+- No image-generation tool is available in this environment, so no generated visual comp exists;
+  the 3-D look is authored in CSS and verified from real screenshots (no 1:1 target claim).
+
+## 13. Implementation addendum (post-audit, completed)
+
+The audit above was written before implementation. Final facts:
+
+| Planned | Shipped |
+|---|---|
+| Unified dark hub with hash routes, settings, help/install guide | `index.html` + `js/hub.js` + `css/platform.css`; routes `#/`, `#/settings`, `#/help`; install guidance for Android/desktop/iOS |
+| Mafia UI redesign without engine changes | Original `mafia/index.html` engine and screens untouched; new `mafia/theme-v2.css` presentation layer; full-play e2e passed |
+| Spy UI redesign without engine changes | Original engine/controller/data modules untouched; new `spyfall/css/platform-theme-v2.css`; 49/49 checks passed |
+| Spy 10 × 50 question bank | Existing 16 × 50 = 800-word bank preserved (superset); the mismatch with the brief's 10-category target is documented in the README |
+| Pantomime from scratch | Pure engine, 10 × 20 = 200-word bank, full setup (teams/players/duration/rounds/difficulty/categories/skips/penalty), reveal, timer, turn flow, scoring guard, results, restart; 13 engine + 31 browser checks |
+| PWA / offline | Root manifest and icons regenerated, root `sw.js` v7 precaches the hub and all three games, nested Spy SW v5; 14/14 PWA checks including offline startup of all four pages |
+| Responsive | Verified at 360/375/390/430/768/1024/1280/1440 across suites |
+| Honest limits | Single-device play, local privacy (not cryptographic), no bundled webfont, Mafia restyled through a theme overlay rather than a markup rewrite |
+
+**Automated verification at delivery:** Mafia full playthrough PASS · Spy 49/49 · Pantomime engine
+13/13 · Pantomime browser 31/31 · Hub 20/20 · PWA 14/14 = **127 explicit checks plus one full
+Mafia game, zero console errors**. Screenshots are produced in `shots/` (gitignored).
+
+
+

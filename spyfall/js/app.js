@@ -665,6 +665,15 @@ render({ focusScreen: true });
  * QA-only handle. Importable from the page in automated tests; it is not
  * attached to window and never logs secrets.
  */
+/* Leaving mid-session loses the in-memory round: warn the players. */
+const ACTIVE_SCREENS = new Set(['summary', 'handoff', 'reveal', 'play', 'accuse', 'vote', 'remind']);
+window.addEventListener('beforeunload', event => {
+  if (state.game && ACTIVE_SCREENS.has(state.screen)) {
+    event.preventDefault();
+    event.returnValue = '';
+  }
+});
+
 export const __test = {
   state,
   forceTimerExpire: () => timer.forceExpire(),

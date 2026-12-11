@@ -115,6 +115,7 @@ const home = state => {
     <div class="home-foot">
       ${state.installAvailable ? `<button type="button" class="install-btn" data-action="app:install">${icon('install')}<span>نصب برنامه</span></button>` : ''}
       <span class="tiny muted">همه‌چیز روی همین دستگاه اجرا می‌شود</span>
+      <a class="link-btn" href="../">بازگشت به دورهمی</a>
     </div>
   </div>`;
 };

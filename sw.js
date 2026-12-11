@@ -2,7 +2,7 @@
    Bump VERSION whenever the shipped files change. */
 'use strict';
 
-const VERSION = 'v4';
+const VERSION = 'v7';
 const CACHE = `group-games-${VERSION}`;
 const BASE = new URL('./', self.location).href;
 
@@ -10,6 +10,20 @@ const ASSETS = [
   './',
   'index.html',
   'manifest.webmanifest',
+  'css/platform.css',
+  'js/hub.js',
+  'mafia/theme-v2.css',
+  'spyfall/css/platform-theme-v2.css',
+  'pantomime/',
+  'pantomime/index.html',
+  'pantomime/manifest.webmanifest',
+  'pantomime/css/pantomime.css',
+  'pantomime/js/app.js',
+  'pantomime/js/ui.js',
+  'pantomime/js/engine.js',
+  'pantomime/js/data.js',
+  'pantomime/js/timer.js',
+  'pantomime/js/random.js',
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/icon-maskable-512.png',
@@ -64,6 +78,7 @@ function fallbackFor(url) {
   const path = url.pathname;
   if (path.includes('/mafia/')) return new URL('mafia/index.html', BASE).href;
   if (path.includes('/spyfall/')) return new URL('spyfall/index.html', BASE).href;
+  if (path.includes('/pantomime/')) return new URL('pantomime/index.html', BASE).href;
   return new URL('index.html', BASE).href;
 }
 

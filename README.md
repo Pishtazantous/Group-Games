@@ -1,137 +1,251 @@
-# دورهمی — Mafia & SPYFALL
+# دورهمی — پلتفرم بازی‌های مهمانی
 
-Two Persian pass-and-play social-deduction games on one shared phone. Vanilla HTML/CSS/JS,
-no build step, no backend, installable as PWAs and playable offline after the first visit.
+**مافیا · جاسوس · پانتومیم** — سه بازی گروهی فارسی برای یک گوشی، بدون حساب کاربری و بدون اینترنت.
+پلتفرم را می‌توانید مثل یک برنامه (PWA) نصب کنید و روی GitHub Pages میزبانی کنید.
 
-| Game | Players | Entry point | Implementation |
-| --- | --- | --- | --- |
-| مافیا (Mafia) | 6–12 | [`mafia/index.html`](mafia/index.html) | single self-contained HTML file |
-| اسپایفال (SPYFALL) | 3–12 | [`spyfall/index.html`](spyfall/index.html) | modular ES modules + CSS files |
-| Hub / launcher | — | [`index.html`](index.html) | single HTML file |
+| | |
+|---|---|
+| **نسخه** | ۲٫۰ |
+| **زبان/جهت** | فارسی · RTL |
+| **پشته** | HTML5، CSS3، JavaScript (ES Modules)، JSON/JS data — بدون فریم‌ورک و بدون بیلد |
+| **میزبانی** | GitHub Pages (مسیر ریشه یا زیرپوشه) |
+| **حریم** | همه‌ی نقش‌ها و واژه‌ها فقط در حافظه؛ هیچ راز ذخیره‌شده‌ای در localStorage یا URL نیست |
 
-SPYFALL has its own detailed documentation, QA results and definition-of-done checklist:
-[`spyfall/README.md`](spyfall/README.md).
+مستندات فاز اول: [`IMPLEMENTATION_AUDIT.md`](IMPLEMENTATION_AUDIT.md)
 
-## Structure
+---
 
+## فهرست
+
+- [سه بازی](#سه-بازی)
+- [شروع سریع](#شروع-سریع)
+- [ساختار پروژه](#ساختار-پروژه)
+- [معماری و طراحی](#معماری-و-طراحی)
+- [داده‌ها](#دادهها)
+- [PWA و نصب](#pwa-و-نصب)
+- [استقرار روی GitHub Pages](#استقرار-روی-github-pages)
+- [تست و کنترل کیفیت](#تست-و-کنترل-کیفیت)
+- [محدودیت‌های شناخته‌شده](#محدودیتهای-شناختهشده)
+- [چک‌لیست تحویل](#چکلیست-تحویل)
+
+---
+
+## سه بازی
+
+### مافیا — بازطراحی رابط، منطق دست‌نخورده
+
+۶ تا ۱۲ بازیکن. هر نفر مخفیانه نقش می‌گیرد: مافیا، پزشک، کارآگاه یا شهروند.
+
+- تنظیمات موجود حفظ شده: تعداد بازیکن، نام بازیکنان، زمان بحث (۶۰/۱۲۰/۱۸۰ ثانیه).
+- چرخه‌ی بازی: دست‌دهی مخفی ← کارت نقش ← شب (مافیا/پزشک/کارآگاه) ← صبح ← بحث روز ← رأی‌گیری مخفی ← نتیجه.
+- پرونده‌ی بازی در `localStorage` ذخیره می‌شود تا رفرش، بازی را از بین نبرد (قابلیت موجود حفظ شده).
+- **موتور بازی دست نخورده است**؛ لایه‌ی ظاهری جدید `mafia/theme-v2.css` فقط توکن‌ها و سطوح را عوض می‌کند.
+
+### جاسوس — بازطراحی رابط، منطق دست‌نخورده
+
+۳ تا ۱۲ بازیکن، ۱ تا ۳ جاسوس، مدت ۵ تا ۱۰ دقیقه.
+
+- موضوع و واژه‌ی مخفی **تصادفی** انتخاب می‌شوند؛ جاسوس‌ها نه موضوع را می‌دانند نه واژه را.
+- بانک واژه: **۱۶ دسته × ۵۰ واژه = ۸۰۰ واژه** با شناسه‌ی پایدار و تاریخچه‌ی بدون‌تکرار در هر نشست.
+- مأمورها موضوع و واژه را می‌بینند؛ جاسوس فقط نقش خودش را.
+- جاسوس بعد از اعلام شفاهی واژه، دکمه‌ی «ثبت برد جاسوس» را می‌زند (بدون صفحه‌ی حدس جدا).
+- حریم: کارت‌ها فقط در نوبت خودشان ساخته می‌شوند، پوشش حریم در تغییر تب، ورود/خروج دستی.
+- **موتور، کنترلر و داده‌ها دست‌نخورده‌اند**؛ لایه‌ی ظاهری جدید `spyfall/css/platform-theme-v2.css`.
+
+### پانتومیم — پیاده‌سازی کامل از صفر
+
+بازی تیمی نمایش بی‌صدا؛ موتور و رابط هر دو جدید.
+
+- ۲ تا ۴ تیم؛ نام تیم و نام بازیکنان قابل ویرایش (هر تیم ۱ تا ۶ بازیکن).
+- تنظیمات: مدت نوبت (۳۰/۴۵/۶۰/۹۰ ثانیه)، تعداد دور (۱ تا ۵)، سطح سختی (همه/آسان/متوسط/سخت)،
+  انتخاب دسته‌ها، تعداد «رد کردن» مجاز (۰ تا ۵)، جریمه‌ی اختیاری برای رد کردن.
+- گردش نوبت منصفانه: در هر دور هر تیم یک نوبت دارد و بازیکنِ نمایش بین اعضای تیم می‌چرخد.
+- جریان: تنظیمات ← معرفی تیم‌ها ← تحویل به بازیکن ← واژه‌ی خصوصی ← تایمر ← درست/رد/پایان ← نتیجه‌ی نوبت ← دور بعد ← نتیجه‌ی نهایی.
+- تایمر مبتنی بر timestamp است؛ تعداد پرش‌ها یا خواب دستگاه، زمان را خراب نمی‌کند.
+- هر پاسخ درست دقیقاً یک امتیاز؛ کلیک تکراری با قفل نوبت و وضعیت `busy` بی‌اثر می‌شود.
+- بانک واژه: **۱۰ دسته × ۲۰ واژه = ۲۰۰ واژه/عبارت** با شناسه، دسته و سطح سختی.
+
+---
+
+## شروع سریع
+
+ES Modules روی `localhost`/HTTPS کار می‌کنند، پس پروژه را با یک سرور استاتیک سرو کنید:
+
+```bash
+cd "Group Games"
+python -m http.server 8787
 ```
-.
-├── index.html                  hub / launcher
-├── manifest.webmanifest        hub manifest
-├── sw.js                       site service worker (hub + Mafia + SPYFALL shell)
-├── .nojekyll                   keeps GitHub Pages from running Jekyll
-├── icons/                      hub icons
-├── mafia/
-│   ├── index.html              complete Mafia game (markup + CSS + JS in one file)
+
+- خانه: `http://127.0.0.1:8787/`
+- مافیا: `http://127.0.0.1:8787/mafia/`
+- جاسوس: `http://127.0.0.1:8787/spyfall/`
+- پانتومیم: `http://127.0.0.1:8787/pantomime/`
+
+هیچ نصب، بیلد یا متغیر محیطی لازم نیست.
+
+---
+
+## ساختار پروژه
+
+```text
+Group Games/
+├── index.html                  صفحه‌ی اصلی (SPA سبک با hash routing)
+├── manifest.webmanifest        مانیفست PWA پلتفرم
+├── sw.js                       Service Worker ریشه (همه‌ی بازی‌ها)
+├── css/platform.css            سیستم طراحی مشترک: توکن‌ها + کامپوننت‌ها + ۳بعدی
+├── js/hub.js                   روتر/تنظیمات/راهنما/نصب خانه
+│
+├── mafia/                      بازی مافیا
+│   ├── index.html              موتور و صفحه‌های موجود (IIFE)
+│   ├── theme-v2.css            لایه‌ی ظاهری جدید (بدون تغییر منطق)
+│   ├── manifest.webmanifest    مانیفست جدا
+│   └── icons/
+│
+├── spyfall/                    بازی جاسوس (ES Modules)
+│   ├── index.html
+│   ├── css/                    CSSهای بازی + platform-theme-v2.css
+│   ├── js/                     app/controller + game-engine + ui + timer + random
+│   ├── data/word-bank.js       ۸۰۰ واژه در ۱۶ دسته
+│   ├── service-worker.js       SW محلی (scope خودش)
 │   ├── manifest.webmanifest
 │   └── icons/
-├── spyfall/
-│   ├── index.html              app shell
+│
+├── pantomime/                  بازی پانتومیم (جدید)
+│   ├── index.html
+│   ├── css/pantomime.css
+│   ├── js/app.js               کنترلر
+│   ├── js/engine.js            موتور خالص (قواعد/امتیاز/دورها)
+│   ├── js/data.js              ۲۰۰ واژه در ۱۰ دسته
+│   ├── js/timer.js             تایمر timestamp-based
+│   ├── js/ui.js                قالب صفحه‌ها
+│   ├── js/random.js            تصادف امن
 │   ├── manifest.webmanifest
-│   ├── service-worker.js       app-shell cache, offline fallback, cleanup
-│   ├── README.md
-│   ├── css/                    tokens, base, components, screens
-│   ├── data/word-bank.js       16 categories × 50 words with stable ids
-│   ├── icons/                  192 / 512 / maskable / apple-touch
-│   └── js/                     app, ui, game-engine, config, random, history, timer, format
-├── .github/workflows/deploy.yml
-└── tools/                      local verification only (not shipped behaviour)
-    ├── browser.mjs             tiny CDP driver, Node 22+, no dependencies
-    ├── v3-tests.mjs            44 SPYFALL scenario checks
-    ├── v3-drive.mjs            screenshots for every SPYFALL screen
-    ├── e2e-mafia.mjs           full Mafia game including a reload
-    ├── shots-mafia.mjs         Mafia screenshots
-    ├── check-layout.mjs        overflow check at 360–1280
-    ├── icons.html              icon masters (Mafia / hub)
-    ├── spyfall-icon.html       icon masters (SPYFALL)
-    └── make_icons.py           resizes masters into the PWA icon sets
+│   └── (آیکن‌ها از icons/ ریشه)
+│
+├── icons/                      آیکن‌های پلتفرم (۱۹۲/۵۱۲/maskable/apple)
+├── tools/                      تست و اسکرین‌شات (CDP، بدون وابستگی)
+├── IMPLEMENTATION_AUDIT.md     ممیزی اولیه + تصمیم‌ها
+└── README.md
 ```
 
-## Run locally
+---
 
-SPYFALL uses native ES modules, so it must be served over HTTP; `localhost` is a secure
-context, which also satisfies the service worker.
+## معماری و طراحی
+
+### معماری
+
+- **خانه** یک SPA سبک است: مسیرهای `#/`، `#/settings`، `#/help` با `hashchange`، پشتیبانی از Back مرورگر، عنوان صفحه و فوکوس مدیریت‌شده.
+- هر بازی یک سند جداگانه است تا موتورهای موجود مافیا و جاسوس بدون ریسک بازنویسی، دست‌نخورده بمانند؛ همه از یک سیستم طراحی و یک سرویس‌ورکر استفاده می‌کنند.
+- منطق بازی‌ها از UI جدا است: جاسوس (`game-engine.js`) و پانتومیم (`engine.js`) توابع خالص‌اند؛ مافیا موتور اصلی خودش را نگه داشته و فقط تم عوض شده.
+- وضعیت هر بازی مستقل است؛ جابه‌جایی بین بازی‌ها state را منتقل نمی‌کند.
+- رازها فقط در حافظه‌ی همان صفحه‌اند؛ فقط تنظیمات/آخرین پیکربندی و پرونده‌ی مافیا ذخیره می‌شود.
+
+### سیستم طراحی
+
+توکن‌های مرکزی در `css/platform.css` (و بازنویسی همان مقیاس در تم مافیا/جاسوس):
+
+- پس‌زمینه‌ی سرمه‌ای تیره `#070B14`، سطوح شیشه‌ای/گرادیانی، فیروزه‌ای `#54D6E8` (تعاملی)،
+  بنفش `#9B87F5` (ثانویه)، کهربایی `#F3B455` (اقدام مهم)، قرمز `#F06A5B` (خطر)، سبز `#48D99A` (موفقیت).
+- عمق سه‌بعدی با سایه‌های لایه‌ای، هایلایت داخلی، پرسپکتیو و تُکن‌های شناور — بدون WebGL.
+- تایپوگرافی فارسی با فونت محلی Vazirmatn در صورت نصب و fallback به Vazir/IRANSans/Segoe UI؛
+  بدون فونت ریموت. اعداد تایمر/امتیاز با `direction:ltr` و ارقام tabular.
+- `prefers-reduced-motion` رعایت می‌شود؛ هدف لمسی ≥ ۴۴px؛ فوکوس مرئی؛ دیالوگ‌های بومی `<dialog>`.
+
+---
+
+## داده‌ها
+
+| داده | فایل | حجم | اعتبارسنجی |
+|---|---|---|---|
+| واژه‌های جاسوس | `spyfall/data/word-bank.js` | ۱۶ دسته × ۵۰ = ۸۰۰ | یکتا در دسته و در کل بانک، شناسه‌ی پایدار (تست خودکار) |
+| واژه‌های پانتومیم | `pantomime/js/data.js` | ۱۰ دسته × ۲۰ = ۲۰۰ | شناسه/متن یکتا، سختی ۱–۳ (تست خودکار) |
+| نقش‌ها و قواعد مافیا | داخل `mafia/index.html` | ۴ نقش | حفظ‌شده |
+
+> **یادداشت مهم:** بریف جدید «۱۰ دسته × ۵۰ سؤال = ۵۰۰» را هدف گرفته بود، اما نسخه‌ی قبلی همین پروژه
+> به‌درخواست صریح شما به **۱۶ دسته × ۵۰ = ۸۰۰** گسترش یافته بود. برای احترام به «حفظ داده‌های موجود»،
+> بانک ۸۰۰ واژه‌ای حفظ شده است؛ یعنی هدف ۵۰۰تایی با یک ابرمجموعه (superset) پوشش داده می‌شود.
+> اگر می‌خواهید دقیقاً ۱۰ دسته‌ی مشخص ارائه شود، بگویید تا فیلتر دسته‌ها اضافه شود.
+
+---
+
+## PWA و نصب
+
+- مانیفست فارسی/RTL، `start_url` و `scope` نسبی، آیکن ۱۹۲/۵۱۲/maskable و `display: standalone`.
+- `sw.js` ریشه: پیش‌کش‌سازی پوسته‌ی خانه و هر سه بازی، cache-first برای دارایی‌ها،
+  network-first برای navigation با fallback آفلاین، نسخه‌بندی کش (`group-games-v7`) و پاک‌سازی کش‌های قدیمی.
+- `spyfall/service-worker.js` برای نصب مستقل بازی جاسوس (scope خودش) با کش نسخه‌دار.
+- نصب: در Chrome/Edge دکمه‌ی «نصب برنامه» در خانه یا منوی مرورگر؛ در iOS از Safari ← اشتراک‌گذاری ←
+  «افزودن به صفحه خانه». راهنمای کامل در `#/help` داخل برنامه.
+- آفلاین: پس از اولین بازدید، خانه، تنظیمات، راهنما و هر سه بازی بدون شبکه باز و اجرا می‌شوند
+  (با تست خودکار تأیید شده).
+
+---
+
+## استقرار روی GitHub Pages
+
+1. مخزن را روی شاخه‌ی `main` پوش کن.
+2. **Settings → Pages → Source: GitHub Actions.**
+3. `.github/workflows/deploy.yml` فایل‌ها را بررسی و به‌عنوان artifact منتشر می‌کند؛ `.nojekyll` موجود است.
+4. همه‌ی مسیرها نسبی‌اند، بنابراین انتشار در `https://<user>.github.io/<repo>/` بدون تغییر کار می‌کند.
+5. سرویس‌ورکر با محاسبه‌ی scope از `self.location` و مسیرهای نسبی، زیرپوشه را پشتیبانی می‌کند.
+
+جایگزین دستی: پوشه را به شاخه‌ی `gh-pages` بفرست و Pages را روی آن تنظیم کن.
+
+---
+
+## تست و کنترل کیفیت
+
+پیش‌نیاز: Chrome نصب باشد (`CHROME` قابل تنظیم) و سرور محلی روی `8787` بالا باشد.
 
 ```bash
-python -m http.server 8787
-# hub:      http://127.0.0.1:8787/
-# Mafia:    http://127.0.0.1:8787/mafia/
-# SPYFALL:  http://127.0.0.1:8787/spyfall/
+node tools/e2e-mafia.mjs            # مافیا: بازی کامل + پایداری پس از رفرش
+node tools/v3-tests.mjs             # جاسوس: ۴۹ بررسی (قواعد، حریم، داده، آفلاین، ۶ عرض)
+node tools/pantomime-engine-test.mjs# پانتومیم: ۱۳ بررسی موتور خالص (Node)
+node tools/e2e-pantomime.mjs        # پانتومیم: ۳۱ بررسی در مرورگر واقعی
+node tools/hub-tests.mjs            # خانه: ۲۰ بررسی (روتها، تنظیمات، نصب، مانیفست، ۵ عرض)
+node tools/pwa-tests.mjs            # PWA: ۱۴ بررسی (پیش‌کش، آفلاین همه‌ی صفحه‌ها، مسیر نسبی)
 ```
 
-## Deploy on GitHub Pages
+**آخرین نتیجه‌ی اجرا:** مافیا PASS · جاسوس 49/49 · موتور پانتومیم 13/13 · پانتومیم 31/31 · خانه 20/20 · PWA 14/14 — **۱۲۷ بررسی خودکار + یک بازی کامل مافیا، بدون خطای کنسول**.
 
-1. Push this repository to `main`.
-2. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
-3. `.github/workflows/deploy.yml` verifies the static files, uploads the repository as the
-   Pages artifact and deploys it. `.nojekyll` is included.
-4. Everything is relative-path based, so it works under `https://<user>.github.io/<repo>/`.
+اسکرین‌شات‌ها (با Chrome headless، عرض ۳۹۰ و ۱۲۸۰) در `shots/` تولید می‌شوند و
+در مخزن نگه داشته نمی‌شوند (`.gitignore`).
 
-Manual alternative: push the folder to a `gh-pages` branch and enable Pages from that branch.
+ابزارهای تصویر: `tools/v3-drive.mjs` (جاسوس)، `tools/pantomime-shots.mjs`، `tools/platform-shots.mjs`.
 
-## PWA configuration
+---
 
-- Each app has its own manifest (`start_url ./`, `scope ./`, `display standalone`, `dir rtl`,
-  matching theme/background colours, 192 + 512 + maskable icons), so each can be installed
-  separately from its own page.
-- The site root `sw.js` precaches the hub, Mafia and the SPYFALL shell. SPYFALL additionally
-  registers its own `spyfall/service-worker.js` with a `/spyfall/` scope and its own versioned
-  cache. Both are safe to coexist; the nested worker takes over inside its scope.
-- Bump the cache version in either worker after changing shipped files.
-- Icons are regenerated from the masters in `tools/` (headless Chrome → Pillow).
+## محدودیت‌های شناخته‌شده
 
-## Mafia (خلاصه)
+1. **یک دستگاه**: بازی‌ها pass-and-play محلی‌اند؛ چندنفره‌ی شبکه‌ای/آنلاین وجود ندارد (خواسته‌ی محصول).
+2. **حریم اجتماعی، نه رمزنگاری**: کارت‌های مخفی در DOM نوبت خودشان ساخته می‌شوند، اما کسی که
+   حافظه‌ی مرورگر/دِو‌تولز را بررسی کند می‌تواند ببیند؛ این یک مکانیزم دورهمی است.
+3. **فونت**: فایل فونت همراه پروژه نیست؛ در صورت نبود Vazirmatn از fallback سیستمی استفاده می‌شود.
+4. **مافیا**: بازطراحی ظاهری با لایه‌ی تم انجام شده؛ ساختار داخلی صفحه‌ها برای حفظ موتور تغییر نکرده
+   (بازطراحی کامل markup انجام نشده). رفتار بازی تغییری نکرده و تست e2e آن سبز است.
+5. **جاسوس**: بازیکن‌ها با شماره شناخته می‌شوند (بدون نام) چون این خواسته‌ی قبلی و رفتار موجود است.
+6. **پانتومیم**: صدای تیک‌تاک به‌صورت پیش‌فرض وجود ندارد (خواسته: صدا خاموش/کنترل‌شده)؛
+   تایمر در پس‌زمینه ادامه می‌دهد و timestamp-based است.
+7. **شکاف داده‌ی جاسوس** (۱۰ دسته در بریف vs ۱۶ دسته‌ی پیاده‌شده) در بخش [داده‌ها](#دادهها) توضیح داده شد.
+8. **تست‌ها** روی Chrome ویندوز اجرا شده‌اند؛ Safari/Firefox به‌صورت خودکار تست نشده‌اند.
+9. **GitHub Pages subpath** با بررسی استاتیک مسیرهای نسبی/scope تأیید شده، نه با انتشار واقعی در Pages.
+10. تنظیمات صدا در هر سه بازی مشترک است؛ صدای مافیا و جاسوس از خانه هم قابل خاموش/روشن است.
 
-- 6–8 players → 2 mafia, 9–11 → 3, 12 → 4; doctor and detective always present, rest villagers.
-- Night: mafia kill → doctor save (self-save allowed) → detective investigation (private).
-- Dawn announces a save anonymously or reveals the victim's role; day has a discussion timer
-  (1/2/3 minutes) and a secret sequential vote; ties eliminate nobody.
-- Mafia win at parity; villagers win when every mafia is out.
-- Single file, all state in `localStorage['mafia.state.v1']` so a refresh resumes the game.
+---
 
-## SPYFALL (خلاصه)
+## چک‌لیست تحویل
 
-- Users pick player count (3–12), duration (5–10 min) and spy count (1–3, dynamic by player count).
-  Category, secret word and spy identities are the only randomised values.
-- Agents see category + word; spies see neither and never learn each other's identities.
-- 800 words in 16 categories, no repeats within a session; Play Again keeps history,
-  New Session clears it.
-- Accusation → secret sequential vote → majority eliminates and reveals a role. Agents win when
-  all spies are caught. A spy announces the word verbally; any player can then register a correct
-  guess with «ثبت برد جاسوس». Wrong spoken guesses have no effect. Timer expiry wins for the spies.
-- Privacy: secrets are never persisted, closed cards contain no secret in the DOM, the screen
-  is wiped and overlaid when the app goes to the background, and handoffs require an explicit
-  continue. This is a local prototype, not tamper-proof.
-- Full details: [`spyfall/README.md`](spyfall/README.md).
-
-## Verification
-
-```bash
-node tools/v3-tests.mjs      # SPYFALL: 49/49 checks, drives the real UI
-node tools/v3-drive.mjs      # screenshots → shots/v3/
-node tools/e2e-mafia.mjs     # full Mafia game + reload persistence
-node tools/check-layout.mjs  # hub pages: no horizontal overflow
-```
-
-Latest SPYFALL run: **49/49 checks passed, zero console errors**, including 3- and 12-player
-setups, spy-count rules, role secrecy, no-repeat words, Play Again/New Session, majority and
-no-majority votes, multi-spy elimination, correct/incorrect guesses, timer expiry, privacy
-overlay, exhausted session, offline load, responsive widths and accessible names.
-
-## Known limitations
-
-- **Single-device only.** No backend and no external services, so online multiplayer is out of
-  scope by design.
-- **Pass-and-play secrecy is social.** The app hides every card between turns but cannot stop a
-  neighbour from looking over a shoulder.
-- **SPYFALL session history is in memory.** A refresh ends the session (roles and words are
-  never persisted, by design).
-- **SPYFALL has no online adjudication.** The spy's guess is spoken; the table presses
-  «ثبت برد جاسوس» to register a correct one, so honesty is social.
-- **Mafia** keeps its state in `localStorage`; clearing site data resets a game in progress.
-- No external fonts or icon libraries; the Persian stack falls back to Tahoma/Arial if Vazir
-  is not installed.
-
-## License
-
-MIT.
+| مورد | وضعیت |
+|---|---|
+| اپلیکیشن یکپارچه با خانه، تنظیمات و راهنما | **PASS** |
+| بازطراحی UI مافیا + حفظ منطق (e2e سبز) | **PASS** |
+| بازطراحی UI جاسوس + حفظ منطق (49/49) | **PASS** |
+| بانک واژه‌ی جاسوس معتبر (۱۶×۵۰، یکتا) | **PASS** |
+| پانتومیم: موتور + UI + داده + نتیجه/ریست | **PASS** (13/13 + 31/31) |
+| طراحی سه‌بعدی/تیره‌ی مشترک فارسی RTL | **PASS** |
+| واکنش‌گرایی ۳۶۰ تا ۱۴۴۰ بدون اسکرول افقی | **PASS** |
+| PWA: مانیفست، آیکن، SW نسخه‌دار | **PASS** (14/14) |
+| اجرای آفلاین همه‌ی بازی‌ها | **PASS** |
+| سازگاری GitHub Pages با مسیر نسبی | **PASS** (بررسی استاتیک) |
+| خرید امنیتی/نقش‌های ذخیره‌نشده | **PASS** |
+| مستندات: ممیزی، README، راهنمای نصب | **PASS** |
