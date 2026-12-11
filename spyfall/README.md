@@ -10,7 +10,7 @@ no build step, no external assets or services.
 - **Randomised:** category, secret word, spy players
 - **Spies know neither** the category nor the secret word; agents know both
 - **Chosen by the user:** player count, duration (5–10 minutes), spy count (1–3)
-- **Word bank:** 10 categories × 50 words = 500 unique words, no repeats within a session
+- **Word bank:** 16 categories × 50 words = 800 unique words, no repeats within a session
 - **Offline:** installable PWA with a local service worker; works offline after the first visit
 
 ---
@@ -53,7 +53,7 @@ spyfall/
 │   ├── components.css          buttons, cards, tiles, chips, dialogs, privacy
 │   └── screens.css             per-screen composition + responsive rules
 ├── data/
-│   └── word-bank.js            10 categories × 50 words with stable ids
+│   └── word-bank.js            16 categories × 50 words with stable ids
 ├── icons/
 │   ├── icon-192.png
 │   ├── icon-512.png
@@ -68,7 +68,7 @@ spyfall/
     ├── word-history.js         session Set, no-repeat draw, exhaustion
     ├── timer.js                countdown with pause/resume and state callbacks
     ├── format.js               time formatting
-    └── word-bank.js (in data/) 500-word dataset
+    └── word-bank.js (in data/) 800-word dataset
 ```
 
 ## Design system
@@ -109,15 +109,19 @@ spyfall/
 
 ## Word bank & session history
 
-`data/word-bank.js` exports `CATEGORIES` (10 × 50) and a flat `WORD_INDEX`.
+`data/word-bank.js` exports `CATEGORIES` (16 × 50) and a flat `WORD_INDEX`.
 `js/word-history.js` keeps a `Set` of used word ids for the session:
+
+The sixteen categories are: مکان‌ها، غذاها، اشیا، شغل‌ها، حیوانات، ورزش و تفریح، کشورها،
+شهرهای ایران، خودرو و حمل‌ونقل، موسیقی و سازها، پوشاک و اکسسوری، لوازم خانه، میوه و سبزی،
+موقعیت‌ها و مناسبت‌ها، مشاهیر و اشخاص، و شخصیت‌های انیمیشن و فیلم.
 
 1. categories that still have unused words are considered,
 2. one category is picked at random,
 3. one unused word from it is picked,
 4. its id is added to the set.
 
-Play Again keeps the set; New Session clears it. When all 500 words are used, setup replaces the
+Play Again keeps the set; New Session clears it. When all 800 words are used, setup replaces the
 start button with a clear message and a «شروع نشست جدید» action.
 
 ## Privacy model
@@ -167,7 +171,7 @@ node tools/v3-drive.mjs     # walks every screen and writes shots/v3/*.png
 
 The tests drive the real UI for configuration, reveal, play, accusation, voting, the agent word
 reminder, verbal spy-win registration, Play Again/New Session and privacy; they import the modules for state assertions and
-for the timer-expiry and exhausted-session cases. Latest run: **47/47 checks passed, zero
+for the timer-expiry and exhausted-session cases. Latest run: **49/49 checks passed, zero
 console errors**, including offline navigation, no horizontal overflow at 360/375/390/430/768/1280,
 and one accessible name on every button.
 
@@ -198,7 +202,7 @@ and one accessible name on every button.
 | Duration 5–10 chosen by user | **PASS** |
 | Spy count 1–3, dynamic by player count, chosen by user | **PASS** |
 | Only category, word and spies randomised (crypto + Fisher–Yates) | **PASS** |
-| Exactly 10 categories × 50 unique words = 500 | **PASS** (asserted by test) |
+| Exactly 16 categories × 50 unique words = 800 | **PASS** (asserted by test) |
 | Spies see neither the topic nor the word on any public screen | **PASS** |
 | No repeated word within a session | **PASS** |
 | Multiple spies, no mutual identities, one escape does not end game | **PASS** |
@@ -208,4 +212,4 @@ and one accessible name on every button.
 | Responsive at 360/375/390/430/768/1280 | **PASS** |
 | No critical JS errors | **PASS** |
 | README complete | **PASS** |
-| Full 47-check scenario suite | **PASS** |
+| Full 49-check scenario suite | **PASS** |

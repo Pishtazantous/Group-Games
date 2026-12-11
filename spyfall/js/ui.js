@@ -4,6 +4,7 @@
  * Secret data is only interpolated for the screen currently allowed to show it.
  */
 import { allowedSpyCounts, DURATION_OPTIONS, MAX_PLAYERS, MIN_PLAYERS } from './game-config.js';
+import { TOTAL_WORDS } from '../data/word-bank.js';
 import { alivePlayers, getPlayer, spiesInGame } from './game-engine.js';
 import { formatTime } from './format.js';
 
@@ -162,7 +163,7 @@ const setup = state => {
   </div>
 
   ${exhausted ? `
-    <div class="notice notice-coral mt-4">${ICONS.alert}<span>همه‌ی ۵۰۰ واژه‌ی این نشست استفاده شده است. برای ادامه، نشست جدید بساز.</span></div>
+    <div class="notice notice-coral mt-4">${ICONS.alert}<span>همه‌ی ${TOTAL_WORDS} واژه‌ی این نشست استفاده شده است. برای ادامه، نشست جدید بساز.</span></div>
     <div class="mt-4">${btn({ action: 'session:new', label: 'شروع نشست جدید', variant: 'btn-danger' })}</div>
   ` : `
     <div class="notice notice-green mt-4">${ICONS.info}<span>موضوع، واژه و جاسوس‌ها به‌صورت تصادفی و امن انتخاب می‌شوند.</span></div>

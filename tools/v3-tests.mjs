@@ -3,6 +3,7 @@
  * Run against a local server: python -m http.server 8787 (repo root).
  */
 import { launch } from './browser.mjs';
+import { CATEGORIES as WORD_BANK, TOTAL_WORDS } from '../spyfall/data/word-bank.js';
 
 const BASE = 'http://127.0.0.1:8787/spyfall/';
 const results = [];
@@ -87,6 +88,19 @@ try {
   await js(`navigator.serviceWorker.ready.then(r => !!r.active)`);
   const sw = await js(`navigator.serviceWorker.getRegistration().then(r => ({ active: !!(r && r.active), scope: r && r.scope }))`);
   check('service worker active', sw.active === true, sw.scope);
+
+  /* ---------- word bank integrity ---------- */
+  const bankProblems = WORD_BANK.filter(category => {
+    const values = category.words.map(word => word.value);
+    return values.length !== 50 || new Set(values).size !== 50;
+  });
+  check('16 categories with 50 unique words each (800 total)',
+    WORD_BANK.length === 16 && TOTAL_WORDS === 800 && bankProblems.length === 0,
+    `${WORD_BANK.length} categories / ${TOTAL_WORDS} words`);
+  check('word-bank ids are stable and unique', await js(`(async () => {
+    const { WORD_INDEX, TOTAL_WORDS: total } = await import('./data/word-bank.js');
+    return WORD_INDEX.size === total;
+  })()`));
 
   /* ---------- configuration validation ---------- */
   const validation = await js(`(async () => {
@@ -259,8 +273,13 @@ try {
   await configure({ players: 3, duration: 6, spies: 1 });
   await click('[data-action="game:start"]');
   await click('[data-action="distribution:begin"]');
-  await click('[data-action="reveal:open"]');
-  await click('[data-action="reveal:flip"]');
+  const roles = await js(`(async () => (await import('./js/app.js')).__test.state.game.players.map(p => p.role))()`);
+  const firstAgent = roles.indexOf('agent');
+  for (let i = 0; i <= firstAgent; i += 1) {
+    await click('[data-action="reveal:open"]');
+    await click('[data-action="reveal:flip"]');
+    if (i < firstAgent) await click('[data-action="reveal:hide"]');
+  }
   const revealedWord = await js(`(async () => { const app = await import('./js/app.js'); return app.__test.state.game.word.value; })()`);
   const wordInDom = await js(`document.querySelector('.secret-card').textContent.includes(${JSON.stringify(revealedWord)})`);
   check('open role card contains the secret for its viewer', wordInDom === true);
@@ -293,11 +312,11 @@ try {
     return st.session.usedWordIds.size;
   })()`);
   await click('[data-action="nav:setup"]');
-  const blocked = await js(`document.querySelector('[data-action="game:start"]') === null && document.body.innerText.includes('همه‌ی ۵۰۰ واژه')`);
+  const blocked = await js(`document.querySelector('[data-action="game:start"]') === null && document.body.innerText.includes('همه‌ی ${TOTAL_WORDS} واژه')`);
   check('exhausted session blocks a new game', blocked === true, `${exhausted} words used`);
   await click('[data-action="session:new"]');
   const afterReset = await snapshot();
-  check('new session reopens all words', afterReset.remaining === 500 && afterReset.used === 0);
+  check('new session reopens all words', afterReset.remaining === TOTAL_WORDS && afterReset.used === 0);
 
   /* ---------- responsive + overflow ---------- */
   let overflow = [];

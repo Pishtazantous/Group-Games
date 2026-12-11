@@ -31,7 +31,7 @@ SPYFALL has its own detailed documentation, QA results and definition-of-done ch
 │   ├── service-worker.js       app-shell cache, offline fallback, cleanup
 │   ├── README.md
 │   ├── css/                    tokens, base, components, screens
-│   ├── data/word-bank.js       10 categories × 50 words with stable ids
+│   ├── data/word-bank.js       16 categories × 50 words with stable ids
 │   ├── icons/                  192 / 512 / maskable / apple-touch
 │   └── js/                     app, ui, game-engine, config, random, history, timer, format
 ├── .github/workflows/deploy.yml
@@ -94,7 +94,7 @@ Manual alternative: push the folder to a `gh-pages` branch and enable Pages from
 - Users pick player count (3–12), duration (5–10 min) and spy count (1–3, dynamic by player count).
   Category, secret word and spy identities are the only randomised values.
 - Agents see category + word; spies see neither and never learn each other's identities.
-- 500 words in 10 categories, no repeats within a session; Play Again keeps history,
+- 800 words in 16 categories, no repeats within a session; Play Again keeps history,
   New Session clears it.
 - Accusation → secret sequential vote → majority eliminates and reveals a role. Agents win when
   all spies are caught. A spy announces the word verbally; any player can then register a correct
@@ -107,13 +107,13 @@ Manual alternative: push the folder to a `gh-pages` branch and enable Pages from
 ## Verification
 
 ```bash
-node tools/v3-tests.mjs      # SPYFALL: 47/47 checks, drives the real UI
+node tools/v3-tests.mjs      # SPYFALL: 49/49 checks, drives the real UI
 node tools/v3-drive.mjs      # screenshots → shots/v3/
 node tools/e2e-mafia.mjs     # full Mafia game + reload persistence
 node tools/check-layout.mjs  # hub pages: no horizontal overflow
 ```
 
-Latest SPYFALL run: **47/47 checks passed, zero console errors**, including 3- and 12-player
+Latest SPYFALL run: **49/49 checks passed, zero console errors**, including 3- and 12-player
 setups, spy-count rules, role secrecy, no-repeat words, Play Again/New Session, majority and
 no-majority votes, multi-spy elimination, correct/incorrect guesses, timer expiry, privacy
 overlay, exhausted session, offline load, responsive widths and accessible names.

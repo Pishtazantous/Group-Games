@@ -2,7 +2,7 @@
    Bump VERSION whenever the shipped files change. */
 'use strict';
 
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = `group-games-${VERSION}`;
 const BASE = new URL('./', self.location).href;
 
