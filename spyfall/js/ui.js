@@ -38,7 +38,8 @@ const ICONS = {
   keypad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.4" y="3.4" width="17.2" height="17.2" rx="3"/><circle cx="8.4" cy="8.4" r="1"/><circle cx="12" cy="8.4" r="1"/><circle cx="15.6" cy="8.4" r="1"/><circle cx="8.4" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="15.6" cy="12" r="1"/><circle cx="8.4" cy="15.6" r="1"/><circle cx="12" cy="15.6" r="1"/><circle cx="15.6" cy="15.6" r="1"/></svg>'
 };
 
-const spyRangeLabel = (min, max) => (min === max ? `فقط ${min} جاسوس` : `${min} تا ${max} جاسوس`);
+const fa = value => String(value).replace(/\d/g, digit => '۰۱۲۳۴۵۶۷۸۹'[digit]);
+const spyRangeLabel = (min, max) => (min === max ? `فقط ${fa(min)} جاسوس` : `${fa(min)} تا ${fa(max)} جاسوس`);
 
 const numberStepper = ({ action, value, unit, min, max, label, stepLabel }) => {
   const decDisabled = value <= min;
@@ -95,7 +96,7 @@ const home = state => {
     </div>
 
     <h1>همه یک راز را می‌دانند…<br>به‌جز جاسوس!</h1>
-    <p class="lede">یک گوشی، ۳ تا ۱۲ بازیکن. سؤال بپرسید، به هم شک کنید و جاسوس‌ها را قبل از پایان زمان پیدا کنید.</p>
+    <p class="lede">یک گوشی، ۳ تا ۲۰ بازیکن. سؤال بپرسید، به هم شک کنید و جاسوس‌ها را قبل از پایان زمان پیدا کنید.</p>
 
     <div class="home-actions">
       ${btn({ action: 'nav:setup', label: 'شروع بازی', iconName: 'keyhole' })}
@@ -103,7 +104,7 @@ const home = state => {
     </div>
 
     <div class="home-meta">
-      ${chip('۳ تا ۱۲ بازیکن', 'chip-green', 'users')}
+      ${chip('۳ تا ۲۰ بازیکن', 'chip-green', 'users')}
       ${chip('بدون ثبت‌نام', '', 'lock')}
       ${chip('روی همین گوشی')}
     </div>
@@ -151,7 +152,7 @@ const setup = state => {
 
   <div class="card">
     <div class="setup-block">
-      <div class="setup-label"><h2>تعداد بازیکنان</h2><span class="note">${MIN_PLAYERS} تا ${MAX_PLAYERS} نفر</span></div>
+      <div class="setup-label"><h2>تعداد بازیکنان</h2><span class="note">${fa(MIN_PLAYERS)} تا ${fa(MAX_PLAYERS)} نفر</span></div>
       ${numberStepper({
         action: 'config:players',
         value: config.playerCount,
@@ -161,7 +162,7 @@ const setup = state => {
         label: 'تعداد بازیکنان',
         stepLabel: 'تعداد بازیکنان'
       })}
-      <div class="step-hint"><span>از ${MIN_PLAYERS} تا ${MAX_PLAYERS} نفر</span></div>
+      <div class="step-hint"><span>از ${fa(MIN_PLAYERS)} تا ${fa(MAX_PLAYERS)} نفر</span></div>
     </div>
 
     <div class="setup-block">
@@ -175,7 +176,7 @@ const setup = state => {
         label: 'زمان بازی',
         stepLabel: 'زمان بازی'
       })}
-      <div class="step-hint"><span>از ${durationMin} تا ${durationMax} دقیقه</span></div>
+      <div class="step-hint"><span>از ${fa(durationMin)} تا ${fa(durationMax)} دقیقه</span></div>
     </div>
 
     <div class="setup-block">
@@ -189,14 +190,14 @@ const setup = state => {
         label: 'تعداد جاسوس‌ها',
         stepLabel: 'تعداد جاسوس‌ها'
       })}
-      <div class="step-hint"><span>برای ${config.playerCount} بازیکن</span><span>${spyRangeLabel(spyMin, spyMax)}</span></div>
+      <div class="step-hint"><span>برای ${fa(config.playerCount)} بازیکن</span><span>${spyRangeLabel(spyMin, spyMax)}</span></div>
       <p class="tiny muted mt-3">تعداد مجاز جاسوس با تغییر تعداد بازیکن‌ها خودکار به‌روز می‌شود.</p>
     </div>
 
     <div class="setup-summary">
-      ${chip(`${config.playerCount} بازیکن`, 'chip-green', 'users')}
-      ${chip(`${config.duration} دقیقه`, '', 'clock')}
-      ${chip(`${config.spyCount} جاسوس`, 'chip-amber', 'mask')}
+      ${chip(`${fa(config.playerCount)} بازیکن`, 'chip-green', 'users')}
+      ${chip(`${fa(config.duration)} دقیقه`, '', 'clock')}
+      ${chip(`${fa(config.spyCount)} جاسوس`, 'chip-amber', 'mask')}
     </div>
   </div>
 

@@ -287,7 +287,7 @@ Follow-up Pantomime settings refinement:
   category pool/chooser, paginated full-pool restoration). All green.
 - **Final verification totals:** Spy 60/60 · Pantomime engine 18/18 · Pantomime browser 50/50 ·
   Hub 22/22 · PWA 14/14 = **164 explicit checks** + one full Mafia playthrough. Final root cache
-  `group-games-v18`, nested Spy cache `spyfall-v8`.
+  `group-games-v19`, nested Spy cache `spyfall-v8`.
 
 
 ## 18. Horizontal game selector on the hub
@@ -310,4 +310,26 @@ Follow-up hub refinement:
   settings/install/manifest/overflow checks). All green.
 - **Final verification totals:** Spy 60/60 · Pantomime engine 18/18 · Pantomime browser 50/50 ·
   Hub 33/33 · PWA 14/14 = **175 explicit checks** + one full Mafia playthrough. Root cache
-  `group-games-v18`.
+  `group-games-v19`.
+
+
+## 19. Spy player ceiling raised to 20
+
+Follow-up Spy capacity change:
+
+- **Player range:** 3–20 (was 3–12). The setup stepper ceiling, validation, role numbering and
+  the handoff dot row all follow the constant, so the whole flow scales without new screens.
+- **Spy bands extended:** 3–6 → 1 · 7–9 → 1–2 · 10–14 → 1–3 · 15–20 → 1–4 spies, always keeping
+  at least two agents (20 − 4 = 16). The spy stepper still derives its range from the player
+  count, so the fourth spy appears only from 15 players.
+- **Persian digits on the setup card:** the range hints, spy-range label and summary chips now
+  render Persian numerals (`۳ تا ۲۰ نفر`, `۲۰ بازیکن`), matching the rest of the copy.
+- **Copy/metadata:** Spy home lede/chip, hub game card and help line, root README, Spy README,
+  document meta description and the PWA manifest all state 3–20 players / 1–4 spies.
+- **Tests:** Spy suite 60 → **68 checks** — new validation cases (13 accepted, 13+4 rejected,
+  15/20 with four spies, above-20 rejected) and a full 20-player browser scenario (stepper
+  ceiling copy, 20 players and 4 unique spies, 20 handoff dots without horizontal overflow,
+  one-by-one role handover). All green.
+- **Final verification totals:** Spy 68/68 · Pantomime engine 18/18 · Pantomime browser 50/50 ·
+  Hub 33/33 · PWA 14/14 = **183 explicit checks** + one full Mafia playthrough. Root cache
+  `group-games-v19`, nested Spy cache `spyfall-v9`.

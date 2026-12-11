@@ -5,7 +5,7 @@
    ============================================================ */
 'use strict';
 
-const CACHE_VERSION = 'spyfall-v8';
+const CACHE_VERSION = 'spyfall-v9';
 const CACHE_NAME = `spyfall-${CACHE_VERSION}`;
 const BASE = new URL('./', self.location).href;
 

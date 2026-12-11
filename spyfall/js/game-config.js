@@ -4,20 +4,21 @@
  */
 
 export const MIN_PLAYERS = 3;
-export const MAX_PLAYERS = 12;
+export const MAX_PLAYERS = 20;
 export const DURATION_OPTIONS = [5, 6, 7, 8, 9, 10];
 export const DEFAULT_CONFIG = Object.freeze({ playerCount: 6, duration: 8, spyCount: 1 });
 
 /**
  * Spy counts allowed for a player count, keeping at least two agents.
- * 3–6 → 1 · 7–9 → 1–2 · 10–12 → 1–3
+ * 3–6 → 1 · 7–9 → 1–2 · 10–14 → 1–3 · 15–20 → 1–4
  * @param {number} playerCount
  * @returns {number[]}
  */
 export function allowedSpyCounts(playerCount) {
   if (playerCount <= 6) return [1];
   if (playerCount <= 9) return [1, 2];
-  return [1, 2, 3];
+  if (playerCount <= 14) return [1, 2, 3];
+  return [1, 2, 3, 4];
 }
 
 /**
@@ -36,7 +37,7 @@ export function clampSpyCount(playerCount, spyCount) {
  */
 export function validateConfig(config) {
   if (!Number.isInteger(config.playerCount) || config.playerCount < MIN_PLAYERS || config.playerCount > MAX_PLAYERS) {
-    return { ok: false, field: 'playerCount', message: 'تعداد بازیکنان باید بین ۳ تا ۱۲ نفر باشد.' };
+    return { ok: false, field: 'playerCount', message: 'تعداد بازیکنان باید بین ۳ تا ۲۰ نفر باشد.' };
   }
   if (!DURATION_OPTIONS.includes(config.duration)) {
     return { ok: false, field: 'duration', message: 'زمان بازی را از گزینه‌های موجود انتخاب کن.' };

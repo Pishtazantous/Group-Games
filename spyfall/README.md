@@ -8,12 +8,12 @@ A complete, presentation-ready **Persian pass-and-play social deduction game** d
 single-device Progressive Web App. Vanilla HTML/CSS/JS with native ES modules, no framework,
 no build step, no external assets or services.
 
-- **Players:** 3–12, numbered only (بازیکن ۱ … بازیکن ۱۲ — no names, no avatars)
+- **Players:** 3–20, numbered only (بازیکن ۱ … بازیکن ۲۰ — no names, no avatars)
 - **Mode:** pass-and-play on one shared phone
 - **Language / direction:** Persian, RTL
 - **Randomised:** category, secret word, spy players
 - **Spies know neither** the category nor the secret word; agents know both
-- **Chosen by the user:** player count, duration (5–10 minutes), spy count (1–3)
+- **Chosen by the user:** player count, duration (5–10 minutes), spy count (1–4; four spies from 15 players)
 - **Word bank:** 16 categories × 50 words = 800 unique words, no repeats within a session
 - **Offline:** installable PWA with a local service worker; works offline after the first visit
 
@@ -170,7 +170,7 @@ service worker both cache the app, and all paths are relative.
 Requires Node 22+ and Chrome/Edge (override with `CHROME=/path/to/chrome`).
 
 ```bash
-node tools/v3-tests.mjs     # 44 scenario checks against http://127.0.0.1:8787/spyfall/
+node tools/v3-tests.mjs     # 68 scenario checks against http://127.0.0.1:8787/spyfall/
 node tools/v3-drive.mjs     # walks every screen and writes shots/v3/*.png
 ```
 
@@ -203,7 +203,7 @@ and one accessible name on every button.
 | All 11 screen flows implemented and consistent (09 is now the win-confirmation dialog) | **PASS** |
 | Persian + RTL throughout | **PASS** |
 | No name/nickname fields; numbered players only | **PASS** |
-| Player count 3–12 chosen by user | **PASS** |
+| Player count 3–20 chosen by user | **PASS** |
 | Duration 5–10 chosen by user | **PASS** |
 | Spy count 1–3, dynamic by player count, chosen by user | **PASS** |
 | Only category, word and spies randomised (crypto + Fisher–Yates) | **PASS** |

@@ -119,18 +119,24 @@ try {
     const { validateConfig } = await import('./js/game-config.js');
     return {
       lowPlayers: validateConfig({ playerCount: 2, duration: 8, spyCount: 1 }).ok,
-      highPlayers: validateConfig({ playerCount: 13, duration: 8, spyCount: 1 }).ok,
+      highPlayers: validateConfig({ playerCount: 21, duration: 8, spyCount: 1 }).ok,
       badDuration: validateConfig({ playerCount: 6, duration: 4, spyCount: 1 }).ok,
       badSpies: validateConfig({ playerCount: 6, duration: 8, spyCount: 2 }).ok,
       good3: validateConfig({ playerCount: 3, duration: 5, spyCount: 1 }).ok,
-      good12x3: validateConfig({ playerCount: 12, duration: 10, spyCount: 3 }).ok
+      good12x3: validateConfig({ playerCount: 12, duration: 10, spyCount: 3 }).ok,
+      good13: validateConfig({ playerCount: 13, duration: 8, spyCount: 3 }).ok,
+      good15x4: validateConfig({ playerCount: 15, duration: 8, spyCount: 4 }).ok,
+      good20x4: validateConfig({ playerCount: 20, duration: 8, spyCount: 4 }).ok,
+      bad13x4: validateConfig({ playerCount: 13, duration: 8, spyCount: 4 }).ok
     };
   })()`);
   check('player count below 3 rejected', validation.lowPlayers === false);
-  check('player count above 12 rejected', validation.highPlayers === false);
+  check('player count above 20 rejected', validation.highPlayers === false);
   check('invalid duration rejected', validation.badDuration === false);
   check('invalid spy count rejected', validation.badSpies === false);
   check('valid 3-player and 12/3-spy configs accepted', validation.good3 && validation.good12x3);
+  check('13-player games are accepted with up to 3 spies', validation.good13 === true && validation.bad13x4 === false);
+  check('15 to 20 players allow a fourth spy', validation.good15x4 && validation.good20x4);
 
   /* ---------- increment / decrement configuration controls ---------- */
   await goHome();
@@ -257,6 +263,30 @@ try {
     await click('[data-action="reveal:hide"]');
   }
   check('spies are not told who the other spies are', spyNumberLeaks === 0);
+  await js(`(async () => { (await import('./js/app.js')).__test.forceTimerExpire(); })()`);
+  await s.wait(200);
+  await click('[data-action="end:newSession"]');
+
+  /* ---------- 20 players / 4 spies (upper limit) ---------- */
+  await configure({ players: 20, duration: 6, spies: 4 });
+  const setupCopy = await js(`document.querySelector('.setup-block .note')?.textContent || ''`);
+  check('setup advertises the 20-player ceiling', setupCopy.includes('۲۰'), setupCopy);
+  await click('[data-action="game:start"]');
+  const huge = await snapshot();
+  check('20-player game with 4 spies starts', huge.players.length === 20 && huge.spies.length === 4 && huge.config.spyCount === 4);
+  check('the four spies are unique valid players', new Set(huge.spies).size === 4 && huge.spies.every(id => id >= 1 && id <= 20));
+  await click('[data-action="distribution:begin"]');
+  const dots = await js(`document.querySelectorAll('.dots i').length`);
+  check('the handoff row tracks all 20 players', dots === 20, `${dots} dots`);
+  check('the 20-player handoff fits the screen width',
+    await js(`document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1`));
+  for (let i = 0; i < 2; i += 1) {
+    await click('[data-action="reveal:open"]');
+    await click('[data-action="reveal:flip"]');
+    await click('[data-action="reveal:hide"]');
+  }
+  check('role cards still hand over one by one at 20 players',
+    await js(`(async () => { const g = (await import('./js/app.js')).__test.state.game; return g.handoffIndex >= 1 && g.players.length === 20; })()`));
   await js(`(async () => { (await import('./js/app.js')).__test.forceTimerExpire(); })()`);
   await s.wait(200);
   await click('[data-action="end:newSession"]');
