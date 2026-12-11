@@ -105,14 +105,18 @@ try {
   /* ---------------- pantomime ---------------- */
   await s.goto(BASE + 'pantomime/');
   await s.wait(550);
+  await s.shot('shots/theme/pantomime-setup-step1.png', { fullPage: true });
+  await s.click('[data-action="setup:step"][data-value="4"]');
   await s.shot('shots/theme/pantomime-setup.png', { fullPage: true });
   await s.resize(1280, 900);
   await s.goto(BASE + 'pantomime/');
   await s.wait(550);
+  await s.click('[data-action="setup:step"][data-value="4"]');
   await s.shot('shots/theme/pantomime-desktop.png', { fullPage: true });
   await s.resize(390, 844);
   await s.goto(BASE + 'pantomime/');
   await s.wait(400);
+  await s.click('[data-action="setup:step"][data-value="4"]');
   await s.click('[data-action="game:start"]');
   await s.click('[data-action="game:begin"]');
   await s.click('[data-action="game:ready"]');

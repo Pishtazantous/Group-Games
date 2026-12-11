@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { CATEGORIES, ALL_WORDS, TOTAL_WORDS } from '../pantomime/js/data.js';
 import {
   createGame, validateConfig, normalizeConfig, startTurn, recordCorrect, recordSkip,
-  finishTurn, nextTurn, currentTurn, LIMITS, defaultConfig
+  finishTurn, nextTurn, currentTurn, beginChoice, chooseCategory, LIMITS, defaultConfig
 } from '../pantomime/js/engine.js';
 
 const results = [];
@@ -13,10 +13,10 @@ const check = (name, fn) => {
   catch (err) { results.push({ ok: false, name, detail: err.message }); }
 };
 
-check('word bank: 10 categories, 20 words each, unique ids and texts', () => {
+check('word bank: 10 categories, 40 words each, unique ids and texts', () => {
   assert.equal(CATEGORIES.length, 10);
-  for (const category of CATEGORIES) assert.equal(category.words.length, 20, category.name);
-  assert.equal(TOTAL_WORDS, 200);
+  for (const category of CATEGORIES) assert.equal(category.words.length, 40, category.name);
+  assert.equal(TOTAL_WORDS, 400);
   assert.equal(new Set(ALL_WORDS.map(w => w.id)).size, TOTAL_WORDS);
   assert.equal(new Set(ALL_WORDS.map(w => w.text)).size, TOTAL_WORDS, 'duplicate word text');
   for (const word of ALL_WORDS) {
@@ -25,8 +25,15 @@ check('word bank: 10 categories, 20 words each, unique ids and texts', () => {
   }
 });
 
-check('default config is valid', () => {
-  assert.equal(validateConfig(defaultConfig()).ok, true);
+check('default config is valid and defaults to all categories', () => {
+  const cfg = defaultConfig();
+  assert.equal(validateConfig(cfg).ok, true);
+  assert.equal(cfg.categoryMode, 'all');
+});
+
+check('category mode is validated and normalized', () => {
+  assert.equal(normalizeConfig({ categoryMode: 'bogus' }).categoryMode, 'all');
+  assert.equal(normalizeConfig({ categoryMode: 'turn' }).categoryMode, 'turn');
 });
 
 check('validation rejects zero categories and bad team count', () => {
@@ -138,6 +145,50 @@ check('final result identifies the winner, tie and zero-point games', () => {
   zero.orderIndex = zero.order.length - 1;
   nextTurn(zero);
   assert.deepEqual(zero.result.winners, []);
+});
+
+check('turn mode defers the word until the actor chooses a category', () => {
+  const game = createGame({
+    teamCount: 2, rounds: 1, duration: 30, categoryMode: 'turn',
+    categories: ['food', 'sports']
+  });
+  assert.equal(beginChoice(game), true);
+  assert.equal(game.phase, 'choosing');
+  assert.equal(game.currentWord, null);
+  assert.equal(chooseCategory(game, 'movies'), false);
+  assert.equal(chooseCategory(game, 'food'), true);
+  assert.equal(game.phase, 'playing');
+  assert.equal(game.currentWord.category, 'food');
+});
+
+check('turn mode draws every word from the chosen category', () => {
+  const game = createGame({
+    teamCount: 2, rounds: 2, duration: 30, categoryMode: 'turn',
+    categories: ['animals', 'sports']
+  });
+  for (let turn = 0; turn < game.order.length; turn += 1) {
+    assert.equal(beginChoice(game), true);
+    const wanted = turn % 2 === 0 ? 'animals' : 'sports';
+    assert.equal(chooseCategory(game, wanted), true);
+    recordCorrect(game);
+    assert.equal(game.currentWord.category, wanted);
+    finishTurn(game, 'manual');
+    if (turn < game.order.length - 1) nextTurn(game);
+  }
+});
+
+check('all mode draws from all categories even if a subset was saved', () => {
+  const game = createGame({
+    teamCount: 2, rounds: 3, duration: 30, categoryMode: 'all',
+    categories: ['food']
+  });
+  const seen = new Set();
+  for (let i = 0; i < 24; i += 1) {
+    if (game.phase === 'ready') startTurn(game);
+    seen.add(game.currentWord.category);
+    recordCorrect(game);
+  }
+  assert.ok(seen.size > 1, 'all mode must not be limited to the saved category subset');
 });
 
 check('difficulty filter restricts the draw pool', () => {

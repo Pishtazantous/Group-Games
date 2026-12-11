@@ -60,115 +60,155 @@ function scoreboard(state, { compact = false } = {}) {
 /* ------------------------------------------------------------------ setup */
 function setup(state) {
   const { config, errors } = state;
+  const step = state.setupStep || 1;
+  const activeTeam = Math.min(state.activeTeam || 0, config.teams.length - 1);
+  const team = config.teams[activeTeam];
+  const mode = config.categoryMode === 'turn' ? 'turn' : 'all';
+  const totalWords = CATEGORIES.reduce((sum, category) => sum + category.words.length, 0);
+
+  const teamTabs = config.teams.map((entry, index) => `
+    <button type="button" class="team-tab ${index === activeTeam ? 'is-active' : ''}" style="--team:${teamColor(index)}"
+      data-action="team:focus" data-value="${index}" aria-pressed="${index === activeTeam}">
+      <span class="team-symbol" aria-hidden="true">${teamSymbol(index)}</span>
+      <span class="team-tab-copy"><b>${esc(entry.name)}</b><small>${entry.players.length} بازیکن</small></span>
+    </button>`).join('');
+
   const categories = CATEGORIES.map(category => `
     <button type="button" class="cat-chip" data-action="config:category" data-value="${category.id}" aria-pressed="${config.categories.includes(category.id)}">
       ${esc(category.name)} <small>${category.words.length}</small>
     </button>`).join('');
 
-  const teams = config.teams.map((team, index) => `
-    <section class="team-editor" style="--team:${teamColor(index)}">
-      <div class="team-editor-head">
-        <span class="team-dot" aria-hidden="true"></span>
-        <label class="sr-only" for="team-name-${index}">نام تیم ${index + 1}</label>
-        <input class="input team-name" id="team-name-${index}" data-action="team:name" data-team="${index}" value="${esc(team.name)}" maxlength="18" placeholder="نام تیم">
-        <span class="chip chip-cyan">${team.players.length} بازیکن</span>
+  const teamsStep = `
+    <section class="panel wizard-panel" aria-labelledby="teamsTitle">
+      <div class="panel-head">
+        <h2 id="teamsTitle">تیم‌ها و بازیکنان</h2>
+        <div class="mini-stepper" role="group" aria-label="تعداد تیم‌ها">
+          <button type="button" class="mini-btn" data-action="teams:less" aria-label="حذف تیم" ${config.teams.length <= LIMITS.minTeams ? 'disabled' : ''}>${I.minus}</button>
+          <span class="num">${config.teams.length}</span>
+          <button type="button" class="mini-btn" data-action="teams:more" aria-label="افزودن تیم" ${config.teams.length >= LIMITS.maxTeams ? 'disabled' : ''}>${I.plus}</button>
+        </div>
       </div>
-      <div class="player-editor-list">
-        ${team.players.map((name, playerIndex) => `
-          <div class="player-editor">
-            <label class="sr-only" for="player-${index}-${playerIndex}">نام بازیکن ${playerIndex + 1} تیم ${index + 1}</label>
-            <input class="input" id="player-${index}-${playerIndex}" data-action="team:player" data-team="${index}" data-player="${playerIndex}" value="${esc(name)}" maxlength="18" placeholder="نام بازیکن">
-            <button type="button" class="mini-btn" data-action="team:removePlayer" data-team="${index}" data-player="${playerIndex}" aria-label="حذف بازیکن" ${team.players.length <= LIMITS.minPlayersPerTeam ? 'disabled' : ''}>${I.trash}</button>
-          </div>`).join('')}
+
+      <div class="team-tabs" role="tablist" aria-label="انتخاب تیم">${teamTabs}</div>
+
+      <section class="team-editor wizard-team ${activeTeam >= 0 ? 'is-active' : ''}" style="--team:${teamColor(activeTeam)}" aria-label="ویرایش ${esc(team.name)}">
+        <div class="team-editor-head">
+          <span class="team-dot" aria-hidden="true"></span>
+          <label class="sr-only" for="team-name-${activeTeam}">نام تیم ${activeTeam + 1}</label>
+          <input class="input team-name" id="team-name-${activeTeam}" data-action="team:name" data-team="${activeTeam}" value="${esc(team.name)}" maxlength="18" placeholder="نام تیم">
+          <span class="chip chip-cyan">${team.players.length} بازیکن</span>
+        </div>
+        <div class="player-editor-list">
+          ${team.players.map((name, playerIndex) => `
+            <div class="player-editor">
+              <label class="sr-only" for="player-${activeTeam}-${playerIndex}">نام بازیکن ${playerIndex + 1} ${esc(team.name)}</label>
+              <input class="input" id="player-${activeTeam}-${playerIndex}" data-action="team:player" data-team="${activeTeam}" data-player="${playerIndex}" value="${esc(name)}" maxlength="18" placeholder="نام بازیکن">
+              <button type="button" class="mini-btn" data-action="team:removePlayer" data-team="${activeTeam}" data-player="${playerIndex}" aria-label="حذف بازیکن" ${team.players.length <= LIMITS.minPlayersPerTeam ? 'disabled' : ''}>${I.trash}</button>
+            </div>`).join('')}
+        </div>
+        <button type="button" class="mini-btn add-player" data-action="team:addPlayer" data-team="${activeTeam}" ${team.players.length >= LIMITS.maxPlayersPerTeam ? 'disabled' : ''}>${I.plus}<span>افزودن بازیکن</span></button>
+      </section>
+
+      <p class="wizard-note">با تب‌های بالا بین تیم‌ها جابه‌جا شوید. هر تیم دست‌کم یک بازیکن دارد.</p>
+    </section>`;
+
+  const timeStep = `
+    <section class="panel wizard-panel" aria-labelledby="timeTitle">
+      <div class="panel-head"><h2 id="timeTitle">زمان و دورها</h2><span class="note">تا قبل از شروع قابل تغییر است</span></div>
+      <div class="setting-block">
+        <span class="setting-label">زمان هر نوبت</span>
+        <div class="seg-row" role="group" aria-label="زمان هر نوبت">
+          ${LIMITS.durations.map(seconds => `<button type="button" class="seg" data-action="config:duration" data-value="${seconds}" aria-pressed="${config.duration === seconds}">${seconds} ثانیه</button>`).join('')}
+        </div>
       </div>
-      <button type="button" class="mini-btn add-player" data-action="team:addPlayer" data-team="${index}" ${team.players.length >= LIMITS.maxPlayersPerTeam ? 'disabled' : ''}>${I.plus}<span>افزودن بازیکن</span></button>
-    </section>`).join('');
+      <div class="setting-block">
+        <span class="setting-label">تعداد دورها</span>
+        <div class="seg-row" role="group" aria-label="تعداد دورها">
+          ${LIMITS.rounds.map(round => `<button type="button" class="seg" data-action="config:rounds" data-value="${round}" aria-pressed="${config.rounds === round}">${round} دور</button>`).join('')}
+        </div>
+      </div>
+      <p class="wizard-note">در هر دور، هر تیم یک نوبت دارد و بازیکنِ نمایش بین اعضای تیم می‌چرخد.</p>
+    </section>`;
+
+  const scoreStep = `
+    <section class="panel wizard-panel" aria-labelledby="scoreTitle">
+      <div class="panel-head"><h2 id="scoreTitle">سختی و امتیاز</h2><span class="note">قواعد امتیازدهی</span></div>
+      <div class="setting-block">
+        <span class="setting-label">سطح سختی</span>
+        <div class="seg-row" role="group" aria-label="سطح سختی">
+          <button type="button" class="seg" data-action="config:difficulty" data-value="all" aria-pressed="${config.difficulty === 'all'}">همه</button>
+          ${[1, 2, 3].map(level => `<button type="button" class="seg" data-action="config:difficulty" data-value="${level}" aria-pressed="${config.difficulty === level}">${DIFFICULTY_LABELS[level]}</button>`).join('')}
+        </div>
+      </div>
+      <div class="setting-block">
+        <span class="setting-label">رد کردن واژه در هر نوبت</span>
+        <div class="seg-row" role="group" aria-label="تعداد رد کردن مجاز">
+          ${[0, 1, 2, 3, 4, 5].map(count => `<button type="button" class="seg" data-action="config:skips" data-value="${count}" aria-pressed="${config.skips === count}">${count}</button>`).join('')}
+        </div>
+      </div>
+      <label class="switch-row">
+        <span class="switch"><input type="checkbox" data-action="config:penalty" ${config.penalty ? 'checked' : ''}><span class="switch-track" aria-hidden="true"></span></span>
+        <span><b>جریمه‌ی رد</b><small>هر رد، یک امتیاز کم می‌کند</small></span>
+      </label>
+    </section>`;
+
+  const wordsStep = `
+    <section class="panel wizard-panel" aria-labelledby="wordsTitle">
+      <div class="panel-head"><h2 id="wordsTitle">واژه‌ها</h2><span class="note">${totalWords} واژه در ${CATEGORIES.length} دسته</span></div>
+
+      <div class="setting-block">
+        <span class="setting-label">نحوه‌ی انتخاب دسته</span>
+        <div class="seg-row mode-row" role="group" aria-label="نحوه‌ی انتخاب دسته">
+          <button type="button" class="seg" data-action="config:categoryMode" data-value="all" aria-pressed="${mode === 'all'}">همه‌ی دسته‌ها</button>
+          <button type="button" class="seg" data-action="config:categoryMode" data-value="turn" aria-pressed="${mode === 'turn'}">انتخاب در نوبت</button>
+        </div>
+        <p class="wizard-note">${mode === 'all'
+          ? `در هر نوبت دسته به‌صورت تصادفی از میان همه‌ی ${CATEGORIES.length} دسته انتخاب می‌شود و واژه از همان دسته می‌آید.`
+          : 'بازیکنِ نوبت، پیش از دیدن واژه یکی از دسته‌های انتخابی زیر را انتخاب می‌کند.'}</p>
+      </div>
+
+      ${mode === 'turn' ? `
+        <div class="setting-block">
+          <span class="setting-label">دسته‌های قابل انتخاب در نوبت</span>
+          <div class="cat-grid" role="group" aria-label="دسته‌های قابل انتخاب">${categories}</div>
+          <p class="wizard-note">دست‌کم یک دسته باید فعال بماند؛ انتخاب نهایی را بازیکنِ نوبت انجام می‌دهد.</p>
+        </div>` : `
+        <div class="mode-summary">
+          <span class="chip mode-chip">${I.star} تصادفی از همه‌ی دسته‌ها</span>
+          <span class="chip">${CATEGORIES.length} دسته · ${totalWords} واژه</span>
+        </div>`}
+
+      ${errors.length ? `<div class="form-errors" role="alert">${errors.map(message => `<p>${esc(message)}</p>`).join('')}</div>` : ''}
+    </section>`;
+
+  const stepLabels = ['تیم‌ها', 'زمان', 'امتیاز', 'واژه‌ها'];
+  const progress = stepLabels.map((label, index) => {
+    const number = index + 1;
+    return `<button type="button" class="setup-step ${number === step ? 'is-active' : ''} ${number < step ? 'is-done' : ''}"
+      data-action="setup:step" data-value="${number}" aria-current="${number === step ? 'step' : 'false'}">
+      <span class="setup-step-num">${number}</span><span>${label}</span>
+    </button>`;
+  }).join('');
 
   return `
-  <section class="view" id="view-root">
-    <div class="page-head">
-      <span class="chip chip-green">${I.masks} بازی تیمی · یک دستگاه</span>
-      <h1>پانتومیم</h1>
-      <p class="lede">بدون حرف زدن، با دست و بدن واژه را نشان بدهید. تیم‌ها، بازیکنان و قواعد را تنظیم کنید و نمایش را شروع کنید.</p>
+  <section class="view setup-wizard" id="view-root">
+    <div class="page-head wizard-head">
+      <h1>تنظیمات پانتومیم</h1>
+      <p class="muted small">سه مرحله‌ی کوتاه؛ بدون اسکرول بین بخش‌ها. همه‌چیز تا شروع قابل تغییر است.</p>
     </div>
 
-    <div class="panto-layout">
-      <div class="panto-main stack">
-        <section class="panel" aria-labelledby="teamsTitle">
-          <div class="panel-head">
-            <h2 id="teamsTitle">تیم‌ها و بازیکنان</h2>
-            <div class="mini-stepper" role="group" aria-label="تعداد تیم‌ها">
-              <button type="button" class="mini-btn" data-action="teams:less" aria-label="حذف تیم" ${config.teams.length <= LIMITS.minTeams ? 'disabled' : ''}>${I.minus}</button>
-              <span class="num">${config.teams.length}</span>
-              <button type="button" class="mini-btn" data-action="teams:more" aria-label="افزودن تیم" ${config.teams.length >= LIMITS.maxTeams ? 'disabled' : ''}>${I.plus}</button>
-            </div>
-          </div>
-          <div class="team-editor-grid">${teams}</div>
-        </section>
+    <nav class="setup-steps" aria-label="مراحل تنظیمات">${progress}</nav>
 
-        <section class="panel" aria-labelledby="rulesTitle">
-          <div class="panel-head"><h2 id="rulesTitle">قواعد نوبت</h2><span class="note">قابل تغییر تا قبل از شروع</span></div>
-          <div class="setting-block">
-            <span class="setting-label">زمان هر نوبت</span>
-            <div class="seg-row" role="group" aria-label="زمان هر نوبت">
-              ${LIMITS.durations.map(seconds => `<button type="button" class="seg" data-action="config:duration" data-value="${seconds}" aria-pressed="${config.duration === seconds}">${seconds} ثانیه</button>`).join('')}
-            </div>
-          </div>
-          <div class="setting-block">
-            <span class="setting-label">تعداد دورها</span>
-            <div class="seg-row" role="group" aria-label="تعداد دورها">
-              ${LIMITS.rounds.map(round => `<button type="button" class="seg" data-action="config:rounds" data-value="${round}" aria-pressed="${config.rounds === round}">${round} دور</button>`).join('')}
-            </div>
-          </div>
-          <div class="setting-block">
-            <span class="setting-label">سطح سختی</span>
-            <div class="seg-row" role="group" aria-label="سطح سختی">
-              <button type="button" class="seg" data-action="config:difficulty" data-value="all" aria-pressed="${config.difficulty === 'all'}">همه</button>
-              ${[1, 2, 3].map(level => `<button type="button" class="seg" data-action="config:difficulty" data-value="${level}" aria-pressed="${config.difficulty === level}">${DIFFICULTY_LABELS[level]}</button>`).join('')}
-            </div>
-          </div>
-          <div class="setting-block two">
-            <div>
-              <span class="setting-label">رد کردن واژه در هر نوبت</span>
-              <div class="seg-row" role="group" aria-label="تعداد رد کردن مجاز">
-                ${[0, 1, 2, 3, 4, 5].map(count => `<button type="button" class="seg" data-action="config:skips" data-value="${count}" aria-pressed="${config.skips === count}">${count}</button>`).join('')}
-              </div>
-            </div>
-            <label class="switch-row">
-              <span class="switch"><input type="checkbox" data-action="config:penalty" ${config.penalty ? 'checked' : ''}><span class="switch-track" aria-hidden="true"></span></span>
-              <span><b>جریمه‌ی رد</b><small>هر رد، یک امتیاز کم می‌کند</small></span>
-            </label>
-          </div>
-        </section>
+    <div class="setup-stage" data-step="${step}">
+      ${step === 1 ? teamsStep : step === 2 ? timeStep : step === 3 ? scoreStep : wordsStep}
+    </div>
 
-        <section class="panel" aria-labelledby="wordsTitle">
-          <div class="panel-head"><h2 id="wordsTitle">دسته‌های واژه</h2><span class="note">${config.categories.length} دسته انتخاب شده</span></div>
-          <div class="cat-grid" role="group" aria-label="دسته‌های واژه">${categories}</div>
-        </section>
-
-        ${errors.length ? `<div class="form-errors" role="alert">${errors.map(message => `<p>${esc(message)}</p>`).join('')}</div>` : ''}
-
-        <div class="panto-start">
-          ${btn({ action: 'game:start', label: 'شروع نمایش', iconName: 'play' })}
-          <p class="tiny muted">واژه‌ها تصادفی از دسته‌های انتخاب‌شده و بدون تکرار در یک بازی انتخاب می‌شوند.</p>
-        </div>
-      </div>
-
-      <aside class="panto-side">
-        <div class="panel">
-          <h2 style="font-size:1.05rem">چطور بازی می‌کنیم؟</h2>
-          <ol class="how-steps">
-            <li><b>نوبت تیم</b><span>هر دور، هر تیم یک نوبت دارد؛ بازیکنِ نوبت عوض می‌شود.</span></li>
-            <li><b>واژه‌ی مخفی</b><span>فقط بازیکنِ نمایش واژه را می‌بیند و بدون حرف زدن نشان می‌دهد.</span></li>
-            <li><b>امتیاز</b><span>هر حدس درست یک امتیاز؛ رد کردن محدود است.</span></li>
-            <li><b>برنده</b><span>بعد از دورهای تعیین‌شده، تیم با بیشترین امتیاز برنده است.</span></li>
-          </ol>
-        </div>
-        <div class="panel">
-          <h2 style="font-size:1.05rem">بانک واژه</h2>
-          <p class="tiny muted" style="margin-top:4px">${CATEGORIES.reduce((n, c) => n + c.words.length, 0)} واژه در ${CATEGORIES.length} دسته: فیلم، حیوانات، شغل‌ها، اشیا، مکان‌ها، غذاها، ورزش‌ها، شخصیت‌ها، فعالیت‌ها و ضرب‌المثل‌ها.</p>
-        </div>
-      </aside>
+    <div class="setup-nav">
+      <button type="button" class="btn btn-ghost btn-sm" data-action="setup:step" data-value="${step - 1}" ${step === 1 ? 'disabled' : ''}>${I.arrow} مرحله قبل</button>
+      <span class="setup-nav-copy">مرحله ${step} از ${stepLabels.length}</span>
+      ${step < stepLabels.length
+        ? `<button type="button" class="btn btn-primary btn-sm" data-action="setup:step" data-value="${step + 1}">مرحله بعد ${I.arrow}</button>`
+        : btn({ action: 'game:start', label: 'شروع نمایش', iconName: 'play' })}
     </div>
   </section>`;
 }
@@ -232,6 +272,33 @@ function handoff(state) {
       ${btn({ action: 'game:ready', label: 'واژه را ببینم', iconName: 'eye' })}
       <p class="tiny muted">دور ${turn.round} از ${state.game.config.rounds} · تیم ${turn.teamIndex + 1} از ${state.game.config.teams.length}</p>
     </div>
+  </section>`;
+}
+
+/* ------------------------------------------------------------------ category choice */
+function category(state) {
+  const { game } = state;
+  const turn = currentTurn(game);
+  const team = game.config.teams[turn.teamIndex];
+  const options = CATEGORIES.filter(entry => game.config.categories.includes(entry.id));
+  return `
+  <section class="view category-view" id="view-root">
+    <div class="page-head center wizard-head">
+      <h1>دسته را انتخاب کن</h1>
+      <p class="lede" style="margin-inline:auto">${esc(team.name)} · ${esc(turn.playerName)}</p>
+      <p class="muted small">واژه به‌صورت تصادفی از دسته‌ی انتخابی و بدون تکرار در این بازی انتخاب می‌شود.</p>
+    </div>
+
+    <div class="category-picker" role="group" aria-label="انتخاب دسته">
+      ${options.map(entry => `
+        <button type="button" class="category-option" data-action="category:choose" data-value="${entry.id}">
+          <span class="category-option-mark" aria-hidden="true">${I.star}</span>
+          <span class="category-option-name">${esc(entry.name)}</span>
+          <small>${entry.words.length} واژه</small>
+        </button>`).join('')}
+    </div>
+
+    <p class="tiny muted center category-privacy">بعد از انتخاب، واژه فقط در صفحه‌یخصوصی بازیکن نمایش داده می‌شود.</p>
   </section>`;
 }
 
@@ -379,4 +446,4 @@ function end(state) {
   </section>`;
 }
 
-export const views = { setup, intro, handoff, reveal, active, turnEnd, end };
+export const views = { setup, intro, handoff, category, reveal, active, turnEnd, end };

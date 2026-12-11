@@ -2,7 +2,7 @@
  * Pantomime controller — configuration, team setup, turn flow, scoring,
  * timestamp-based timer and results. All rules live in engine.js.
  */
-import { defaultConfig, normalizeConfig, validateConfig, createGame, startTurn, recordCorrect, recordSkip, finishTurn, nextTurn, currentTurn, totalTurns } from './engine.js';
+import { defaultConfig, normalizeConfig, validateConfig, createGame, startTurn, beginChoice, chooseCategory, recordCorrect, recordSkip, finishTurn, nextTurn, currentTurn, totalTurns } from './engine.js';
 import { views } from './ui.js';
 import * as timer from './timer.js';
 
@@ -13,6 +13,8 @@ const CONFIG_KEY = 'pantomime.config.v1';
 
 const state = {
   screen: 'setup',
+  setupStep: 1,
+  activeTeam: 0,
   config: loadConfig(),
   game: null,
   errors: [],
@@ -59,6 +61,7 @@ function render({ focusScreen = false, focus = null } = {}) {
 
   const view = views[state.screen] || views.setup;
   VIEW.innerHTML = view(state);
+  document.body.dataset.screen = state.screen;
 
   if (state.screen !== 'active') timer.stop();
 
@@ -130,7 +133,9 @@ function announce(message) {
 function prepareTurn() {
   const turn = currentTurn(state.game);
   if (!turn) { state.screen = 'end'; return; }
-  const ok = startTurn(state.game);
+  const ok = state.game.config.categoryMode === 'turn'
+    ? beginChoice(state.game)
+    : startTurn(state.game);
   if (!ok) {
     state.screen = 'end';
     state.game.phase = 'end';
@@ -167,6 +172,7 @@ const actions = {
     const index = state.config.teams.length;
     const palettes = ['تیم آبی', 'تیم طلایی', 'تیم سبز', 'تیم بنفش'];
     state.config.teams.push({ name: palettes[index], players: ['بازیکن ۱', 'بازیکن ۲'] });
+    state.activeTeam = index;
     syncTeamCount();
     saveConfig();
     render();
@@ -174,9 +180,23 @@ const actions = {
   'teams:less': () => {
     if (state.config.teams.length <= 2) return;
     state.config.teams.pop();
+    state.activeTeam = Math.min(state.activeTeam, state.config.teams.length - 1);
     syncTeamCount();
     saveConfig();
     render();
+  },
+  'team:focus': value => {
+    const index = Number(value);
+    if (!state.config.teams[index]) return;
+    state.activeTeam = index;
+    render();
+  },
+  'setup:step': value => {
+    const step = Number(value);
+    if (![1, 2, 3, 4].includes(step)) return;
+    state.setupStep = step;
+    state.errors = [];
+    render({ focusScreen: true });
   },
   'team:addPlayer': (value, el) => {
     const team = Number(el.dataset.team);
@@ -204,6 +224,12 @@ const actions = {
     render();
   },
   'config:skips': value => { state.config.skips = Number(value); saveConfig(); render(); },
+  'config:categoryMode': value => {
+    if (!['all', 'turn'].includes(value)) return;
+    state.config.categoryMode = value;
+    saveConfig();
+    render();
+  },
   'config:category': (value, el) => {
     const id = value;
     const selected = state.config.categories.includes(id);
@@ -223,7 +249,17 @@ const actions = {
     prepareTurn();
     if (state.screen === 'handoff') render({ focusScreen: true });
   },
-  'game:ready': () => { state.screen = 'reveal'; render({ focusScreen: true }); },
+  'game:ready': () => {
+    state.screen = state.game && state.game.phase === 'choosing' ? 'category' : 'reveal';
+    render({ focusScreen: true });
+  },
+  'category:choose': value => {
+    if (!state.game) return;
+    const ok = chooseCategory(state.game, value);
+    if (!ok) { toast('این دسته در دسترس نیست'); return; }
+    state.screen = 'reveal';
+    render({ focusScreen: true });
+  },
   'game:beginTurn': () => {
     state.screen = 'active';
     render({ focusScreen: true });
@@ -233,6 +269,8 @@ const actions = {
     timer.stop();
     state.game = null;
     state.screen = 'setup';
+    state.setupStep = 1;
+    state.activeTeam = 0;
     state.errors = [];
     render({ focusScreen: true });
   },
@@ -344,3 +382,6 @@ if ('serviceWorker' in navigator) {
 }
 
 render({ focusScreen: true });
+
+/* Test-only handle used by the CDP scenario suite; no secrets are serialized. */
+export const __test = { state };

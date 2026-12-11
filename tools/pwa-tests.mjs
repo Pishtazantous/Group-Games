@@ -58,11 +58,11 @@ try {
 
   const cachesInfo = await js(`(async () => {
     const names = await caches.keys();
-    const cache = await caches.open(${JSON.stringify(`group-games-v10`)});
+    const cache = await caches.open(${JSON.stringify(`group-games-v13`)});
     const keys = (await cache.keys()).map(r => new URL(r.url).pathname);
     return { names, keys };
   })()`);
-  check('versioned application cache exists', cachesInfo.names.includes('group-games-v10'), cachesInfo.names.join(','));
+  check('versioned application cache exists', cachesInfo.names.includes('group-games-v13'), cachesInfo.names.join(','));
   const required = [
     '/index.html', '/css/platform.css', '/css/themes.css', '/js/hub.js',
     '/pantomime/index.html', '/pantomime/js/engine.js', '/pantomime/js/data.js', '/pantomime/css/pantomime.css',
@@ -74,7 +74,7 @@ try {
   check('application shell of all three games is precached', missing.length === 0, missing.join(','));
 
   const manifestIconsCached = await js(`(async () => {
-    const cache = await caches.open('group-games-v10');
+    const cache = await caches.open('group-games-v13');
     const manifest = await (await fetch('manifest.webmanifest')).json();
     const paths = manifest.icons.map(icon => new URL(icon.src, location.href).pathname);
     const keys = (await cache.keys()).map(r => new URL(r.url).pathname);
@@ -83,7 +83,7 @@ try {
   check('manifest icons are cached for offline install', manifestIconsCached === true);
 
   const store = await js(`(async () => {
-    const cache = await caches.open('group-games-v10');
+    const cache = await caches.open('group-games-v13');
     const keys = await cache.keys();
     return keys.filter(r => new URL(r.url).origin !== location.origin).length;
   })()`);
@@ -110,7 +110,7 @@ try {
 
   await s.goto(BASE + 'pantomime/');
   await s.wait(700);
-  check('Pantomime setup opens offline', (await js(`document.querySelectorAll('.team-editor').length`)) === 2);
+  check('Pantomime setup opens offline', (await js(`document.querySelectorAll('.team-tab').length`)) === 2 && (await js(`document.querySelectorAll('.setup-step').length`)) === 4);
 
   await s.goto(BASE + 'spyfall/');
   await s.wait(700);

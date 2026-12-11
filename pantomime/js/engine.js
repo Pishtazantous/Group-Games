@@ -30,6 +30,7 @@ export const defaultConfig = () => ({
   rounds: 3,
   difficulty: 'all',
   categories: CATEGORIES.map(category => category.id),
+  categoryMode: 'all',
   skips: 3,
   penalty: false
 });
@@ -68,6 +69,8 @@ export function normalizeConfig(raw) {
     const ids = raw.categories.filter(id => CATEGORIES.some(category => category.id === id));
     if (ids.length) config.categories = [...new Set(ids)];
   }
+  if (raw.categoryMode === 'turn') config.categoryMode = 'turn';
+  else if (raw.categoryMode === 'all') config.categoryMode = 'all';
   if (Number.isInteger(Number(raw.skips))) {
     config.skips = Math.min(LIMITS.maxSkips, Math.max(0, Number(raw.skips)));
   }
@@ -117,6 +120,7 @@ export function createGame(rawConfig) {
     scores: config.teams.map(() => 0),
     usedWordIds: new Set(),
     currentWord: null,
+    chosenCategory: null,
     turn: { correct: 0, skipped: 0, points: 0, finished: false },
     result: null
   };
@@ -136,22 +140,26 @@ export function turnsPlayed(state) {
   return state.orderIndex;
 }
 
-function makePool(state) {
+function makePool(state, categoryId = null) {
   const { config } = state;
   return ALL_WORDS.filter(word => {
-    if (!config.categories.includes(word.category)) return false;
+    if (categoryId) {
+      if (word.category !== categoryId) return false;
+    } else if (config.categoryMode === 'turn') {
+      if (!config.categories.includes(word.category)) return false;
+    }
     if (config.difficulty !== 'all' && word.difficulty !== config.difficulty) return false;
     return true;
   });
 }
 
-export function drawWord(state) {
-  let pool = makePool(state).filter(word => !state.usedWordIds.has(word.id));
+export function drawWord(state, categoryId = null) {
+  let pool = makePool(state, categoryId).filter(word => !state.usedWordIds.has(word.id));
   if (!pool.length) {
     // The configured pool is exhausted (many rounds with a small filter):
     // recycle words but remember what the current turn already showed.
     state.usedWordIds.clear();
-    pool = makePool(state).filter(word => !state.turn.shownIds.includes(word.id));
+    pool = makePool(state, categoryId).filter(word => !state.turn.shownIds.includes(word.id));
   }
   if (!pool.length) return null;
   const word = pick(pool);
@@ -160,14 +168,49 @@ export function drawWord(state) {
   return word;
 }
 
+function resetTurn(state) {
+  state.turn = { correct: 0, skipped: 0, points: 0, finished: false, shownIds: [], startedAt: Date.now() };
+  state.currentWord = null;
+  state.chosenCategory = null;
+}
+
 export function startTurn(state) {
   if (state.phase !== 'ready') return false;
   const turn = currentTurn(state);
   if (!turn) return false;
-  state.turn = { correct: 0, skipped: 0, points: 0, finished: false, shownIds: [], startedAt: Date.now() };
+  resetTurn(state);
   state.phase = 'playing';
   const word = drawWord(state);
   if (!word) { state.phase = 'turnEnd'; state.turn.finished = true; return false; }
+  state.currentWord = word;
+  state.turn.shownIds.push(word.id);
+  return true;
+}
+
+/**
+ * Turn mode: the acting player first picks one of the allowed categories.
+ * No word is drawn until chooseCategory() is called.
+ */
+export function beginChoice(state) {
+  if (state.phase !== 'ready') return false;
+  if (!currentTurn(state)) return false;
+  resetTurn(state);
+  state.phase = 'choosing';
+  return true;
+}
+
+/** @returns {boolean} true when a word was drawn from the chosen category. */
+export function chooseCategory(state, categoryId) {
+  if (state.phase !== 'choosing') return false;
+  if (!state.config.categories.includes(categoryId)) return false;
+  const word = drawWord(state, categoryId);
+  if (!word) {
+    state.phase = 'turnEnd';
+    state.turn.finished = true;
+    return false;
+  }
+  state.chosenCategory = categoryId;
+  state.phase = 'playing';
   state.currentWord = word;
   state.turn.shownIds.push(word.id);
   return true;
@@ -181,7 +224,7 @@ export function recordCorrect(state) {
   state.turn.points += 1;
   state.scores[turn.teamIndex] += 1;
   state.turn.finished = false;
-  const word = drawWord(state);
+  const word = drawWord(state, state.config.categoryMode === 'turn' ? state.chosenCategory : null);
   if (word) {
     state.turn.shownIds.push(word.id);
     state.currentWord = word;
@@ -200,7 +243,7 @@ export function recordSkip(state) {
     state.turn.points -= 1;
     state.scores[turn.teamIndex] = Math.max(0, state.scores[turn.teamIndex] - 1);
   }
-  const word = drawWord(state);
+  const word = drawWord(state, state.config.categoryMode === 'turn' ? state.chosenCategory : null);
   if (word) {
     state.turn.shownIds.push(word.id);
     state.currentWord = word;
@@ -222,6 +265,7 @@ export function nextTurn(state) {
   if (state.phase !== 'turnEnd') return 'turnEnd';
   state.orderIndex += 1;
   state.currentWord = null;
+  state.chosenCategory = null;
   if (state.orderIndex >= state.order.length) {
     state.phase = 'end';
     state.result = computeResult(state);

@@ -1,4 +1,4 @@
-// End-to-end Pantomime flow in a real browser.
+// End-to-end Pantomime flow in a real browser (paginated setup + per-turn category mode).
 // Usage: node tools/e2e-pantomime.mjs   (server on http://127.0.0.1:8787)
 import { launch } from './browser.mjs';
 
@@ -10,54 +10,101 @@ const check = (name, pass, detail = '') => {
 };
 
 const s = await launch({ width: 390, height: 844 });
+// Navigations happen while a game can be active; accept the leave-page prompt.
+s.cdp.on('Page.javascriptDialogOpening', () => {
+  s.cdp.send('Page.handleJavaScriptDialog', { accept: true }).catch(() => {});
+});
+s.cdp.send('Page.enable').catch(() => {});
 const js = expression => s.eval(expression);
 const has = selector => js(`!!document.querySelector(${JSON.stringify(selector)})`);
 
-async function setDuration(seconds) {
-  await s.click(`[data-action="config:duration"][data-value="${seconds}"]`);
+async function openSetup(step = 1) {
+  await s.goto(BASE);
+  await s.wait(350);
+  if (step > 1) await s.click(`[data-action="setup:step"][data-value="${step}"]`);
+  await s.wait(120);
 }
-async function setRounds(rounds) {
-  await s.click(`[data-action="config:rounds"][data-value="${rounds}"]`);
+async function chooseMode(mode) {
+  await s.click(`[data-action="config:categoryMode"][data-value="${mode}"]`);
+}
+async function resetGame() {
+  await s.goto(BASE);
+  await s.wait(350);
 }
 
 try {
+  /* ---------- paginated setup shell ---------- */
   await s.goto(BASE);
   await s.wait(500);
-  check('setup renders team editors', (await js(`document.querySelectorAll('.team-editor').length`)) === 2);
-  check('setup renders 10 word categories', (await js(`document.querySelectorAll('.cat-chip').length`)) === 10);
+  check('setup is paginated into four steps', (await js(`document.querySelectorAll('.setup-step').length`)) === 4);
+  check('step one edits teams and players only', (await js(`document.querySelectorAll('.team-tab').length`)) === 2
+    && (await js(`document.querySelectorAll('.wizard-team').length`)) === 1
+    && !(await has('[data-action="game:start"]')));
   check('every button has an accessible name',
     (await js(`[...document.querySelectorAll('button')].filter(b => !(b.textContent.trim() || b.getAttribute('aria-label'))).length`)) === 0);
   check('setup has exactly one h1', (await js(`document.querySelectorAll('h1').length`)) === 1);
 
-  // category guard: the last selected category cannot be switched off
-  // deselect nine of ten categories, one render at a time (the view re-renders on each click)
-  for (let i = 0; i < 9; i += 1) {
-    await s.click('.cat-chip[aria-pressed="true"]');
+  // every step fits small mobile screens vertically (no page scrolling)
+  const fitProblems = [];
+  for (const [w, h] of [[360, 640], [390, 844]]) {
+    await s.resize(w, h);
+    for (let step = 1; step <= 4; step += 1) {
+      await openSetup(step);
+      if (step === 4) await chooseMode('turn');
+      await s.wait(120);
+      const m = await js(`({ sh: document.documentElement.scrollHeight, ih: innerHeight, sw: document.documentElement.scrollWidth, iw: innerWidth })`);
+      if (m.sh > m.ih + 1) fitProblems.push(`${w}x${h} step${step} height`);
+      if (m.sw > m.iw + 1) fitProblems.push(`${w}x${h} step${step} width`);
+    }
   }
-  const selectedAfterNine = await js(`document.querySelectorAll('.cat-chip[aria-pressed="true"]').length`);
-  check('categories can be narrowed down', selectedAfterNine === 1, `${selectedAfterNine} selected`);
-  await js(`document.querySelector('.cat-chip[aria-pressed="true"]').click()`);
-  await s.wait(350);
-  const lastCategoryLocked = await js(`document.querySelectorAll('.cat-chip[aria-pressed="true"]').length`);
-  check('at least one category always stays selected', lastCategoryLocked === 1, `${lastCategoryLocked} selected`);
+  check('all four steps fit 360x640 and 390x844 without scrolling', fitProblems.length === 0, fitProblems.join(', '));
+  await s.resize(390, 844);
 
-  // team count controls
+  /* ---------- teams step ---------- */
+  await openSetup(1);
   await s.click('[data-action="teams:more"]');
-  check('teams can be added up to the limit', (await js(`document.querySelectorAll('.team-editor').length`)) === 3);
+  check('teams can be added up to the limit', (await js(`document.querySelectorAll('.team-tab').length`)) === 3);
   await s.click('[data-action="teams:less"]');
-  check('teams can be removed', (await js(`document.querySelectorAll('.team-editor').length`)) === 2);
+  check('teams can be removed', (await js(`document.querySelectorAll('.team-tab').length`)) === 2);
+  await s.click('[data-action="team:focus"][data-value="1"]');
+  check('team tabs switch the edited team without leaving the step',
+    (await js(`document.querySelectorAll('.wizard-team').length`)) === 1
+    && (await js(`document.querySelector('.team-tab[data-value="1"]').classList.contains('is-active')`)));
 
-  // change settings and reload: configuration must persist, secrets must not
-  await setDuration(45);
-  await setRounds(2);
-  await s.wait(400);
-  await s.goto(BASE);
-  await s.wait(400);
-  check('last configuration persists across reloads',
+  /* ---------- timing + rule steps persist ---------- */
+  await openSetup(2);
+  await s.click('[data-action="config:duration"][data-value="45"]');
+  await s.click('[data-action="config:rounds"][data-value="2"]');
+  await s.wait(300);
+  await openSetup(2);
+  check('duration and round choices persist across reloads',
     await js(`document.querySelector('[data-action="config:duration"][data-value="45"]').getAttribute('aria-pressed') === 'true'
       && document.querySelector('[data-action="config:rounds"][data-value="2"]').getAttribute('aria-pressed') === 'true'`));
   check('no secret word is stored in localStorage',
     await js(`Object.keys(localStorage).every(key => !/word|secret/i.test(key))`));
+
+  /* ---------- category mode + guard on the last step ---------- */
+  await openSetup(4);
+  check('the start action lives on the last step', (await has('[data-action="game:start"]')) === true);
+  await chooseMode('turn');
+  check('turn mode exposes the category pool', (await js(`document.querySelectorAll('.cat-chip').length`)) === 10);
+  await chooseMode('all');
+  check('all-categories mode hides manual category selection', (await js(`document.querySelectorAll('.cat-chip').length`)) === 0);
+  await chooseMode('turn');
+  for (let i = 0; i < 9; i += 1) await s.click('.cat-chip[aria-pressed="true"]');
+  check('categories can be narrowed down', (await js(`document.querySelectorAll('.cat-chip[aria-pressed="true"]').length`)) === 1);
+  await js(`document.querySelector('.cat-chip[aria-pressed="true"]').click()`);
+  await s.wait(300);
+  check('at least one category always stays selected',
+    (await js(`document.querySelectorAll('.cat-chip[aria-pressed="true"]').length`)) === 1);
+
+  // restore the full pool and default all-mode for the main flow
+  for (let i = 0; i < 10; i += 1) {
+    const unpressed = await js(`document.querySelectorAll('.cat-chip[aria-pressed="false"]').length`);
+    if (unpressed === 0) break;
+    await s.click('.cat-chip[aria-pressed="false"]');
+  }
+  await chooseMode('all');
 
   // rules dialog
   await s.click('#rulesBtn');
@@ -65,7 +112,7 @@ try {
     await js(`document.getElementById('rulesDialog').open && document.getElementById('rulesDialog').textContent.includes('بازیکن نمایش')`));
   await js(`document.getElementById('rulesDialog').close()`);
 
-  // start game
+  /* ---------- main all-categories flow ---------- */
   await s.click('[data-action="game:start"]');
   check('intro screen introduces both teams and the turn order',
     (await has('.intro-grid')) && (await js(`document.querySelectorAll('.team-intro').length`)) === 2
@@ -78,6 +125,7 @@ try {
   check('handoff does not contain the secret word', !(await has('.word-text')));
 
   await s.click('[data-action="game:ready"]');
+  check('all-categories mode skips the category chooser', !(await has('.category-picker')));
   const word = await s.text('.word-text');
   check('reveal screen shows a non-empty secret word', word.length > 1, word);
   check('reveal screen names the acting player', (await s.text('#view')).includes('واژه‌ی نوبت'));
@@ -91,7 +139,7 @@ try {
   check('active screen shows the word and the score controls',
     (await js(`document.querySelectorAll('.word-text').length`)) === 1 && (await has('[data-action="turn:correct"]')));
 
-  // one-shot scoring: two synchronous clicks must award at most one point
+  // one-shot scoring
   await js(`(() => { const b = document.querySelector('[data-action="turn:correct"]'); b.click(); b.click(); })()`);
   await s.wait(450);
   const scoreAfterDouble = await js(`(() => {
@@ -100,13 +148,11 @@ try {
   })()`);
   check('rapid double click does not double-score', scoreAfterDouble <= 1, `correct count: ${scoreAfterDouble}`);
 
-  // second correct answer
   await s.click('[data-action="turn:correct"]');
   await s.wait(350);
   const correctCount = await js(`Number((document.querySelector('.turn-top .chip').textContent.match(/\\d+/) || [0])[0])`);
   check('subsequent correct answer increments exactly once', correctCount === scoreAfterDouble + 1, `${scoreAfterDouble} → ${correctCount}`);
 
-  // skips and their limit (default is 3 in a fresh profile)
   const skipBefore = await js(`document.querySelector('[data-action="turn:skip"]')?.disabled`);
   await s.click('[data-action="turn:skip"]');
   check('skip button works and consumes the allowance', skipBefore === false);
@@ -119,7 +165,6 @@ try {
   await s.click('[data-action="turn:next"]');
   check('next turn shows the handoff for the next team', await has('.handoff'));
 
-  // timer expiry via the real timer module (timestamp based, forced)
   await s.click('[data-action="game:ready"]');
   await s.click('[data-action="game:beginTurn"]');
   await s.wait(250);
@@ -130,7 +175,7 @@ try {
 
   // finish the remaining turns
   let guard = 0;
-  while (guard < 12) {
+  while (guard < 16) {
     guard += 1;
     if (await has('[data-action="turn:next"]')) { await s.click('[data-action="turn:next"]'); continue; }
     if (await has('[data-action="turn:toEnd"]')) { await s.click('[data-action="turn:toEnd"]'); break; }
@@ -150,12 +195,42 @@ try {
   check('restart returns to a clean intro without old standings',
     (await has('.intro-grid')) && !(await has('.final-board')));
 
-  // responsive setup
+  /* ---------- per-turn category choice ---------- */
+  await s.click('[data-action="game:backSetup"]');
+  await s.wait(200);
+  await s.click('[data-action="setup:step"][data-value="4"]');
+  await chooseMode('turn');
+  if ((await js(`document.querySelectorAll('.cat-chip[aria-pressed="true"]').length`)) === 10) {
+    await js(`document.querySelectorAll('.cat-chip')[0].click()`);
+    await s.wait(250);
+  }
+  const selectedNames = await js(`[...document.querySelectorAll('.cat-chip[aria-pressed="true"]')].map(c => c.dataset.value)`);
+  await s.click('[data-action="game:start"]');
+  await s.click('[data-action="game:begin"]');
+  await s.click('[data-action="game:ready"]');
+  check('turn mode shows a category chooser before the word',
+    (await has('.category-picker')) && !(await has('.word-text')));
+  const optionValues = await js(`[...document.querySelectorAll('.category-option')].map(b => b.dataset.value)`);
+  check('the chooser only offers the selected categories',
+    optionValues.length === selectedNames.length && optionValues.every(id => selectedNames.includes(id)),
+    `${optionValues.length} options / ${selectedNames.length} selected`);
+
+  const chosen = optionValues[0];
+  await s.click(`[data-action="category:choose"][data-value="${chosen}"]`);
+  await s.wait(300);
+  const turnGame = await js(`(async () => { const g = (await import('./js/app.js')).__test.state.game; return { wordCategory: g.currentWord.category, chosen: g.chosenCategory }; })()`);
+  check('the drawn word belongs to the category chosen at the turn', turnGame.wordCategory === chosen && turnGame.chosen === chosen, chosen);
+  check('the word appears only after the category choice', (await has('.word-text')) === true);
+  await s.click('[data-action="game:beginTurn"]');
+  await s.wait(250);
+  check('the turn timer starts after the private reveal', (await has('.active-turn')) && /^[0-9:]+$/.test(await s.text('#timerValue')));
+
+  /* ---------- responsive setup ---------- */
+  await resetGame();
   const overflows = [];
   for (const width of [360, 390, 768, 1024, 1440]) {
     await s.resize(width, 900);
-    await s.goto(BASE);
-    await s.wait(400);
+    await resetGame();
     if (await js(`document.documentElement.scrollWidth > document.documentElement.clientWidth + 1`)) overflows.push(width);
   }
   check('no horizontal overflow at 360/390/768/1024/1440', overflows.length === 0, overflows.join(','));
