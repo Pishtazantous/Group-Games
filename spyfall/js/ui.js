@@ -5,7 +5,6 @@
  */
 import { allowedSpyCounts, DURATION_OPTIONS, MAX_PLAYERS, MIN_PLAYERS } from './game-config.js';
 import { alivePlayers, getPlayer, spiesInGame } from './game-engine.js';
-import { CATEGORIES } from '../data/word-bank.js';
 import { formatTime } from './format.js';
 
 /* ---------- tiny helpers ---------- */
@@ -181,7 +180,7 @@ const summary = state => {
   <div class="summary-hero">
     <div class="check-seal">${ICONS.check}</div>
     <h1>همه‌چیز آماده است!</h1>
-    <p>موضوع بازی انتخاب شد. حالا نقش‌ها را مخفیانه دریافت کنید.</p>
+    <p>موضوع و واژه انتخاب شدند. حالا نقش‌ها را مخفیانه دریافت کنید.</p>
   </div>
 
   <div class="card">
@@ -189,7 +188,7 @@ const summary = state => {
       <div class="stat"><dt>بازیکنان</dt><dd>${config.playerCount} نفر</dd></div>
       <div class="stat"><dt>زمان</dt><dd>${config.duration} دقیقه</dd></div>
       <div class="stat"><dt>جاسوس‌ها</dt><dd>${config.spyCount} نفر</dd></div>
-      <div class="stat stat-green"><dt>موضوع</dt><dd>${esc(state.game.category.name)}</dd></div>
+      <div class="stat"><dt>نقش‌ها</dt><dd>مخفی</dd></div>
     </dl>
     <div class="notice mt-4">${ICONS.eyeOff}<span>واژه‌ی مخفی و نقش‌ها تا لحظه‌ی دیدن کارت پنهان می‌مانند.</span></div>
   </div>
@@ -246,15 +245,15 @@ const reveal = state => {
           <span class="tag ${isSpy ? 'tag-spy' : 'tag-agent'}">${isSpy ? 'جاسوس' : 'مأمور'}</span>
         </span>
         <span class="secret-body">
-          <span class="secret-label">موضوع بازی</span>
-          <span class="secret-category">${ICONS.mask}${esc(game.category.name)}</span>
           ${isSpy
-            ? `<span class="secret-label mt-2">واژه‌ی مخفی</span>
-               <span class="secret-word" style="font-size:1.35rem">برای تو ناشناخته است</span>
-               <span class="secret-note">با دقت به سؤال‌ها و جواب‌ها گوش کن و حدس بزن. نقش دیگر جاسوس‌ها را نمی‌دانی.</span>`
-            : `<span class="secret-label mt-2">واژه‌ی مخفی</span>
+            ? `<span class="secret-label">موضوع و واژه</span>
+               <span class="secret-category">${ICONS.eyeOff} برای تو ناشناخته است</span>
+               <span class="secret-note">نه موضوع را می‌دانی، نه واژه را. با دقت به سؤال‌ها و جواب‌ها گوش کن و حدس بزن. نقش دیگر جاسوس‌ها را هم نمی‌دانی.</span>`
+            : `<span class="secret-label">موضوع بازی</span>
+               <span class="secret-category">${ICONS.mask}${esc(game.category.name)}</span>
+               <span class="secret-label mt-2">واژه‌ی مخفی</span>
                <span class="secret-word">${esc(game.word.value)}</span>
-               <span class="secret-note">این واژه را مستقیم نگو؛ با سؤال‌های دقیق از جاسوس‌ها پنهانش کن.</span>`}
+               <span class="secret-note">این واژه و موضوع را مستقیم نگو؛ با سؤال‌های دقیق از جاسوس‌ها پنهانشان کن.</span>`}
         </span>
         <span class="secret-foot">${isSpy ? 'اگر لو بروی، مأموران برنده می‌شوند' : 'تباه نکن؛ واژه را برای جاسوس لو نده'}</span>
       ` : `
@@ -287,7 +286,6 @@ const play = state => {
   <div class="play-top">
     <div class="play-context">
       <div class="chips">
-        ${chip(`موضوع: ${esc(game.category.name)}`, 'chip-green', 'mask')}
         ${chip(`دور ${game.round}`, '', 'clock')}
         ${chip(`${alivePlayers(game).length} بازیکن فعال`)}
       </div>
@@ -312,7 +310,7 @@ const play = state => {
 
   <div class="play-actions">
     <button type="button" class="btn btn-danger" data-action="accuse:open">${ICONS.alert}<span>اتهام<small>یک بازیکن مشکوک</small></span></button>
-    <button type="button" class="btn btn-secondary" data-action="guess:open">${ICONS.eyeOff}<span>حدس واژه<small>فقط برای جاسوس</small></span></button>
+    <button type="button" class="btn btn-amber" data-action="spywin:declare">${ICONS.mask}<span>ثبت برد جاسوس<small>پس از اعلام شفاهی</small></span></button>
   </div>
 
   <div class="play-links">
@@ -446,80 +444,6 @@ const remind = state => {
   ${btn({ action: 'nav:play', label: 'بازگشت به بازی' })}`;
 };
 
-const guess = state => {
-  const { guessPhase, guessPlayerId, guessSearch } = state.ui;
-  const game = state.game;
-
-  if (guessPhase === 'handoff') {
-    return `
-    ${screenHead({ title: 'حدس واژه', kicker: 'اقدام محرمانه' })}
-    <div class="handoff" style="padding-top:var(--s4)">
-      <div class="seal seal-sm seal-coral" aria-hidden="true">${ICONS.eyeOff}</div>
-      <h2>اقدام محرمانه</h2>
-      <p class="lede">گوشی را فقط به بازیکنی بده که می‌خواهد حدس بزند. بقیه به صفحه نگاه نکنند.</p>
-      ${btn({ action: 'guess:ready', label: 'ادامه' })}
-      ${btn({ action: 'nav:play', label: 'انصراف', variant: 'btn-ghost', extra: '' })}
-    </div>`;
-  }
-
-  if (guessPhase === 'player') {
-    return `
-    ${screenHead({ title: 'حدس واژه', kicker: 'شماره بازیکن' })}
-    <h2 class="center">شماره‌ی خودت را انتخاب کن</h2>
-    <p class="tiny muted center mt-2">فقط جاسوس‌های فعال می‌توانند واژه را حدس بزنند.</p>
-    <div class="mt-4">${playerGrid({ players: alivePlayers(game), action: 'guess:pickPlayer', selectedId: guessPlayerId, label: 'بازیکن' })}</div>
-    <div class="mt-4">${btn({ action: 'nav:play', label: 'بازگشت به بازی', variant: 'btn-ghost' })}</div>`;
-  }
-
-  if (guessPhase === 'words') {
-    const player = getPlayer(game, guessPlayerId);
-    const category = CATEGORIES.find(entry => entry.id === game.category.id);
-    const words = category ? category.words : [];
-    const filtered = words.filter(word => !guessSearch || word.value.includes(guessSearch));
-    return `
-    ${screenHead({ title: 'حدس واژه', kicker: `جاسوس · بازیکن ${player.id}`, backAction: null })}
-    <div class="guess-head">
-      <h2>فکر می‌کنی واژه محرمانه چیست؟</h2>
-      <p>موضوع: <b>${esc(game.category.name)}</b> · ${words.length} واژه</p>
-    </div>
-    <div class="search-field">
-      ${ICONS.search}
-      <label class="sr-only" for="wordSearch">جست‌وجوی واژه</label>
-      <input type="search" id="wordSearch" data-action="guess:search" value="${esc(guessSearch)}" placeholder="جست‌وجو در واژه‌ها…" autocomplete="off">
-    </div>
-    <div class="word-grid" id="wordGrid" role="group" aria-label="واژه‌ها">
-      ${words.map(word => `
-        <button type="button" class="word-btn" data-action="guess:select" data-value="${word.id}" aria-pressed="${state.ui.guessPick === word.id}" ${guessSearch && !word.value.includes(guessSearch) ? 'hidden' : ''}>${esc(word.value)}</button>
-      `).join('')}
-      <p class="word-empty" id="wordEmpty" ${filtered.length ? 'hidden' : ''}>واژه‌ای با این جست‌وجو پیدا نشد.</p>
-    </div>
-    <div class="guess-foot">
-      ${btn({ action: 'guess:confirm', label: state.ui.guessPick ? 'تأیید حدس' : 'اول یک واژه انتخاب کن', disabled: !state.ui.guessPick })}
-      <button type="button" class="link-btn" data-action="nav:play">انصراف</button>
-    </div>`;
-  }
-
-  if (guessPhase === 'wrong') {
-    return `
-    ${screenHead({ title: 'حدس اشتباه', backAction: null })}
-    <div class="summary-hero">
-      <div class="check-seal" style="background:var(--coral-soft);color:var(--coral-ink)">${ICONS.alert}</div>
-      <h2>حدس درست نبود</h2>
-      <p>حدس تو «${esc(state.ui.guessWrongWord || '')}» بود. جاسوس در بازی می‌ماند و بحث ادامه دارد.</p>
-    </div>
-    ${btn({ action: 'guess:done', label: 'ادامه بازی' })}`;
-  }
-
-  return `
-  ${screenHead({ title: 'حدس واژه', backAction: null })}
-  <div class="summary-hero">
-    <div class="check-seal" style="background:var(--surface-2);color:var(--muted)">${ICONS.lock}</div>
-    <h2>امکان حدس وجود ندارد</h2>
-    <p>این بخش فقط برای جاسوس فعال باز است.</p>
-  </div>
-  ${btn({ action: 'nav:play', label: 'بازگشت به بازی' })}`;
-};
-
 /* ---------- end ---------- */
 const end = state => {
   const game = state.game;
@@ -527,8 +451,7 @@ const end = state => {
   const reasonText = {
     caught: 'همه‌ی جاسوس‌ها شناسایی شدند.',
     timeout: 'زمان تمام شد و جاسوس‌ها لو نرفتند.',
-    guess: 'جاسوس واژه را درست حدس زد.',
-    'guess-wrong': 'جاسوس حدس اشتباه زد.'
+    guess: 'جاسوس واژه را شفاهی و درست اعلام کرد.'
   }[game.result.reason] || '';
 
   return `
@@ -564,14 +487,14 @@ const end = state => {
 
 /* ---------- rules ---------- */
 const ruleSections = [
-  ['هدف بازی', 'مأموران باید همه‌ی جاسوس‌ها را پیدا کنند. جاسوس‌ها باید لو نروند، واژه را حدس بزنند یا تا پایان زمان دوام بیاورند.'],
+  ['هدف بازی', 'مأموران باید همه‌ی جاسوس‌ها را پیدا کنند. جاسوس‌ها باید لو نروند، واژه را شفاهی حدس بزنند یا تا پایان زمان دوام بیاورند.'],
   ['نقش مأمور', 'مأمورها موضوع و واژه‌ی مخفی را می‌بینند. با سؤال‌های غیرمستقیم از هم جواب می‌گیرند و نباید واژه را لو بدهند.'],
-  ['نقش جاسوس', 'جاسوس فقط موضوع را می‌داند، نه واژه را. باید با دقت به جواب‌ها گوش کند و وانمود کند واژه را می‌داند. اگر چند جاسوس باشید، همدیگر را نمی‌شناسید.'],
+  ['نقش جاسوس', 'جاسوس نه موضوع را می‌داند نه واژه را. باید با دقت به سؤال‌ها و جواب‌ها گوش کند و وانمود کند می‌داند. اگر چند جاسوس باشید، همدیگر را نمی‌شناسید.'],
   ['سؤال و جواب', 'به نوبت از هم سؤال بپرسید. سؤال باید درباره‌ی موضوع و واژه باشد، اما آن‌قدر واضح نباشد که جاسوس واژه را بفهمد.'],
   ['اتهام و رأی‌گیری', 'هر زمان خواستید یک بازیکن را متهم کنید. همه‌ی بازیکنان فعال مخفیانه رأی می‌دهند؛ اگر اکثریت موافق باشند، متهم حذف می‌شود.'],
-  ['حدس واژه', 'جاسوس می‌تواند یک بار واژه را حدس بزند. حدس درست یعنی برد جاسوس‌ها؛ حدس اشتباه بازی را ادامه می‌دهد.'],
+  ['حدس واژه', 'جاسوس حدسش را شفاهی اعلام می‌کند. اگر واژه درست باشد، یکی از بازیکنان دکمه‌ی «ثبت برد جاسوس» را می‌زند و بازی با برد جاسوس‌ها تمام می‌شود. حدس اشتباه چیزی را تغییر نمی‌دهد و بازی ادامه پیدا می‌کند.'],
   ['پایان زمان', 'اگر زمان تمام شود و دست‌کم یک جاسوس در بازی مانده باشد، جاسوس‌ها برنده می‌شوند.'],
-  ['شرایط برد', 'مأموران وقتی برنده‌اند که همه‌ی جاسوس‌ها حذف شوند. جاسوس‌ها با حدس درست واژه یا اتمام زمان برنده می‌شوند.']
+  ['شرایط برد', 'مأموران وقتی برنده‌اند که همه‌ی جاسوس‌ها حذف شوند. جاسوس‌ها با اعلام درست واژه یا اتمام زمان برنده می‌شوند.']
 ];
 
 const rules = () => `
@@ -595,4 +518,4 @@ export const privacyOverlay = () => `
     </div>
   </div>`;
 
-export const views = { home, setup, summary, handoff, reveal, play, accuse, vote, remind, guess, end, rules };
+export const views = { home, setup, summary, handoff, reveal, play, accuse, vote, remind, end, rules };

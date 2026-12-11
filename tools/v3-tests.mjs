@@ -22,7 +22,7 @@ const snapshot = async () => js(`(async () => {
   return {
     screen: st.screen,
     config: g ? g.config : null,
-    players: g ? g.players.map(p => ({ id: p.id, role: p.role, eliminated: p.eliminated, guessed: p.guessed })) : null,
+    players: g ? g.players.map(p => ({ id: p.id, role: p.role, eliminated: p.eliminated })) : null,
     spies: g ? g.spyIds : null,
     word: g ? g.word : null,
     category: g ? g.category : null,
@@ -111,6 +111,8 @@ try {
   await click('[data-action="game:start"]');
   const started = await snapshot();
   check('3-player game honors player count', started.config.playerCount === 3 && started.players.length === 3);
+  const summaryText = (await s.eval(`document.getElementById('screen').innerText`));
+  check('summary never names the topic', !summaryText.includes(started.category.name));
   check('duration and spy count honored', started.config.duration === 7 && started.config.spyCount === 1 && started.spies.length === 1);
   check('secret word belongs to the chosen category', await js(`(async () => {
     const { CATEGORIES } = await import('./data/word-bank.js');
@@ -133,7 +135,7 @@ try {
     if (player.role === 'spy') {
       spyCards += 1;
       if (cardText.includes(info.word.value)) wordLeakedToSpies += 1;
-      check(`spy ${player.id} sees category, not word`, cardText.includes(info.category.name) && !cardText.includes(info.word.value));
+      check(`spy ${player.id} sees neither topic nor word`, !cardText.includes(info.category.name) && !cardText.includes(info.word.value));
     } else if (cardText.includes(info.word.value)) {
       wordVisibleToAgents += 1;
     }
@@ -145,7 +147,7 @@ try {
 
   const playTimer = await text('#timerValue');
   check('play timer starts from selected duration', /0[0-7]:00/.test(playTimer) || playTimer === '07:00', playTimer);
-  check('play screen shows category, round and turn', (await text('.play-top')).includes(info.category.name) && (await has('.turn-row')));
+  check('play screen shows round and turn without the topic', (await text('.play-top')).includes('دور') && !(await text('#screen')).includes(info.category.name) && (await has('.turn-row')));
 
   await js(`(async () => { (await import('./js/app.js')).__test.forceTimerExpire(); })()`);
   await s.wait(250);
@@ -229,67 +231,29 @@ try {
   await click('[data-action="vote:done"]');
   check('agents still need to catch the remaining spy', (await screen()) === 'play');
 
-  /* ---------- wrong spy guess ---------- */
+  /* ---------- spy announces the word verbally, then the table registers the win ---------- */
   await click('[data-action="play:endSession"]');
   await s.wait(120);
   await click('[data-dialog="ok"]');
   await s.wait(150);
   await configure({ players: 3, duration: 6, spies: 1 });
   await startToPlay();
-  const guessTarget = await js(`(async () => {
-    const app = await import('./js/app.js');
-    const { CATEGORIES } = await import('./data/word-bank.js');
-    const g = app.__test.state.game;
-    const cat = CATEGORIES.find(c => c.id === g.category.id);
-    return { spyId: g.spyIds[0], wrongId: cat.words.find(w => w.id !== g.word.id).id };
-  })()`);
-  await click('[data-action="guess:open"]');
-  await click('[data-action="guess:ready"]');
-  await click(`[data-action="guess:pickPlayer"][data-value="${guessTarget.spyId}"]`);
-  await click(`[data-action="guess:select"][data-value="${guessTarget.wrongId}"]`);
-  await click('[data-action="guess:confirm"]');
+  check('guess screen is replaced by the public win registration', !(await has('[data-action="guess:open"]')) && (await has('[data-action="spywin:declare"]')));
+  check('no word list is exposed on the play screen', !(await s.eval(`!!document.querySelector('.word-grid')`)));
+  await click('[data-action="spywin:declare"]');
+  await s.wait(150);
+  check('spy win registration asks for confirmation', await has('[data-dialog="ok"]'));
+  await click('[data-dialog="cancel"]');
   await s.wait(120);
+  check('cancelling keeps the game running', (await screen()) === 'play');
+  await click('[data-action="spywin:declare"]');
+  await s.wait(150);
   await click('[data-dialog="ok"]');
-  await s.wait(200);
-  check('wrong spy guess is reported without ending the game', (await screen()) === 'guess' && (await has('[data-action="guess:done"]')));
-  await click('[data-action="guess:done"]');
-  check('spy remains in the game after a wrong guess', (await screen()) === 'play');
-
-  /* ---------- restart, then correct spy guess ---------- */
-  await js(`(async () => { (await import('./js/app.js')).__test.forceTimerExpire(); })()`);
-  await s.wait(200);
-  await click('[data-action="end:playAgain"]');
+  await s.wait(250);
+  const declared = await snapshot();
+  check('confirmed verbal guess ends the game for the spies', declared.screen === 'end' && declared.result.winner === 'spies' && declared.result.reason === 'guess');
+  await click('[data-action="end:newSession"]');
   await s.wait(150);
-  await click('[data-action="game:start"]');
-  await click('[data-action="distribution:begin"]');
-  const round2 = await snapshot();
-  for (let i = 0; i < round2.players.length; i += 1) {
-    await click('[data-action="reveal:open"]');
-    await click('[data-action="reveal:flip"]');
-    await click('[data-action="reveal:hide"]');
-  }
-  await s.wait(150);
-  const correct = await js(`(async () => {
-    const app = await import('./js/app.js');
-    const g = app.__test.state.game;
-    return { spyId: g.spyIds.find(id => !g.players.find(p => p.id === id).eliminated && !g.players.find(p => p.id === id).guessed), wordId: g.word.id };
-  })()`);
-  if (correct.spyId) {
-    await click('[data-action="guess:open"]');
-    await click('[data-action="guess:ready"]');
-    await click(`[data-action="guess:pickPlayer"][data-value="${correct.spyId}"]`);
-    await click(`[data-action="guess:select"][data-value="${correct.wordId}"]`);
-    await click('[data-action="guess:confirm"]');
-    await s.wait(120);
-    await click('[data-dialog="ok"]');
-    await s.wait(250);
-    const guessed = await snapshot();
-    check('correct spy guess wins for the spies', guessed.screen === 'end' && guessed.result.winner === 'spies' && guessed.result.reason === 'guess');
-    await click('[data-action="end:newSession"]');
-    await s.wait(150);
-  } else {
-    fail('correct spy guess wins for the spies', 'no eligible spy');
-  }
 
   /* ---------- privacy overlay ---------- */
   await configure({ players: 3, duration: 6, spies: 1 });

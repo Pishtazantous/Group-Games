@@ -49,12 +49,7 @@ const state = {
     voteResult: null,
     voteTargetName: '',
     remindPhase: 'handoff',
-    remindPlayerId: null,
-    guessPhase: 'handoff',
-    guessPlayerId: null,
-    guessPick: null,
-    guessSearch: '',
-    guessWrongWord: ''
+    remindPlayerId: null
   }
 };
 
@@ -71,11 +66,6 @@ const resetUi = () => {
   ui.voteResult = null;
   ui.remindPhase = 'handoff';
   ui.remindPlayerId = null;
-  ui.guessPhase = 'handoff';
-  ui.guessPlayerId = null;
-  ui.guessPick = null;
-  ui.guessSearch = '';
-  ui.guessWrongWord = '';
 };
 
 /* ------------------------------------------------------------------ */
@@ -533,59 +523,16 @@ const actions = {
     actions['nav:play']();
   },
 
-  'guess:open': () => {
-    pauseGameTimer();
-    ui.guessPhase = 'handoff';
-    ui.guessPlayerId = null;
-    ui.guessPick = null;
-    ui.guessSearch = '';
-    state.screen = 'guess';
-    render({ focusScreen: true });
-  },
-  'guess:ready': () => {
-    ui.guessPhase = 'player';
-    render({ focusScreen: true });
-  },
-  'guess:pickPlayer': value => {
-    const playerId = Number(value);
-    if (engine.canSpyGuess(state.game, playerId)) {
-      ui.guessPlayerId = playerId;
-      ui.guessPhase = 'words';
-      ui.guessPick = null;
-      ui.guessSearch = '';
-    } else {
-      ui.guessPhase = 'denied';
-    }
-    render({ focusScreen: true });
-  },
-  'guess:select': value => {
-    ui.guessPick = value;
-    render();
-  },
-  'guess:confirm': async () => {
-    if (!ui.guessPick || !ui.guessPlayerId) return;
-    const category = CATEGORIES.find(entry => entry.id === state.game.category.id);
-    const word = category ? category.words.find(entry => entry.id === ui.guessPick) : null;
-    if (!word) return;
+  'spywin:declare': async () => {
+    if (!state.game || state.game.phase === 'end') return;
     const okay = await dialog({
-      title: 'تأیید حدس',
-      body: `حدس نهایی: «${word.value}». اگر درست باشد جاسوس‌ها برنده می‌شوند.`,
-      confirmLabel: 'تأیید حدس',
+      title: 'ثبت برد جاسوس',
+      body: 'آیا جاسوس واژه‌ی مخفی را شفاهی و درست اعلام کرده است؟ با تأیید، بازی با برد جاسوس‌ها تمام می‌شود.',
+      confirmLabel: 'بله، ثبت برد',
       cancelLabel: 'انصراف'
     });
     if (!okay) return;
-
-    engine.markGuessUsed(state.game, ui.guessPlayerId);
-    if (engine.isCorrectGuess(state.game, word.id)) {
-      endGame('spies', 'guess');
-      return;
-    }
-    ui.guessWrongWord = word.value;
-    ui.guessPhase = 'wrong';
-    render({ focusScreen: true });
-  },
-  'guess:done': () => {
-    actions['nav:play']();
+    endGame('spies', 'guess');
   },
 
   'session:end': async () => {
@@ -666,37 +613,12 @@ async function handleAction(action, value, trigger) {
 }
 
 /* ------------------------------------------------------------------ */
-/* word search                                                         */
-/* ------------------------------------------------------------------ */
-function filterWords(query) {
-  const grid = document.getElementById('wordGrid');
-  if (!grid) return;
-  const normalized = query.trim();
-  let visible = 0;
-  grid.querySelectorAll('.word-btn').forEach(button => {
-    const show = !normalized || button.textContent.includes(normalized);
-    button.hidden = !show;
-    if (show) visible += 1;
-  });
-  const empty = document.getElementById('wordEmpty');
-  if (empty) empty.hidden = visible > 0;
-}
-
-/* ------------------------------------------------------------------ */
 /* events                                                              */
 /* ------------------------------------------------------------------ */
 document.addEventListener('click', event => {
   const trigger = event.target.closest('[data-action]');
   if (!trigger) return;
   handleAction(trigger.dataset.action, trigger.dataset.value ?? '', trigger);
-});
-
-document.addEventListener('input', event => {
-  const target = event.target;
-  if (target && target.matches('[data-action="guess:search"]')) {
-    ui.guessSearch = target.value;
-    filterWords(target.value);
-  }
 });
 
 /* ------------------------------------------------------------------ */

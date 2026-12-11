@@ -8,6 +8,7 @@ no build step, no external assets or services.
 - **Mode:** pass-and-play on one shared phone
 - **Language / direction:** Persian, RTL
 - **Randomised:** category, secret word, spy players
+- **Spies know neither** the category nor the secret word; agents know both
 - **Chosen by the user:** player count, duration (5–10 minutes), spy count (1–3)
 - **Word bank:** 10 categories × 50 words = 500 unique words, no repeats within a session
 - **Offline:** installable PWA with a local service worker; works offline after the first visit
@@ -26,14 +27,17 @@ no build step, no external assets or services.
 | 06 | بازی | `play` |
 | 07 | اتهام | `accuse` |
 | 08 | رأی‌گیری | `vote` (handoff / ballot / result) |
-| 09 | حدس واژه | `guess` (handoff / player / words / wrong / denied) |
+| 09 | ثبت برد جاسوس | تأیید شفاهی (`spywin:declare` dialog — no dedicated screen) |
 | 10 | پایان بازی | `end` |
 | 11 | قوانین | `rules` |
 
-Plus two private sub-flows on top of the play screen:
+Plus one private sub-flow on top of the play screen:
 
-- **یادآوری واژه** for agents, gated by a player-number confirmation (`remind`).
-- **اقدام محرمانه / حدس واژه** for spies, gated by the same handoff + player-number check.
+- **یادآوری واژه** for agents, gated by a player-number confirmation (`remind`). It shows the
+  category and the word only to an agent number.
+
+The old dedicated spy-guess screen was removed by request. The spy now announces the word
+verbally; the table registers a correct guess with «ثبت برد جاسوس» on the play screen.
 
 ## Folder structure
 
@@ -87,7 +91,7 @@ spyfall/
 
 ## Game rules implemented
 
-- **Agents** see the category and the secret word. **Spies** see the category only.
+- **Agents** see the category and the secret word. **Spies** see neither: no category, no word.
 - Spies are teammates but never learn each other's identities.
 - **Turn indicator:** the current player advances with «بازیکن بعدی»; a new round starts when the
   turn wraps back to the first living player.
@@ -95,9 +99,9 @@ spyfall/
   one device handoff per voter. Majority is a strict majority of living players.
 - **Elimination:** the most-voted player is removed; their role is revealed. Agents win only
   when every spy is eliminated; eliminating one spy never ends a multi-spy game.
-- **Word guess:** a living spy may use the private action once per spy. Correct → spies win;
-  incorrect → the spy stays in the game and play resumes. Limiting each spy to one guess keeps
-  the 50-word list from being brute-forced and is stated in the rules screen.
+- **Verbal spy guess:** a spy announces the secret word out loud. If it is correct, any player
+  presses «ثبت برد جاسوس» on the play screen and confirms; the game ends with a spies win.
+  A wrong spoken guess has no effect. No word list is shown on any public screen.
 - **Timer:** the selected 5–10 minutes. Warning at 60s, critical at 15s, expiry → spies win
   (only possible while a spy remains, because the game ends as soon as the last spy is caught).
 - The timer pauses during accusations, voting and private handoffs so pass-and-play
@@ -125,6 +129,8 @@ start button with a clear message and a «شروع نشست جدید» action.
 - On `visibilitychange` to hidden: the timer pauses, the open secret is cleared from state,
   the screen DOM is emptied, and on return a full-screen privacy overlay requires an explicit
   «ادامه». If the app was on a role reveal, continuing returns to the handoff screen.
+- The category is withheld from spies and from the public play/summary screens; only agent
+  reveal cards and the private agent reminder show it.
 - This is a local prototype, not a tamper-proof system; the phone stays in the players' hands.
 
 ## PWA / offline
@@ -159,9 +165,9 @@ node tools/v3-tests.mjs     # 44 scenario checks against http://127.0.0.1:8787/s
 node tools/v3-drive.mjs     # walks every screen and writes shots/v3/*.png
 ```
 
-The tests drive the real UI for configuration, reveal, play, accusation, voting, private
-actions, Play Again/New Session and privacy; they import the modules for state assertions and
-for the timer-expiry and exhausted-session cases. Latest run: **44/44 checks passed, zero
+The tests drive the real UI for configuration, reveal, play, accusation, voting, the agent word
+reminder, verbal spy-win registration, Play Again/New Session and privacy; they import the modules for state assertions and
+for the timer-expiry and exhausted-session cases. Latest run: **47/47 checks passed, zero
 console errors**, including offline navigation, no horizontal overflow at 360/375/390/430/768/1280,
 and one accessible name on every button.
 
@@ -172,8 +178,10 @@ and one accessible name on every button.
   persisting it would persist game metadata; roles/words are never persisted).
 - **Social secrecy.** The app hides secrets between turns but cannot stop a neighbour looking
   over a shoulder; handoff screens ask players to close their eyes.
-- **One guess per spy** is a balance rule added on top of the brief (which only said a wrong
-  guess returns to play). It is shown in the rules screen.
+- **Verbal guess adjudication is social.** The app cannot hear the spoken guess; the table
+  confirms a correct one with «ثبت برد جاسوس». A dishonest table can register a false win.
+- **The category is secret from spies**, so the play and summary screens do not show it; agents
+  can review it (with the word) through the private agent reminder.
 - **No image-generation tool was available**, so the visual target was built directly from the
   brief's palette and typography and verified from real screenshots at the reference widths
   rather than from a generated comp. See `../shots/v3/`.
@@ -183,7 +191,7 @@ and one accessible name on every button.
 
 | Requirement | Status |
 | --- | --- |
-| 11 required screens implemented and consistent | **PASS** |
+| All 11 screen flows implemented and consistent (09 is now the win-confirmation dialog) | **PASS** |
 | Persian + RTL throughout | **PASS** |
 | No name/nickname fields; numbered players only | **PASS** |
 | Player count 3–12 chosen by user | **PASS** |
@@ -191,6 +199,7 @@ and one accessible name on every button.
 | Spy count 1–3, dynamic by player count, chosen by user | **PASS** |
 | Only category, word and spies randomised (crypto + Fisher–Yates) | **PASS** |
 | Exactly 10 categories × 50 unique words = 500 | **PASS** (asserted by test) |
+| Spies see neither the topic nor the word on any public screen | **PASS** |
 | No repeated word within a session | **PASS** |
 | Multiple spies, no mutual identities, one escape does not end game | **PASS** |
 | Pass-and-play handoff, secrets cleared between turns | **PASS** |
@@ -199,4 +208,4 @@ and one accessible name on every button.
 | Responsive at 360/375/390/430/768/1280 | **PASS** |
 | No critical JS errors | **PASS** |
 | README complete | **PASS** |
-| Full 44-check scenario suite | **PASS** |
+| Full 47-check scenario suite | **PASS** |

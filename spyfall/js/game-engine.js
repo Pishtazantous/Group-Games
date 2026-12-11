@@ -8,7 +8,6 @@
  * @property {number} id
  * @property {'agent'|'spy'} role
  * @property {boolean} eliminated
- * @property {boolean} guessed
  */
 
 /**
@@ -48,8 +47,7 @@ export function createGame({ config, category, word, spyIds }) {
     return {
       id,
       role: spySet.has(id) ? 'spy' : 'agent',
-      eliminated: false,
-      guessed: false
+      eliminated: false
     };
   });
 
@@ -146,21 +144,6 @@ export function eliminatePlayer(game, playerId) {
 
 /** @param {Game} game */
 export const allSpiesCaught = game => aliveSpies(game).length === 0;
-
-/** @param {Game} game @param {number} playerId */
-export const canSpyGuess = (game, playerId) => {
-  const player = getPlayer(game, playerId);
-  return Boolean(player && player.role === 'spy' && !player.eliminated && !player.guessed);
-};
-
-/** @param {Game} game @param {number} playerId */
-export function markGuessUsed(game, playerId) {
-  const player = getPlayer(game, playerId);
-  if (player) player.guessed = true;
-}
-
-/** @param {Game} game @param {string} wordId */
-export const isCorrectGuess = (game, wordId) => game.word.id === wordId;
 
 /**
  * @param {Game} game

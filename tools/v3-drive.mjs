@@ -79,32 +79,11 @@ try {
   await shot('12-reminder-word');
   await s.click('[data-action="remind:hide"]');
 
-  // Spy guess flow
-  const spyId = (await state()).spies[0];
-  await s.click('[data-action="guess:open"]');
-  await shot('13-guess-handoff');
-  await s.click('[data-action="guess:ready"]');
-  await s.click(`[data-action="guess:pickPlayer"][data-value="${spyId}"]`);
-  await shot('14-guess-words');
-  await s.eval(`(() => { const i = document.getElementById('wordSearch'); i.value = 'ب'; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
-  await shot('15-guess-search');
-  const wrongId = await s.eval(`(async () => {
-    const app = await import('./js/app.js');
-    const g = app.__test.state.game;
-    const cats = (await import('./data/word-bank.js')).CATEGORIES;
-    const cat = cats.find(c => c.id === g.category.id);
-    return cat.words.find(w => w.id !== g.word.id).id;
-  })()`);
-  await s.eval(`document.querySelector('[data-action="guess:select"][data-value="${wrongId}"]').hidden = false`);
-  await s.click(`[data-action="guess:select"][data-value="${wrongId}"]`);
-  await s.click('[data-action="guess:confirm"]');
+  // Spy announces the word verbally; the table registers the win once.
+  await s.click('[data-action="spywin:declare"]');
   await s.wait(150);
+  await shot('13-spywin-dialog');
   await s.click('[data-dialog="ok"]');
-  await shot('16-guess-wrong');
-  await s.click('[data-action="guess:done"]');
-
-  // Force the timer to expire → spies win by timeout
-  await s.eval(`(async () => { const app = await import('./js/app.js'); app.__test.forceTimerExpire(); })()`);
   await s.wait(300);
   await shot('17-end');
 

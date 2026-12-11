@@ -322,8 +322,8 @@
 .play-actions {
   margin-top: var(--s4);
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--s3);
+  grid-template-columns: 1fr;
+  gap: var(--s2);
 }
 .play-actions .btn { width: 100%; min-height: 64px; }
 .play-actions .btn small { display: block; font-size: 0.68rem; font-weight: 500; opacity: 0.8; }
@@ -382,81 +382,6 @@
 }
 .vote-result p { color: var(--muted); font-size: 0.9rem; margin-top: var(--s2); }
 .vote-result-actions { margin-top: var(--s5); display: grid; gap: var(--s3); }
-
-/* ---------------- spy guess ---------------- */
-.guess-head { text-align: center; margin-bottom: var(--s4); }
-.guess-head h1 { font-size: clamp(1.4rem, 5.6vw, 1.7rem); }
-.guess-head p { color: var(--muted); margin-top: var(--s2); font-size: 0.9rem; }
-
-.search-field {
-  position: relative;
-  margin-bottom: var(--s3);
-}
-.search-field input {
-  width: 100%;
-  height: 50px;
-  padding: 0 44px 0 var(--s4);
-  border: 1px solid var(--border);
-  border-radius: var(--r-pill);
-  background: var(--surface);
-  color: var(--text);
-  font-size: 0.95rem;
-  transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
-}
-.search-field input::placeholder { color: var(--muted-2); }
-.search-field input:focus {
-  outline: none;
-  border-color: var(--green-2);
-  box-shadow: var(--ring);
-}
-.search-field svg {
-  position: absolute;
-  inset-inline-start: 16px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 19px;
-  height: 19px;
-  color: var(--muted);
-  pointer-events: none;
-}
-
-.word-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--s2);
-  max-height: 46dvh;
-  overflow-y: auto;
-  padding-inline-end: 2px;
-  scrollbar-width: thin;
-}
-.word-btn {
-  min-height: 46px;
-  padding: 8px 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--r-sm);
-  background: var(--surface);
-  color: var(--text);
-  font-size: 0.88rem;
-  line-height: 1.5;
-  text-align: start;
-  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease),
-    color var(--dur-fast) var(--ease);
-}
-.word-btn:hover { border-color: var(--border-strong); background: var(--surface-3); }
-.word-btn[aria-pressed="true"] {
-  background: var(--green);
-  border-color: var(--green);
-  color: #FFFFFF;
-  font-weight: 700;
-}
-.word-empty {
-  grid-column: 1 / -1;
-  padding: var(--s5) 0;
-  text-align: center;
-  color: var(--muted);
-  font-size: 0.88rem;
-}
-.guess-foot { margin-top: var(--s4); display: grid; gap: var(--s3); }
 
 /* ---------------- end ---------------- */
 .end-hero { text-align: center; padding: var(--s5) 0 var(--s4); }
@@ -552,7 +477,7 @@
   .home-actions { grid-template-columns: 1.25fr 0.75fr; }
   .tile-grid { grid-template-columns: repeat(10, 1fr); }
   .player-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
-  .word-grid { grid-template-columns: repeat(3, 1fr); }
+  .play-actions { grid-template-columns: 1fr 1fr; }
   .play-actions .btn { min-height: 68px; }
   .end-actions { grid-template-columns: 1fr 1fr; }
   .end-actions .link-btn { grid-column: 1 / -1; }

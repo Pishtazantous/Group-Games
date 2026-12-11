@@ -93,12 +93,12 @@ Manual alternative: push the folder to a `gh-pages` branch and enable Pages from
 
 - Users pick player count (3–12), duration (5–10 min) and spy count (1–3, dynamic by player count).
   Category, secret word and spy identities are the only randomised values.
-- Agents see category + word; spies see category only and never learn each other's identities.
+- Agents see category + word; spies see neither and never learn each other's identities.
 - 500 words in 10 categories, no repeats within a session; Play Again keeps history,
   New Session clears it.
 - Accusation → secret sequential vote → majority eliminates and reveals a role. Agents win when
-  all spies are caught. A living spy may make one private word guess; correct wins, wrong
-  returns to play. Timer expiry wins for the spies.
+  all spies are caught. A spy announces the word verbally; any player can then register a correct
+  guess with «ثبت برد جاسوس». Wrong spoken guesses have no effect. Timer expiry wins for the spies.
 - Privacy: secrets are never persisted, closed cards contain no secret in the DOM, the screen
   is wiped and overlaid when the app goes to the background, and handoffs require an explicit
   continue. This is a local prototype, not tamper-proof.
@@ -107,13 +107,13 @@ Manual alternative: push the folder to a `gh-pages` branch and enable Pages from
 ## Verification
 
 ```bash
-node tools/v3-tests.mjs      # SPYFALL: 44/44 checks, drives the real UI
+node tools/v3-tests.mjs      # SPYFALL: 47/47 checks, drives the real UI
 node tools/v3-drive.mjs      # screenshots → shots/v3/
 node tools/e2e-mafia.mjs     # full Mafia game + reload persistence
 node tools/check-layout.mjs  # hub pages: no horizontal overflow
 ```
 
-Latest SPYFALL run: **44/44 checks passed, zero console errors**, including 3- and 12-player
+Latest SPYFALL run: **47/47 checks passed, zero console errors**, including 3- and 12-player
 setups, spy-count rules, role secrecy, no-repeat words, Play Again/New Session, majority and
 no-majority votes, multi-spy elimination, correct/incorrect guesses, timer expiry, privacy
 overlay, exhausted session, offline load, responsive widths and accessible names.
@@ -126,8 +126,8 @@ overlay, exhausted session, offline load, responsive widths and accessible names
   neighbour from looking over a shoulder.
 - **SPYFALL session history is in memory.** A refresh ends the session (roles and words are
   never persisted, by design).
-- **SPYFALL allows one word guess per spy** to keep the 50-word list from being brute-forced;
-  this is documented in its rules screen.
+- **SPYFALL has no online adjudication.** The spy's guess is spoken; the table presses
+  «ثبت برد جاسوس» to register a correct one, so honesty is social.
 - **Mafia** keeps its state in `localStorage`; clearing site data resets a game in progress.
 - No external fonts or icon libraries; the Persian stack falls back to Tahoma/Arial if Vazir
   is not installed.
